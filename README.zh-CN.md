@@ -4,7 +4,7 @@
 
 与 VRM、MMD（PMX）、GLB 或 Live2D/Cubism 角色语音聊天：她会说话、对口型、表达情绪、做动作、跳舞并记住你。也可以一起看电影、刷视频、听音乐、玩游戏，或让她安静待在桌面上。
 
-[English](./README.md) · **简体中文** · [官网](https://xiaoke.ai) · [下载](#下载-windows-体验包) · [Discord](https://discord.gg/xxvXxHP8T)
+[English](./README.md) · **简体中文** · [官网](https://xiaoke.ai) · [下载](#下载-windows-体验包) · [Discord](https://discord.gg/3upXfCzrD)
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2B-0078D6)](#下载-windows-体验包)
@@ -233,7 +233,7 @@ npm run dev
 
 - **QQ 群：** `1124054481` · [群二维码](./companion/frontend/public/community/qq-group.jpg)
 - **微信：** `xiaokeai3d` · [微信二维码](./companion/frontend/public/community/wechat-qr.png)
-- **Discord：** [加入社区](https://discord.gg/xxvXxHP8T)
+- **Discord：** [加入社区](https://discord.gg/3upXfCzrD)
 - **X：** [@iliuPIG](https://x.com/iliuPIG)
 - **YouTube：** [@liupig](https://www.youtube.com/@liupig)
 - **GitHub：** [liupig/xiaokeai](https://github.com/liupig/xiaokeai)

@@ -52,7 +52,7 @@ Whether you are an AI companion player, developer, character-card author, MMD/VR
 
 - **QQ 群 · QQ group：** `1124054481`
 - **微信 · WeChat：** `xiaokeai3d`
-- **Discord：** [https://discord.gg/xxvXxHP8T](https://discord.gg/xxvXxHP8T)
+- **Discord：** [https://discord.gg/3upXfCzrD](https://discord.gg/3upXfCzrD)
 - **X：** [https://x.com/iliuPIG](https://x.com/iliuPIG)
 - **YouTube：** [https://www.youtube.com/@liupig](https://www.youtube.com/@liupig)
 

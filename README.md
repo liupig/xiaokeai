@@ -4,7 +4,7 @@
 
 Voice chat with VRM, MMD (PMX), GLB, or Live2D/Cubism characters who speak, lip-sync, express emotions, move, dance, and remember you. Watch movies and videos, listen to music, play games, or simply share your desktop together.
 
-**English** · [简体中文](./README.zh-CN.md) · [Website](https://xiaoke.ai) · [Download](#download-windows) · [Discord](https://discord.gg/xxvXxHP8T)
+**English** · [简体中文](./README.zh-CN.md) · [Website](https://xiaoke.ai) · [Download](#download-windows) · [Discord](https://discord.gg/3upXfCzrD)
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2B-0078D6)](#download-windows)
@@ -233,7 +233,7 @@ Players, developers, character-card authors, MMD/VRM creators, streamers, and cu
 
 - **QQ group:** `1124054481` · [QR code](./companion/frontend/public/community/qq-group.jpg)
 - **WeChat:** `xiaokeai3d` · [QR code](./companion/frontend/public/community/wechat-qr.png)
-- **Discord:** [Join the community](https://discord.gg/xxvXxHP8T)
+- **Discord:** [Join the community](https://discord.gg/3upXfCzrD)
 - **X:** [@iliuPIG](https://x.com/iliuPIG)
 - **YouTube:** [@liupig](https://www.youtube.com/@liupig)
 - **GitHub:** [liupig/xiaokeai](https://github.com/liupig/xiaokeai)

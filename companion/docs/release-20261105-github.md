@@ -45,7 +45,7 @@ Download both matching **A and B (`20261105173339`)** archives, extract them sid
 
 - **QQ 群：** `1124054481`
 - **微信：** `xiaokeai3d`
-- **Discord：** [加入我们的 Discord](https://discord.gg/xxvXxHP8T)
+- **Discord：** [加入我们的 Discord](https://discord.gg/3upXfCzrD)
 - **X：** [@iliuPIG](https://x.com/iliuPIG)
 - **YouTube：** [@liupig](https://www.youtube.com/@liupig)
 - **GitHub：** [liupig/xiaokeai](https://github.com/liupig/xiaokeai)
