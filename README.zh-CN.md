@@ -2,7 +2,7 @@
 
 **开源免费、本地优先的 3D AI 伴侣、虚拟陪玩与透明桌宠。**
 
-与 VRM、MMD（PMX）、GLB 或 Live2D/Cubism 角色语音聊天：她会说话、对口型、表达情绪、做动作、跳舞并记住你。也可以一起看电影、刷视频、听音乐、玩游戏，或让她安静待在桌面上。
+打开小可爱，官方角色会先转身鞠躬，再登上实时 3D 舞台。你可以和她语音聊天、一起看视频，或者把她放到桌面上。11 月 29 日版更新了欢迎动画、舞台和聊天面板，为定稿 PMX 角色加入新的表情贴图和可调 3D 灯光。还可以在「我们的空间 → 角色人生」打开她的「人生手账」，回看近况和计划。
 
 [English](./README.md) · **简体中文** · [官网](https://xiaoke.ai) · [下载](#下载-windows-体验包) · [Discord](https://discord.gg/3upXfCzrD)
 
@@ -20,28 +20,36 @@
 
 界面语言和对话语言可独立设置，支持 **简体中文、英语、日语、韩语和俄语**。俄语包含可选的离线 ASR/TTS，模型按需下载，不进入 Git 或 B 包。
 
-## 看一看
+## 新版舞台
+
+![官方小可爱在 11 月 29 日版的 3D 舞台上](./companion/docs/screenshots/xiaoke-stage-20261129.jpg)
+
+*11 月 29 日版实时舞台。进入应用即可看到随包提供的官方小可爱。*
 
 <table>
   <tr>
-    <td width="50%"><img src="./companion/docs/screenshots/stage-chat.jpg" alt="3D 角色舞台与语音对话" /></td>
-    <td width="50%"><img src="./companion/docs/screenshots/stage-hud.jpg" alt="运镜、站位和动作的实时表演控制" /></td>
+    <td width="50%"><img src="./companion/docs/screenshots/xiaoke-welcome-20261129.jpg" alt="新版欢迎动画中低头的官方小可爱" /></td>
+    <td width="50%"><img src="./companion/docs/screenshots/xiaoke-chat-20261129.jpg" alt="新版舞台展开聊天面板后的界面" /></td>
   </tr>
   <tr>
-    <td align="center">让每段对话都成为实时 3D 表演</td>
-    <td align="center">控制运镜、站位、表情和动作</td>
+    <td align="center">欢迎动画 · 转身鞠躬后，她低头登场</td>
+    <td align="center">情境对话 · 切换到「闭馆后」的图书馆</td>
   </tr>
   <tr>
-    <td><img src="./companion/docs/screenshots/tarot-spread.jpg" alt="可互动的三张牌塔罗解读" /></td>
-    <td><img src="./companion/docs/screenshots/keepsake-snow.jpg" alt="保存在证物相册中的陪伴场景" /></td>
+    <td><img src="./companion/docs/screenshots/xiaoke-life-20261129.jpg" alt="我们的空间中的共同生活界面" /></td>
+    <td><img src="./companion/docs/screenshots/xiaoke-journal-20261129.jpg" alt="角色人生页的小可爱人生手账" /></td>
   </tr>
   <tr>
-    <td align="center">坐在她对面，体验互动塔罗</td>
-    <td align="center">创建情境，保存舞台截图和短片</td>
+    <td align="center">共同生活 · 一起吃饭、出门和布置家</td>
+    <td align="center">人生手账 · 为当前角色开启近况记录</td>
   </tr>
 </table>
 
-截图角色为[模之屋](https://www.aplaybox.com/)作者的演示资产，版权归原作者。
+### 角色光影与舞台设置
+
+![在新版画质设置中调整舞台灯光，右侧是官方小可爱的实时画面](./companion/docs/screenshots/xiaoke-lighting-20261129.jpg)
+
+在「设置 → 画质」调整舞台亮度、角色光影和台面，右侧仍可看到官方小可爱的实时画面。
 
 ## 下载 Windows 体验包
 
@@ -49,6 +57,7 @@
 
 - [GitHub 发布页与 SHA-256](https://github.com/liupig/xiaokeai/releases/tag/release-20261129)
 - [小可爱使用指南](./companion/docs/xiaokeai-user-guide.zh-CN.md)
+- [小可爱全功能介绍与玩法指南（配图）](./companion/docs/xiaokeai-features-and-play.zh-CN.md)
 
 ### Online 在线一体包
 
@@ -83,7 +92,7 @@ xiaoke/
 - **长期记忆：** 通过 mem0 提取偏好、关系和约定，向量保存在本地 Qdrant，并在后续对话中召回。可自动选择向量服务，或手动选择本地 MiniLM、豆包、通义、OpenAI、Gemini 五种后端；记忆可查看、可删除。
 - **对话控制：** 查看会话记录、重说上一句、回溯到较早的消息，或不重新请求模型，直接换一种情绪再演一遍。
 - **全双工交互：** 边说边听，按句选择打断或排队，沉默后继续交流。Silero VAD 与 WebRTC AEC3 帮助区分你的声音和她正在播放的声音。
-- **四种界面与对话语言：** 简体中文、英语、日语、韩语可分别设置界面和对话语言。
+- **五种界面与对话语言：** 简体中文、英语、日语、韩语、俄语可分别设置界面和对话语言。
 
 #### 语音识别：8 种 ASR
 

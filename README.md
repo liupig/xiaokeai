@@ -2,7 +2,7 @@
 
 **An open-source, local-first 3D AI companion and transparent desktop pet.**
 
-Voice chat with VRM, MMD (PMX), GLB, or Live2D/Cubism characters who speak, lip-sync, express emotions, move, dance, and remember you. Watch movies and videos, listen to music, play games, or simply share your desktop together.
+Open Xiaokeai to see the official character turn and bow before she enters the live 3D stage. Talk by voice, watch a video together, or keep her on your desktop as a transparent pet. The November 29 release updates the welcome sequence, stage, and chat panel. It includes the finalized PMX character with new facial textures and adjustable 3D lighting, plus a character journal where you can revisit recent events and plans.
 
 **English** · [简体中文](./README.zh-CN.md) · [Website](https://xiaoke.ai) · [Download](#download-windows) · [Discord](https://discord.gg/3upXfCzrD)
 
@@ -20,28 +20,36 @@ Voice chat with VRM, MMD (PMX), GLB, or Live2D/Cubism characters who speak, lip-
 
 The interface and speech languages can be configured independently: **Simplified Chinese, English, Japanese, Korean, and Russian**. Russian includes optional offline ASR/TTS; models are downloaded on demand and are not included in Git or the B bundle.
 
-## Preview
+## Meet the new stage
+
+![The official Xiaokeai character on the November 29 release stage](./companion/docs/screenshots/xiaoke-stage-20261129.jpg)
+
+*The live 3D stage in the November 29 release, featuring the official Xiaokeai character included in the Windows packs.*
 
 <table>
   <tr>
-    <td width="50%"><img src="./companion/docs/screenshots/stage-chat.jpg" alt="3D character stage and voice chat" /></td>
-    <td width="50%"><img src="./companion/docs/screenshots/stage-hud.jpg" alt="Live performance controls for camera, stance, and motion" /></td>
+    <td width="50%"><img src="./companion/docs/screenshots/xiaoke-welcome-20261129.jpg" alt="The official Xiaokeai character looking down in the new welcome sequence" /></td>
+    <td width="50%"><img src="./companion/docs/screenshots/xiaoke-chat-20261129.jpg" alt="The new stage with the chat panel open" /></td>
   </tr>
   <tr>
-    <td align="center">Conversation becomes a live 3D performance</td>
-    <td align="center">Direct the camera, stance, expression, and motion</td>
+    <td align="center">Welcome sequence with Xiaokeai’s bow and shy glance</td>
+    <td align="center">Scene chat in the library after closing</td>
   </tr>
   <tr>
-    <td><img src="./companion/docs/screenshots/tarot-spread.jpg" alt="Interactive three-card tarot reading" /></td>
-    <td><img src="./companion/docs/screenshots/keepsake-snow.jpg" alt="A companion scene saved in the keepsake album" /></td>
+    <td><img src="./companion/docs/screenshots/xiaoke-life-20261129.jpg" alt="Shared-life activities in Our Space" /></td>
+    <td><img src="./companion/docs/screenshots/xiaoke-journal-20261129.jpg" alt="The character journal for Xiaokeai" /></td>
   </tr>
   <tr>
-    <td align="center">Sit across from her for an interactive tarot reading</td>
-    <td align="center">Create scenes and keep screenshots or short clips</td>
+    <td align="center">Our Space for meals, outings, and furnishing a home</td>
+    <td align="center">The journal toggle for the current character</td>
   </tr>
 </table>
 
-Characters shown in screenshots are demo assets created by [aplaybox](https://www.aplaybox.com/) authors. Copyright remains with the original authors.
+### Character lighting and stage settings
+
+![The new graphics settings with a live view of the official Xiaokeai character](./companion/docs/screenshots/xiaoke-lighting-20261129.jpg)
+
+Adjust the stage brightness, character lighting, or stage surface under **Settings → Picture** while keeping the live character in view.
 
 ## Download Windows
 
