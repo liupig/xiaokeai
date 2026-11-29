@@ -5,7 +5,8 @@ from typing import Any, Dict, List, Optional
 
 from sqlmodel import Session
 
-from .flags import enabled
+from ..db import engine
+from .flags import all_flags, enabled
 
 
 def before_messages(
@@ -135,13 +136,16 @@ def schedule_after_reply(
         pass
     if not (user_text or "").strip() or not (assistant_text or "").strip():
         return
-    if enabled(session, "journey"):
-        try:
+    try:
+        with Session(engine) as session:
+            flags = all_flags(session)
+        if flags["journey"]:
             from .journey.service import after_reply
+
             after_reply(character_id, mode, user_text, assistant_text,
-                        capture_threads=enabled(session, 'memory'))
-        except Exception as exc:
-            print(f"[journey] reply event failed: {exc}")
+                        capture_threads=flags["memory"])
+    except Exception as exc:
+        print(f"[journey] reply event failed: {exc}")
     from .memory.worker import tick
     try:
         tick(character_id)
