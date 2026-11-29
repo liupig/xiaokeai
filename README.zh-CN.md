@@ -45,52 +45,34 @@
 
 ## 下载 Windows 体验包
 
-### Online 在线一体包（2026-11-09）
+**2026-11-29 最新版 · `20261129103904`**。A、B 和 Online 三包版本统一，均预置官方小可爱定稿角色。本次更新了欢迎动画、角色登场、聊天展开时的舞台构图、表情贴图和可调 3D 灯光，新增角色生活日志，并修复了对话服务商和语音设置问题。
 
-**只想联网体验时，下载 Online 包即可，不需要 A/B 包。** 已自带 Chromium、Python 运行时、角色、动作、音乐、塔罗、酒馆和 Harness 等完整功能与素材。
+- [GitHub 发布页与 SHA-256](https://github.com/liupig/xiaokeai/releases/tag/release-20261129)
+- [小可爱使用指南](./companion/docs/xiaokeai-user-guide.zh-CN.md)
 
-- [GitHub Release · online-20261109](https://github.com/liupig/xiaokeai/releases/tag/online-20261109)
-- [Hugging Face · Online 目录](https://huggingface.co/datasets/liupigai/xiaokeai/tree/main/online)
-- [ModelScope 魔塔 · 数据集](https://modelscope.cn/datasets/liupig/xiaokeai)
+### Online 在线一体包
 
-下载 `xiaoke-ai-online-20261109154149.7z`，解压后双击 `xiaoke-ai.exe`，在 **设置 → AI 对话** 配置一个火山方舟 LLM API Key 即可。对话与在线记忆向量共用这把 Key；默认识别是免费的浏览器 Web Speech，朗读是免费的 edge-tts，不需要另配语音 Key。
+下载 [Online 一体包（GitHub）](https://github.com/liupig/xiaokeai/releases/download/release-20261129/xiaoke-ai-online-20261129103904.7z) 或 [Hugging Face 镜像](https://huggingface.co/datasets/liupigai/xiaokeai/resolve/main/online/xiaoke-ai-online-20261129103904.7z)，单独解压并运行 `xiaoke-ai.exe`。在 **设置 → AI 对话** 配置火山方舟 Key。默认使用浏览器语音识别与 Edge 语音合成。浏览器识别遇到网络错误时，可在语音设置里切换为火山豆包识别并填写该服务的凭据。
 
-**Online 不包含且不支持本地 ASR、TTS、向量或视觉推理**，不带 SenseVoice、Qwen TTS、MiniLM/FastEmbed、MiniCPM、OCR、PyTorch 或 CUDA。需要这些本地能力时，请使用下面的 A/B 包，不要给 Online 外挂 B 包。
+### A/B 本地资源包
 
-### A/B 本地资源包（2026-11-05）
+需要本地语音、向量或视觉模型时，下载版本号均为 `20261129103904` 的 A 和 B。
 
-当前 A/B 预打包版本为 **2026-11-05**，自带 Chromium 和 Python 运行时，目标电脑无需另装 Chrome 或 Python。源码可能包含此体验包之后新增的功能。旧包和变更内容见[历史版本](./HISTORY.zh-CN.md)。
+- **A 程序包** · [GitHub](https://github.com/liupig/xiaokeai/releases/download/release-20261129/xiaoke-ai-agent-A-20261129103904.7z)
+- **B 资源包** · [ModelScope 魔搭](https://modelscope.cn/datasets/liupig/xiaokeai/resolve/master/20261129103904/xiaoke-ai-agent-B-20261129103904.7z)
+- **A+B 镜像** · [Hugging Face 版本目录](https://huggingface.co/datasets/liupigai/xiaokeai/tree/main/20261129103904)
 
-**请下载时间戳均为 `20261105173339` 的 A、B 两个包。** 旧版无时间戳的 `xiaoke-ai-B` 不能搭配此版本。百度网盘的 A、B 位于同一分享文件夹，提取码：`xkai`。
-
-| 包 | 内容 | Hugging Face | ModelScope 魔塔 | Google Drive | 百度网盘 |
-|---|---|---|---|---|---|
-| **A** · `xiaoke-ai-agent-A-20261105173339.7z` | 应用程序与运行时 | [下载](https://huggingface.co/datasets/liupigai/xiaokeai/resolve/main/20261105173339/xiaoke-ai-agent-A-20261105173339.7z) | [数据集](https://modelscope.cn/datasets/liupig/xiaokeai) | [镜像目录](https://drive.google.com/drive/folders/1mZcD4K90WgO2x2UxteAyMFsQlgTairPl?usp=drive_link) | [同一分享](https://pan.baidu.com/s/1Y3KuQWG761eP08Uktx36Eg?pwd=xkai) |
-| **B** · `xiaoke-ai-agent-B-20261105173339.7z` | 角色、动作、音乐、语音和本地视觉模型 | [下载](https://huggingface.co/datasets/liupigai/xiaokeai/resolve/main/20261105173339/xiaoke-ai-agent-B-20261105173339.7z) | [数据集](https://modelscope.cn/datasets/liupig/xiaokeai) | [镜像目录](https://drive.google.com/drive/folders/1mZcD4K90WgO2x2UxteAyMFsQlgTairPl?usp=drive_link) | [同一分享](https://pan.baidu.com/s/1Y3KuQWG761eP08Uktx36Eg?pwd=xkai) |
-
-A 也可从 [GitHub Releases](https://github.com/liupig/xiaokeai/releases/tag/a-20261105) 下载，发布页包含中英文说明和完整社区入口。
-
-1. 使用 [7-Zip](https://www.7-zip.org/) 将 A、B 解压到同一层目录，不要互相嵌套。
-2. 双击 A 目录中的 `xiaoke-ai.exe`。
-3. 在 **设置 → AI 对话** 中填写 OpenAI 兼容接口的 `base_url`、`api_key` 和 `model`。不填密钥也能使用舞台和本地兜底回复。
-4. 如需使用自己的角色，在资产中心导入 PMX、VRM 或 GLB 模型。
+用 7-Zip 解压到同一个父目录，然后运行 A 中的 `xiaoke-ai.exe`。在 **设置 → AI 对话** 中配置服务商和模型。Windows 10 及以上可运行，包内附带 Chromium 和 Python。使用本地 Qwen TTS 建议配备 NVIDIA 显卡，也可选择 edge-tts。
 
 ```text
-某盘:\xiaoke\
-  xiaoke-ai-agent-A-20261105173339\
+xiaoke/
+  xiaoke-ai-agent-A-20261129103904/
     xiaoke-ai.exe
-  xiaoke-ai-agent-B-20261105173339\
+  xiaoke-ai-agent-B-20261129103904/
     xiaoke-content.json
 ```
 
-**系统要求：** Windows 10+。本地 Qwen TTS 建议使用 NVIDIA 显卡；没有显卡时，选择 **设置 → 语音 → TTS → edge-tts**。体验包不含聊天 API 密钥。
-
-<details>
-<summary>使用旧版体验包？</summary>
-
-2026-10-21 及更早的 A 包搭配旧版 `xiaoke-ai-B`，在 **设置 → 资源包** 中选择该目录并重启。文件名不含 `-A` / `-B` 的一体包可直接打开。历史 A 包和版本记录见 [GitHub Releases](https://github.com/liupig/xiaokeai/releases)。
-
-</details>
+[历史发布](https://github.com/liupig/xiaokeai/releases) · [版本记录](./HISTORY.zh-CN.md)
 
 ## 功能一览
 

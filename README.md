@@ -45,52 +45,34 @@ Characters shown in screenshots are demo assets created by [aplaybox](https://ww
 
 ## Download Windows
 
-### Online all-in-one package (2026-11-09)
+**Latest Windows release · November 29, 2026 · `20261129103904`.** A, B, and Online use the same version. The release ships with the finalized official Xiaokeai character, with a new welcome sequence and stage entrance, framing that stays in place when chat opens, updated facial expressions, adjustable 3D lighting, and a character life journal. It also fixes provider and speech settings issues.
 
-**For an internet-connected experience, download only the Online package—no A/B packs are needed.** Chromium, the Python runtime, characters, motions, music, tarot, tavern, Harness, and the existing companion features and assets are included.
+- [Release notes and SHA-256 checksums](https://github.com/liupig/xiaokeai/releases/tag/release-20261129)
+- [Xiaokeai user guide (Chinese)](./companion/docs/xiaokeai-user-guide.zh-CN.md)
 
-- [GitHub Release · online-20261109](https://github.com/liupig/xiaokeai/releases/tag/online-20261109)
-- [Hugging Face · Online directory](https://huggingface.co/datasets/liupigai/xiaokeai/tree/main/online)
-- [ModelScope · dataset](https://modelscope.cn/datasets/liupig/xiaokeai)
+### Online all-in-one pack
 
-Download `xiaoke-ai-online-20261109154149.7z`, extract it, and run `xiaoke-ai.exe`. Configure one Volcengine Ark LLM API key under **Settings → AI Chat**. Chat and online memory embeddings share this key. Browser Web Speech provides free ASR and edge-tts provides free speech synthesis by default, so no separate speech key is required.
+Download Online from [GitHub](https://github.com/liupig/xiaokeai/releases/download/release-20261129/xiaoke-ai-online-20261129103904.7z) or [Hugging Face](https://huggingface.co/datasets/liupigai/xiaokeai/resolve/main/online/xiaoke-ai-online-20261129103904.7z). Extract it on its own, run `xiaoke-ai.exe`, and configure your Volcengine Ark key under **Settings → AI Chat**. Browser speech recognition and Edge speech synthesis are the defaults. If browser recognition reports a network error, switch to Volcengine speech recognition and enter its credentials.
 
-**Online does not include or support local ASR, TTS, embeddings, or vision inference.** SenseVoice, Qwen TTS, MiniLM/FastEmbed, MiniCPM, OCR, PyTorch, and CUDA are not bundled. Use the A/B packs below for those local capabilities, and do not attach a B pack to the Online edition.
+### Local A/B packs
 
-### A/B local content packs (2026-11-05)
+For local speech, embeddings, or vision models, download both A and B with version `20261129103904`.
 
-The current A/B prebuilt packs are **2026-11-05**. They include Chromium and a Python runtime, so neither Chrome nor a system Python installation is required. Source code may contain features added after this packaged release. See [Release History](./HISTORY.md) for previous packages and changes.
+- **A application pack** · [GitHub](https://github.com/liupig/xiaokeai/releases/download/release-20261129/xiaoke-ai-agent-A-20261129103904.7z)
+- **B content pack** · [ModelScope](https://modelscope.cn/datasets/liupig/xiaokeai/resolve/master/20261129103904/xiaoke-ai-agent-B-20261129103904.7z)
+- **A+B mirror** · [Hugging Face release directory](https://huggingface.co/datasets/liupigai/xiaokeai/tree/main/20261129103904)
 
-**Download both A and B with timestamp `20261105173339`.** The older unversioned `xiaoke-ai-B` is not compatible with this release. Baidu Netdisk uses one shared folder for both files; password: `xkai`.
-
-| Pack | Purpose | Hugging Face | ModelScope | Google Drive | Baidu Netdisk |
-|---|---|---|---|---|---|
-| **A** · `xiaoke-ai-agent-A-20261105173339.7z` | Application and runtime | [Download](https://huggingface.co/datasets/liupigai/xiaokeai/resolve/main/20261105173339/xiaoke-ai-agent-A-20261105173339.7z) | [Dataset](https://modelscope.cn/datasets/liupig/xiaokeai) | [Mirror folder](https://drive.google.com/drive/folders/1mZcD4K90WgO2x2UxteAyMFsQlgTairPl?usp=drive_link) | [Shared folder](https://pan.baidu.com/s/1Y3KuQWG761eP08Uktx36Eg?pwd=xkai) |
-| **B** · `xiaoke-ai-agent-B-20261105173339.7z` | Characters, motions, music, speech, and local vision models | [Download](https://huggingface.co/datasets/liupigai/xiaokeai/resolve/main/20261105173339/xiaoke-ai-agent-B-20261105173339.7z) | [Dataset](https://modelscope.cn/datasets/liupig/xiaokeai) | [Mirror folder](https://drive.google.com/drive/folders/1mZcD4K90WgO2x2UxteAyMFsQlgTairPl?usp=drive_link) | [Shared folder](https://pan.baidu.com/s/1Y3KuQWG761eP08Uktx36Eg?pwd=xkai) |
-
-A is also available from [GitHub Releases](https://github.com/liupig/xiaokeai/releases/tag/a-20261105), with bilingual release notes and community links.
-
-1. Extract both archives with [7-Zip](https://www.7-zip.org/), side by side—not nested inside each other.
-2. Open `xiaoke-ai.exe` in the A folder.
-3. In **Settings → AI chat**, configure an OpenAI-compatible `base_url`, `api_key`, and `model`. Without a key, the stage and local fallback replies still work.
-4. Import a PMX, VRM, or GLB character through the asset hub if you want to use your own model.
+Use 7-Zip to extract A and B under the same parent directory, then run `xiaoke-ai.exe` from A. Configure your provider and model under **Settings → AI Chat**. The packs include Chromium and Python and run on Windows 10 or later. An NVIDIA GPU is recommended for local Qwen TTS. Edge TTS is also available.
 
 ```text
-D:\xiaoke\
-  xiaoke-ai-agent-A-20261105173339\
+xiaoke/
+  xiaoke-ai-agent-A-20261129103904/
     xiaoke-ai.exe
-  xiaoke-ai-agent-B-20261105173339\
+  xiaoke-ai-agent-B-20261129103904/
     xiaoke-content.json
 ```
 
-**Requirements:** Windows 10+. An NVIDIA GPU is recommended for local Qwen TTS; without one, select **Settings → Speech → TTS → edge-tts**. The download does not include a chat API key.
-
-<details>
-<summary>Using an older pack?</summary>
-
-For packs dated 2026-10-21 or earlier, pair the older A with `xiaoke-ai-B`, select that folder under **Settings → Content pack**, then restart the app. All-in-one archives without `-A` or `-B` can be opened directly. See [GitHub Releases](https://github.com/liupig/xiaokeai/releases) for previous A packages and release history.
-
-</details>
+[Previous releases](https://github.com/liupig/xiaokeai/releases) · [Version history](./HISTORY.md)
 
 ## Features
 
