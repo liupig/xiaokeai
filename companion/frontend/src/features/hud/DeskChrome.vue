@@ -6,7 +6,7 @@ import BrandLogo from '../../components/BrandLogo.vue';
 
 const QQ_NO = '1124054481';
 const WECHAT_ID = 'xiaokeai3d';
-const DISCORD = 'https://discord.gg/xxvXxHP8T';
+const DISCORD = 'https://discord.gg/3upXfCzrD';
 const YOUTUBE = 'https://www.youtube.com/@liupig';
 const X = 'https://x.com/iliuPIG';
 const GITHUB = 'https://github.com/liupig/xiaokeai';

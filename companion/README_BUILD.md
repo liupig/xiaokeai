@@ -20,7 +20,8 @@
 - Windows、已能跑通 `start.bat` 的开发环境
 - Node.js（打包机用来下载 Electron）
 - 打 A、B、旧一体包时，后端 venv 已装 torch / qwen-tts / sherpa-onnx；只打在线包不需要这些离线依赖，脚本会自动安装精简在线依赖
-- 打 B、一体包、在线包时还需要：`companion/assets/` 里的角色和动作。B 和一体包另外需要 `companion/backend/data/speech/` 权重；在线包不拷这些权重，也不拷视觉权重
+- B、一体包和在线包都需要 `companion/assets/` 里的动作资产。B 和一体包另外需要 `companion/backend/data/speech/` 里的权重
+- 发行角色使用 `companion/character-design/qingyi/小可爱.zip` 中的 PMX、贴图和 PBR 清单。打包前将定稿 ZIP 放在该路径
 - [7-Zip](https://www.7-zip.org/)（默认找 `D:\BingSoft\7-Zip\7z.exe`）
 
 ## 2. 打包
@@ -31,6 +32,7 @@
 backend\.venv\Scripts\python.exe build_exe.py
 backend\.venv\Scripts\python.exe build_exe.py --content
 backend\.venv\Scripts\python.exe build_exe.py --all
+backend\.venv\Scripts\python.exe build_exe.py --all --online
 backend\.venv\Scripts\python.exe build_exe.py --full
 backend\.venv\Scripts\python.exe build_exe.py --online
 backend\.venv\Scripts\python.exe build_exe.py --online --skip-7z
@@ -44,6 +46,7 @@ backend\.venv\Scripts\python.exe build_exe.py --full
 | 默认 | 只打 A |
 | `--content` / `--b` | 只打 B |
 | `--all` | A 和 B 都打 |
+| `--all --online` | 同一版本号打包 Online、A 和 B |
 | `--full` | 旧的一体包（代码+资源打在同一个目录，含离线语音） |
 | `--online` | 完全在线包（程序 + 动作资产，识别 / 合成 / 向量走云端） |
 

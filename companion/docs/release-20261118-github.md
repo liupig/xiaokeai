@@ -140,6 +140,6 @@ Online  8AD0B9E96DFFDEAD6C674B35AEC818B236221041E2AA3D4DDCE9580119469757
 
 - QQ 群 · QQ group：`1124054481`
 - 微信 · WeChat：`xiaokeai3d`
-- Discord：https://discord.gg/xxvXxHP8T
+- Discord：https://discord.gg/3upXfCzrD
 - X：https://x.com/iliuPIG
 - YouTube：https://www.youtube.com/@liupig

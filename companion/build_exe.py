@@ -350,38 +350,27 @@ def step_encrypt_app(dist_dir: Path, py: Path) -> None:
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
-from app.personas import GENERIC_PERSONA, QINGXIAO_GREETING, QINGXIAO_PERSONA
+from app.personas import GENERIC_PERSONA
 
 PACK_KEEP_TABLES = ("cam_review", "character", "asset")
-# 发行包只带这三个人。名字和开发库 character.name 一致。
-PACK_CHARACTERS = ("清宵", "kelu", "chun")
-PACK_MODEL_DIR_FALLBACK = ("qingxiao", "_可露凯速度之星", "椿_魔化")
-
-
-def _character_kept(name: str) -> bool:
-    raw = (name or "").strip()
-    if raw == "清宵":
-        return True
-    return raw.lower() in {"kelu", "chun"}
+# 保留开发库角色卡与原模型路径，发行文件直接取自定稿 ZIP。
+PACK_CHARACTER = "小可爱"
+PACK_MODEL_DIR = "小可爱_4"
+PACK_MODEL_FILE = "小可爱.pmx"
+PACK_MODEL_PATH = f"models/{PACK_MODEL_DIR}/{PACK_MODEL_FILE}"
+PACK_MODEL_ZIP = COMPANION / "character-design" / "qingyi" / "小可爱.zip"
 
 
 def _model_path_kept(path: str) -> bool:
     norm = (path or "").replace("\\", "/").lstrip("/")
-    return any(norm.startswith(f"models/{folder}/") for folder in PACK_MODEL_DIR_FALLBACK)
+    return norm == PACK_MODEL_PATH
 
 
 def _pack_asset_ok(path_str: str) -> bool:
     raw = (path_str or "").replace("\\", "/")
+    if _model_path_kept(raw):
+        return PACK_MODEL_ZIP.is_file()
     return bool(raw) and (COMPANION / "assets" / raw).is_file()
-
-
-def _pack_character_name(name: str, label: str) -> str:
-    if name == "qingxiao":
-        return "清宵"
-    text = (label or name or "").strip()
-    if "_by_" in text:
-        text = text.split("_by_")[0]
-    return text.strip(" _") or name or "角色"
 
 
 def export_pack_db(src: Path, dst: Path) -> dict:
@@ -420,19 +409,17 @@ def export_pack_db(src: Path, dst: Path) -> dict:
             dst_conn.executemany("DELETE FROM asset WHERE id = ?", [(i,) for i in gone])
     keep_model_ids: set[int] = set()
     if "character" in tables:
-        for name, aid in dst_conn.execute("SELECT name, model_asset_id FROM character"):
-            if _character_kept(name) and aid is not None:
-                keep_model_ids.add(int(aid))
-        dropped_chars = [
-            row[0]
-            for row in dst_conn.execute("SELECT id, name FROM character")
-            if not _character_kept(row[1])
-        ]
-        if dropped_chars:
-            dst_conn.executemany(
-                "DELETE FROM character WHERE id = ?",
-                [(i,) for i in dropped_chars],
-            )
+        card = dst_conn.execute(
+            "SELECT c.id, a.id FROM character c JOIN asset a ON c.model_asset_id = a.id "
+            "WHERE TRIM(c.name) = ? AND REPLACE(a.path, CHAR(92), '/') = ? AND a.kind = 'model' "
+            "ORDER BY c.id DESC LIMIT 1",
+            (PACK_CHARACTER, PACK_MODEL_PATH),
+        ).fetchone() if "asset" in tables else None
+        if card is None:
+            dst_conn.execute("DELETE FROM character")
+        else:
+            keep_model_ids.add(int(card[1]))
+            dst_conn.execute("DELETE FROM character WHERE id != ?", (card[0],))
     if "asset" in tables and not keep_model_ids:
         for aid, path in dst_conn.execute("SELECT id, path FROM asset WHERE kind = 'model'"):
             if _model_path_kept(path):
@@ -459,27 +446,24 @@ def export_pack_db(src: Path, dst: Path) -> dict:
             if r[0] is not None
         }
         now = datetime.now(timezone.utc).replace(tzinfo=None).isoformat(sep=" ")
-        for row in dst_conn.execute(
-            "SELECT id, name, label, path, fmt FROM asset WHERE kind = 'model'"
+        for aid, path, fmt in dst_conn.execute(
+            "SELECT id, path, fmt FROM asset WHERE kind = 'model'"
         ):
-            aid, name, label, path, fmt = row
             if (fmt or "").lower() != "pmx" or not _pack_asset_ok(path):
                 continue
             if int(aid) not in keep_model_ids:
                 continue
             if int(aid) in used:
                 continue
-            qx = name == "qingxiao"
-            char_name = _pack_character_name(name, label)
             dst_conn.execute(
                 "INSERT INTO character "
                 "(name, model_asset_id, persona, greeting, voice, emotion_map, "
                 "idle_motion, created_at) VALUES (?, ?, ?, ?, '', '{}', '', ?)",
                 (
-                    char_name,
+                    PACK_CHARACTER,
                     aid,
-                    QINGXIAO_PERSONA if qx else GENERIC_PERSONA.format(name=char_name),
-                    QINGXIAO_GREETING if qx else "",
+                    GENERIC_PERSONA.format(name=PACK_CHARACTER),
+                    "",
                     now,
                 ),
             )
@@ -499,51 +483,22 @@ def export_pack_db(src: Path, dst: Path) -> dict:
     return counts
 
 
-def pack_model_dirs() -> list[Path]:
-    """发行包里的角色目录：清宵、kelu、chun。优先按开发库里的模型路径。"""
-    import sqlite3
-
-    found: list[Path] = []
-    db = BACKEND / "data" / "app.db"
-    if db.is_file():
-        conn = sqlite3.connect(str(db))
-        try:
-            rows = conn.execute(
-                "SELECT c.name, a.path FROM character c "
-                "JOIN asset a ON a.id = c.model_asset_id "
-                "WHERE a.kind = 'model'"
-            ).fetchall()
-        except sqlite3.Error:
-            rows = []
-        finally:
-            conn.close()
-        for name, path in rows:
-            if not _character_kept(str(name or "")):
-                continue
-            parts = Path(str(path or "").replace("\\", "/")).parts
-            if len(parts) < 2 or parts[0] != "models":
-                continue
-            folder = COMPANION / "assets" / "models" / parts[1]
-            if folder.is_dir() and folder not in found:
-                found.append(folder)
-    if found:
-        return found
-    root = COMPANION / "assets" / "models"
-    return [root / name for name in PACK_MODEL_DIR_FALLBACK if (root / name).is_dir()]
-
-
 def copy_content_assets(dist_dir: Path) -> None:
-    """动作、镜头、歌曲整目录拷。角色模型只拷清宵、kelu、chun。"""
+    """复制动作、镜头、歌曲，以及小可爱的模型。"""
+    from zipfile import ZipFile
+
+    if not PACK_MODEL_ZIP.is_file():
+        raise SystemExit(f"找不到发行角色 ZIP：{PACK_MODEL_ZIP}")
     for name in CONTENT_ASSET_DIRS:
         if name == "models":
-            dest = dist_dir / "assets" / "models"
-            folders = pack_model_dirs()
-            if not folders:
-                print("  skip assets/models（没有清宵 / kelu / chun）")
-                continue
-            for folder in folders:
-                print(f"  角色模型 {folder.name} …")
-                robocopy(folder, dest / folder.name)
+            with ZipFile(PACK_MODEL_ZIP) as model_zip:
+                pmx_files = [
+                    path for path in model_zip.namelist() if path.lower().endswith(".pmx")
+                ]
+                if pmx_files != [PACK_MODEL_FILE]:
+                    raise SystemExit(f"发行角色 ZIP 应只包含模型 {PACK_MODEL_FILE}：{PACK_MODEL_ZIP}")
+                model_zip.extractall(dist_dir / "assets" / "models" / PACK_MODEL_DIR)
+            print(f"  角色模型 {PACK_CHARACTER} ← {PACK_MODEL_ZIP}")
             continue
         src = COMPANION / "assets" / name
         if src.exists():
@@ -1592,14 +1547,12 @@ def main() -> None:
         and not want_full
         and not want_online
     )
-    want_b = (only_b or "--all" in sys.argv) and not want_online
-    want_a = (not only_b and not want_full and not want_online) or (
-        "--all" in sys.argv and not want_online
-    )
-    if want_full or want_online:
-        want_a = False
-        want_b = False
-    if want_online:
+    want_all = "--all" in sys.argv and not want_full
+    want_b = only_b or want_all
+    want_a = want_all or not (only_b or want_full or want_online)
+    if want_online and want_all:
+        label = "在线包 + A+B"
+    elif want_online:
         label = "在线包"
     elif want_full:
         label = "一体包"
@@ -1619,7 +1572,7 @@ def main() -> None:
     stamp = datetime.now().strftime("%Y%m%d%H%M%S")
     a_dir = None
     if want_online:
-        build_online(py, skip_7z)
+        build_online(py, skip_7z, stamp)
     if want_full:
         build_full(py, skip_7z)
     if want_a:
