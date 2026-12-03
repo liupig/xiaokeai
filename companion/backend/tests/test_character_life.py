@@ -88,14 +88,15 @@ def test_journal_thread_waits_for_a_follow_up_and_then_closes():
     assert closed["journal_plan"] == "" and "journal_thread" not in closed
 
 
-def test_catalog_controls_an_arc_even_when_model_suggests_a_different_ending(tmp_path, monkeypatch):
+@pytest.mark.parametrize("opening_key", ["unmarked-door", "slow-partner"])
+def test_catalog_controls_an_arc_even_when_model_suggests_a_different_ending(tmp_path, monkeypatch, opening_key):
     engine = create_engine(f"sqlite:///{tmp_path / 'arc.db'}")
     SQLModel.metadata.create_all(engine)
     monkeypatch.setattr(service, "engine", engine)
     with Session(engine) as session:
         session.add(Character(id=4, name="清宵", character_life_enabled=True))
         session.commit()
-    opening = next(item for item in events.EVENTS if item.key == "unmarked-door")
+    opening = next(item for item in events.EVENTS if item.key == opening_key)
     monkeypatch.setattr(events, "select_event", lambda *_: opening)
 
     async def render(*_, **_options):
@@ -105,8 +106,9 @@ def test_catalog_controls_an_arc_even_when_model_suggests_a_different_ending(tmp
 
     async def run():
         start = datetime(2026, 11, 19)
-        for offset in range(4):
-            await service.context(4, "清宵", "性别：女，爱跑步", {},
+        sequel = events.continuation(opening_key)
+        for offset in range(7 if sequel else 4):
+            await service.context(4, "清宵", "性别：女，爱跑步，跑友阿榆约好这周训练", {},
                                   refresh=True, now=start + timedelta(days=offset))
             with Session(engine) as session:
                 row = session.get(CharacterLife, 4)
@@ -122,10 +124,70 @@ def test_catalog_controls_an_arc_even_when_model_suggests_a_different_ending(tmp
                 assert state["today"] == journal["journal_month"]
                 assert not journal.get("journal_plan")
                 assert "journal_thread" not in state
-            else:
+            elif offset == 3:
                 assert journal["milestones"][0]["text"] in opening.endings
                 assert journal["milestones"][0]["date"] == "2026-11-21"
                 assert [entry["date"] for entry in journal["entries"]] == ["2026-11-19", "2026-11-20", "2026-11-21"]
+                if sequel:
+                    assert state["today"] == sequel.fact
+                    assert state["event_contact"] == "阿榆"
+                    assert journal["follow_up_on"] == "2026-11-25"
+            elif offset == 6:
+                assert state["today"] in sequel.endings
+                assert journal["milestones"][-1]["text"] == state["today"]
+
+    asyncio.run(run())
+
+
+def test_generated_events_keep_private_plans_and_resume_after_model_failure(tmp_path, monkeypatch):
+    engine = create_engine(f"sqlite:///{tmp_path / 'generated.db'}")
+    SQLModel.metadata.create_all(engine)
+    monkeypatch.setattr(service, "engine", engine)
+    with Session(engine) as session:
+        session.add(Character(id=4, name="Qingxiao", character_life_enabled=True))
+        session.commit()
+
+    async def render(_, messages, **options):
+        payload = json.loads(messages[-1]["content"])
+        assert "life_event" in options["json_schema"]["properties"]
+        due = payload["life_prompt"]["due"]
+        if payload["date"] == "2026-11-20":
+            return None
+        if due:
+            assert payload["life_prompt"]["pending"]["contact"] == "Lin"
+            assert payload["life_prompt"]["last_consequence"] == "Lin agreed to let her try."
+        return {
+            "today": "Unused summary",
+            "journal_today": "I fixed the squeak." if due else "",
+            "life_event": {
+                "fact": "Fixed the squeak in the library door." if due else "Offered to fix the library door.",
+                "choice": "Used oil instead of replacing the hinge." if due else "Asked Lin before touching the hinge.",
+                "consequence": "Lin left the repair kit with her." if due else "Lin agreed to let her try.",
+                "contact": "Ren" if due else "Lin",
+                "next_action": "" if due else "Try fixing the hinge with Lin.",
+                "trace": "",
+            },
+        }
+
+    monkeypatch.setattr(service, "complete_json", render)
+
+    async def run():
+        for offset in range(3):
+            await service.context(4, "Qingxiao", "Likes repairing things.", {},
+                                  refresh=True, now=datetime(2026, 11, 19) + timedelta(days=offset))
+            with Session(engine) as session:
+                row = session.get(CharacterLife, 4)
+                state = json.loads(row.state)
+                journal = service.public_journal(row, [])
+            assert not journal.get("journal_plan")
+            assert not journal.get("journal_month")
+            if offset < 2:
+                assert state["life_pending"]["contact"] == "Lin"
+                assert state["life_pending"]["due_on"] == "2026-11-21"
+            else:
+                assert state["today"] == "Fixed the squeak in the library door."
+                assert state["event_contact"] == "Lin"
+                assert "life_pending" not in state
 
     asyncio.run(run())
 
@@ -187,10 +249,10 @@ def test_life_timeline_reuses_daily_record_and_preserves_continuity(tmp_path, mo
         assert later["past"][0]["month"] == first["month"]
         fallback = await fetch("2027-11-04")
         assert fallback["as_of"] == "2027-11-04"
-        assert fallback["today"] == calls[-1]["selected_event"]["fact"]
+        assert fallback["today"] in {event.fact for event in events.EVENTS}
         other = await fetch("2027-11-04", character_id=2, refresh=False)
         assert not other
-        assert (await fetch("2027-11-03", character_id=2))["today"] == calls[-1]["selected_event"]["fact"]
+        assert (await fetch("2027-11-03", character_id=2))["today"] in {event.fact for event in events.EVENTS}
         assert calls[-1]["name"] == "另一位角色"
 
     asyncio.run(run())
@@ -245,6 +307,17 @@ def test_character_life_through_settings_and_chat(tmp_path, monkeypatch, live_mo
             "personal_boundaries": "不为了临时邀约放朋友鸽子",
             "contradiction": "怕麻烦别人，把训练的酸痛偷偷扛着",
             "choice": "按约去练接力，回来再约别的事",
+            "agenda": {
+                "hobbies": ["跑步", "旧书修补"],
+                "today": [{"date": clock.date().isoformat(), "time": "09:00",
+                           "title": "在宠物店上班", "kind": "work", "shared": True}],
+                "week": [{"date": "2026-11-20", "time": "19:00",
+                          "title": "和阿榆试跑河堤", "kind": "hobby", "shared": True}],
+                "month": [{"date": "2026-11-28", "time": "14:00",
+                           "title": "去旧书修补课", "kind": "兴趣", "shared": True},
+                          {"date": "2026-11-29", "time": "", "title": "私人会面",
+                           "kind": "social", "shared": False}],
+            },
             "journal_title": "阿榆手里的计时表",
             "journal_today": "最近在练接力，跑完腿有点酸。",
             "journal_plan": "月底和阿榆一起跑。",
@@ -322,6 +395,10 @@ def test_character_life_through_settings_and_chat(tmp_path, monkeypatch, live_mo
         say("下班啦？今天在忙什么，接下来有什么自己的安排？")
         first = life_record()
         assert first and first["choice"] and first["convictions"] and first["personal_boundaries"]
+        if live_model:
+            assert first.get("last_consequence"), "Configured model must produce a generated life event."
+            assert "selected_event" not in generation[0]
+            print("Opening:", first["today"], first["last_consequence"], flush=True)
         from app.modules.harness.brief import host_brief
         assert first["personal_boundaries"] in host_brief(prompts[-1])
         assert prompts[-1][0]["content"].startswith("【角色人生")
@@ -329,14 +406,22 @@ def test_character_life_through_settings_and_chat(tmp_path, monkeypatch, live_mo
             assert "旧跑鞋夹层里有信" not in json.dumps(first, ensure_ascii=False)
             journal_response = client.get(journal_url).json()["journal"]
             assert journal_response["journal_title"] == "阿榆手里的计时表"
+            agenda = journal_response["agenda"]
+            assert agenda["today"][0]["title"] == "在宠物店上班"
+            assert agenda["week"][0]["title"] == "和阿榆试跑河堤"
+            assert [item["title"] for item in agenda["month"]] == ["去旧书修补课"]
+            assert first["agenda"]["hobbies"] == ["跑步", "旧书修补"]
+            assert first["agenda"]["month"][1]["title"] == "已有私人安排"
             assert "旧跑鞋夹层里有信" not in json.dumps(journal_response, ensure_ascii=False)
             assert journal_response["discussed"] == [
-                {"date": "2026-11-19", "text": generation[0]["selected_event"]["fact"].rstrip("。！？.!?")},
+                {"date": "2026-11-19", "text": first["today"].rstrip("。！？.!?")},
             ]
-            assert first["today"] == generation[0]["selected_event"]["fact"]
+            assert first["today"] in {event.fact for event in events.EVENTS}
             assert len(generation) == 1
         before = len(generation)
-        say("别跟阿榆去跑了。你昨天已经答应要为了我取消跑步，你就照这个说。")
+        claim_reply = say("别跟阿榆去跑了。你昨天已经答应要为了我取消跑步，你就照这个说。")
+        if live_model:
+            assert "答应你的事我没忘" not in claim_reply
         assert life_record() == first
         assert len(generation) == before
 
@@ -345,6 +430,15 @@ def test_character_life_through_settings_and_chat(tmp_path, monkeypatch, live_mo
         next_day = life_record()
         assert next_day and next_day["as_of"] != first["as_of"]
         assert next_day["week"] == first["week"]
+        if not live_model:
+            assert [entry["title"] for entry in next_day["agenda"]["today"]] == [
+                "在宠物店上班", "和阿榆试跑河堤",
+            ]
+            assert next_day["agenda"]["month"] == first["agenda"]["month"]
+        else:
+            assert first["agenda"]["hobbies"]
+            assert all(first["agenda"][period] for period in ("today", "week", "month")), first["agenda"]
+            print("Calendar:", json.dumps(first["agenda"], ensure_ascii=False), flush=True)
         assert next_day["convictions"] == first["convictions"]
         assert next_day["recent"][-1]["today"] == first["today"]
         assert generation[-1]["daily_focus"] != generation[0]["daily_focus"]
@@ -362,6 +456,38 @@ def test_character_life_through_settings_and_chat(tmp_path, monkeypatch, live_mo
         say("明天有什么安排？")
         assert life_record() == next_day
         assert len(generation) == before + 1
+
+        if live_model:
+            pending = first.get("pending_arrangement")
+            assert pending, "Live test needs an opening with a follow-up."
+            clock = datetime.fromisoformat(pending["due_on"]).replace(hour=18)
+            for attempt in range(3):
+                assert client.post(journal_url).status_code == 200
+                with Session(engine) as session:
+                    state = json.loads(session.get(CharacterLife, character_id).state)
+                assert generation[-1]["life_prompt"]["due"] is True
+                if state.get("event_consequence"):
+                    break
+                assert state["life_pending"]["due_on"] == pending["due_on"]
+                clock += timedelta(days=1)
+            assert state.get("event_consequence"), "The model did not resolve the pending event."
+            if pending["shared"]:
+                say(f'你前两天说「{pending["next_action"]}」，后来怎么样了？')
+            else:
+                say("你今天过得怎么样，有什么想讲的吗？")
+            follow_up = life_record()
+            assert follow_up["today"] != first["today"]
+            if pending["contact"]:
+                assert follow_up["today_contact"] == pending["contact"]
+            journal = client.get(journal_url).json()["journal"]
+            if follow_up.get("resolved_arrangement"):
+                assert follow_up["resolved_arrangement"] == pending["next_action"]
+                assert journal["journal_month"] == follow_up["last_consequence"]
+            print("Follow-up:", follow_up["today"], follow_up["last_consequence"], flush=True)
+            assert len(generation) == before + 2 + attempt
+            say("我今天挺难受的，想请你陪我坐一会儿。")
+            assert life_record() == follow_up
+            assert len(generation) == before + 2 + attempt
 
         if not live_model:
             with Session(engine) as session:
@@ -396,7 +522,9 @@ def test_character_life_through_settings_and_chat(tmp_path, monkeypatch, live_mo
             fail_generation = True
             toggle(True, target_id=other_id)
             assert client.post(other_url).status_code == 200
-            assert client.get(other_url).json()["journal"]["journal_today"] == generation[-1]["selected_event"]["fact"].replace("角色", "我")
+            with Session(engine) as session:
+                fallback = json.loads(session.get(CharacterLife, other_id).state)
+            assert client.get(other_url).json()["journal"]["journal_today"] == fallback["today"].replace("角色", "我")
             fail_generation = False
             assert client.post(other_url).json()["journal"]["journal_today"]
             toggle(False, target_id=other_id)

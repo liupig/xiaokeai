@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { NSwitch } from 'naive-ui';
-import { api, type CharacterLifeJournal } from '../../api/client';
+import { api, type CharacterLifeJournal, type JourneyThread } from '../../api/client';
 import { t } from '../../i18n';
 import { useCharacterStore } from '../../stores/character';
 
+import { useChatStore } from '../../stores/chat';
+import { useSettingsStore } from '../../stores/settings';
+
+const emit = defineEmits<{ (e: 'chat'): void }>();
 const props = defineProps<{ show: boolean }>();
 const characters = useCharacterStore();
 const journal = ref<CharacterLifeJournal | null>(null);
@@ -12,7 +16,59 @@ const status = ref<'loading' | 'disabled' | 'ready' | 'error'>('loading');
 const savingId = ref<number>();
 const saveErrorId = ref<number>();
 const reload = ref(0);
+const agendaPeriods = ['today', 'week', 'month'] as const;
 const sections = ['journal_plan', 'journal_month'] as const;
+const settings = useSettingsStore();
+const followed = ref<JourneyThread[]>([]);
+const interactionError = ref('');
+const interacting = ref(false);
+const canFollow = computed(() => settings.modules.journey !== false);
+const followingPlan = computed(() => followed.value.some(thread => thread.text === journal.value?.journal_plan));
+
+watch(
+  () => [props.show, characters.currentId, canFollow.value, reload.value] as const,
+  async ([visible, id, enabled], _previous, cleanup) => {
+    followed.value = [];
+    interactionError.value = '';
+    if (!visible || !id || !enabled) return;
+    const controller = new AbortController();
+    cleanup(() => controller.abort());
+    try {
+      const entries = await api.journalThreads(id, controller.signal);
+      if (!controller.signal.aborted) followed.value = entries;
+    } catch {
+      if (!controller.signal.aborted) interactionError.value = t('char.journal.actionError');
+    }
+  },
+  { immediate: true },
+);
+
+async function interact(action: 'follow' | 'remove' | 'ask' | 'try', text: string) {
+  const id = characters.currentId;
+  if (!id || interacting.value) return;
+  interacting.value = true;
+  interactionError.value = '';
+  try {
+    if (action === 'follow') {
+      const entry = await api.followLifeJournal(id, text);
+      if (characters.currentId === id) followed.value = [entry, ...followed.value.filter(row => row.id !== entry.id)];
+    } else if (action === 'remove') {
+      await api.journeyThreadDelete(id, text);
+      if (characters.currentId === id) followed.value = followed.value.filter(row => row.id !== text);
+    } else {
+      const result = await useChatStore().send(t(action === 'ask' ? 'char.journal.askPrompt' : 'char.journal.tryPrompt', { text }));
+      if (characters.currentId === id) {
+        if (result === 'sent' || result === 'hold') emit('chat');
+        else interactionError.value = t('char.journal.actionError');
+      }
+    }
+  } catch {
+    if (characters.currentId === id) interactionError.value = t('char.journal.actionError');
+  } finally {
+    interacting.value = false;
+  }
+}
+
 
 watch(
   () => [props.show, characters.currentId, characters.current?.character_life_enabled, reload.value] as const,
@@ -64,13 +120,26 @@ async function toggle(enabled: boolean) {
                 :aria-label="t('mod.characterLife')" @update:value="toggle" />
     </header>
 
+    <p v-if="interactionError" role="alert">{{ interactionError }}</p>
+    <section v-if="followed.length" class="journal-following">
+      <h3>{{ t('char.journal.following') }}</h3>
+      <ul>
+        <li v-for="thread in followed" :key="thread.id">
+          <p>{{ thread.text }}</p>
+          <div class="journal-actions">
+            <button type="button" :disabled="interacting" @click="interact('ask', thread.text)">{{ t('char.journal.ask') }}</button>
+            <button type="button" :disabled="interacting" @click="interact('remove', thread.id)">{{ t('char.journal.unfollow') }}</button>
+          </div>
+        </li>
+      </ul>
+    </section>
     <p v-if="saveErrorId === characters.currentId" role="alert">{{ t('char.journal.saveError') }}</p>
     <div v-if="status === 'error'" role="status">
       <p>{{ t('char.journal.error') }}</p>
       <button type="button" @click="reload++">{{ t('char.journal.retry') }}</button>
     </div>
     <p v-else-if="status !== 'ready'" role="status">{{ t('char.journal.' + status) }}</p>
-    <template v-else-if="journal && (journal.journal_today || journal.journal_trace || sections.some(key => journal?.[key]) || journal.milestones?.length || journal.entries?.length || journal.discussed.length)">
+    <template v-else-if="journal && (journal.journal_today || journal.journal_trace || sections.some(key => journal?.[key]) || journal.milestones?.length || journal.entries?.length || journal.discussed.length || agendaPeriods.some(period => journal?.agenda?.[period].length))">
       <article v-if="journal.journal_today || journal.journal_trace" class="journal-entry">
         <time :datetime="journal.as_of">{{ journal.as_of }}</time>
         <h3 v-if="journal.journal_title">{{ journal.journal_title }}</h3>
@@ -78,6 +147,21 @@ async function toggle(enabled: boolean) {
         <blockquote v-if="journal.journal_trace" class="journal-trace">{{ journal.journal_trace }}</blockquote>
       </article>
       <time v-else :datetime="journal.as_of">{{ journal.as_of }}</time>
+      <template v-for="period in agendaPeriods" :key="period">
+        <section v-if="journal.agenda?.[period].length">
+          <h3>{{ t('char.journal.agenda.' + period) }}</h3>
+          <ul class="journal-agenda">
+            <li v-for="entry in journal.agenda[period]" :key="entry.date + entry.time + entry.title">
+              <time :datetime="entry.date + (entry.time ? 'T' + entry.time : '')">
+                {{ period === 'today' ? entry.time : [entry.date.slice(5), entry.time].filter(Boolean).join(' ') }}
+              </time>
+              <span>{{ entry.title }}</span>
+              <button v-if="entry.kind === 'hobby'" type="button" :disabled="interacting"
+                      @click="interact('try', entry.title)">{{ t('char.journal.tryTogether') }}</button>
+            </li>
+          </ul>
+        </section>
+      </template>
       <template v-for="key in sections" :key="key">
         <section v-if="journal[key]">
           <h3>{{ t('char.journal.' + key) }}</h3>
@@ -85,6 +169,11 @@ async function toggle(enabled: boolean) {
           <small v-if="key === 'journal_plan' && journal.follow_up_on" class="journal-follow-up">
             {{ t('char.journal.followUp', { date: journal.follow_up_on }) }}
           </small>
+          <div v-if="key === 'journal_plan'" class="journal-actions">
+            <button type="button" :disabled="interacting" @click="interact('ask', journal[key]!)">{{ t('char.journal.ask') }}</button>
+            <button v-if="canFollow" type="button" :disabled="interacting || followingPlan"
+                    @click="interact('follow', journal[key]!)">{{ t(followingPlan ? 'char.journal.followed' : 'char.journal.follow') }}</button>
+          </div>
         </section>
       </template>
       <section v-if="journal.milestones?.some(entry => entry.text !== journal?.journal_month)">
@@ -127,6 +216,27 @@ async function toggle(enabled: boolean) {
   border-radius: 18px;
   background: linear-gradient(135deg, #49352c, #271f1c);
   overflow-wrap: anywhere;
+}
+.journal-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+.journal-following p {
+  margin-bottom: 0.4rem;
+}
+.journal-agenda li {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 0.65rem;
+  align-items: baseline;
+}
+.journal-agenda time {
+  white-space: nowrap;
+}
+.journal-agenda time:empty {
+  display: none;
 }
 .journal-header {
   display: flex;

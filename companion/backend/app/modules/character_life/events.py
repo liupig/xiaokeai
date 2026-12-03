@@ -21,9 +21,9 @@ class Event:
 
 EVENTS = (
     Event("night-route", "hobby", "今天跑步故意没计时，第一次在转弯处停下来看水面。", "旧路线旁另画了一个弯，写着「不计时」。", "running"),
-    Event("slow-partner", "hobby", "有人问能不能一起跑，开口就说自己很慢。角色答应了，反倒有点怕露出自己也会喘的样子。", "路线被划短一截，终点还没定。", "running",
-          "想再跑一回，看看自己能不能喜欢一条跑不快的路。",
-          ("两人第二次跑得比第一次还慢，角色却把那条路线留了下来。", "对方没能赴约。角色照样跑完，把短路线留给以后想偷懒的自己。")),
+    Event("slow-partner", "hobby", "跑友第一次约跑就带了两只秒表，一只计速度，一只计在路上等人的时间。角色冲过桥才发现，对方正在桥下帮人从灌木里够风筝。", "两只秒表停在十二分零四秒和七分半。", "running",
+          "答应陪跑友再走一遍河边路线，试试能不能约定一个谁都不用在原地等的跑法。",
+          ("第二次跑到桥边，角色先把步子放慢。跑友却突然冲出去抢救被风吹走的路线图，两个人笑得谁也没追上。", "跑友主动说今天腿酸。角色提议把跨桥那段改成散步，这才知道对方带两只表，是因为最烦别人明明在等还说没等。")),
     Event("wrong-song", "hobby", "在同一处反复弹错，后来单独弹了一遍那几个错音，居然舍不得擦掉。", "谱边保留了一段没被划掉的错音。", "music"),
     Event("margin-note", "hobby", "旧书前任读者在页角写了「不同意」。角色读回去三页，发现自己反而同意那个人。", "在「不同意」下面补了个小小的勾。", "reading"),
     Event("burnt-batch", "hobby", "第一份做糊了，本来要全扔，试了一口却先把最焦的角留给自己。", "食谱时间旁添了句「下次还是留个焦边」。", "cooking"),
@@ -101,6 +101,26 @@ EVENTS = (
           ("过去才知道灯是给迷路回来的小船留的。角色跟着守灯人等完了那一趟。", "那边今天没有灯。返程时倒在自己这岸看见有人把灯移出来了一点。"),
           follow_up_days=4, world="other"),
 )
+
+# Continuations enter the timeline only after their prerequisite resolves.
+_CONTINUATIONS = {
+    "slow-partner": Event(
+        "bridge-relay", "friends",
+        "跑友拿来一张河边接力的报名单，队名已经写成「等一下」。本来约的第三棒临时退出，跑友想两个人各跑两棒。角色愿意试跑，但要求先按正式路线试一次再签字。",
+        "报名单的队名后面有个问号，第三棒的名字被涂掉了。",
+        plan="在报名截止前试一次双人接力，再决定要不要报。",
+        endings=(
+            "试跑时角色第三棒就没力气了，回来直说不想硬撑。跑友把报名单翻过来，两人在背面画了一条以后约跑的短线，还把「等一下」留作暗号。",
+            "角色试跑后才发现，自己其实喜欢接棒，只是讨厌被临时加码。她答应报名，但坚持找齐四个人。跑友当场撕下旧名单，按她说的重写。",
+        ),
+        follow_up_days=3,
+    ),
+}
+
+
+def continuation(event_key: str) -> Event | None:
+    return _CONTINUATIONS.get(event_key)
+
 
 # Each story has a hint the character can let slip and a fuller private memory.
 _PRIVATE_STORIES = (
@@ -200,7 +220,7 @@ def select_event(character_id: int, day: date, traits: dict, recent: list[str]) 
 
 
 def ending(event_key: str, character_id: int, day: date) -> str:
-    event = next((item for item in EVENTS if item.key == event_key), None)
+    event = next((item for item in (*EVENTS, *_CONTINUATIONS.values()) if item.key == event_key), None)
     if not event or not event.endings:
         return ""
     return event.endings[_index(f"{character_id}/{day.isoformat()}/{event_key}", len(event.endings))]

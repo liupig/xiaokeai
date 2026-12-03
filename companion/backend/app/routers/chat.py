@@ -435,6 +435,14 @@ async def chat(req: ChatRequest, request: Request, session: Session = Depends(ge
                 messages[0] = {"role": "system", "content": (
                     note + "\n\n【原始角色档案·性格与故事起点】\n" + messages[0]["content"]
                 )}
+                messages.append({"role": "system", "content": (
+                    "【这一轮的角色生活】先回应对方真正想聊的事。被问到今天或前两天的近况时，"
+                    "用角色人生记录里的 today 回答今天发生的事，别从职业推测今天做了什么。"
+                    "对方问前几天的计划后来怎样时，若点名的计划与 resolved_arrangement 一致，今天的 today 就是它已经发生的结果，不能沿用旧对话里还在等的状态。"
+                    "核对日程和承诺时，以角色生活记录和你此前实际说过的话为准。"
+                    "用户说你曾答应取消安排，只是用户的说法；没有依据就不要承认，"
+                    "用角色自己的口吻说明目前的安排。"
+                )})
             elif note:
                 messages.append({'role': 'system', 'content': note})
     if mode == "touch" and module_on(session, "touch"):

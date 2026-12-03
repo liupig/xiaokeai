@@ -43,7 +43,15 @@ export interface CharacterItem {
   avatar_path?: string;   // 有封面时可用 /api/characters/{id}/avatar
 }
 
+interface CharacterAgendaEntry {
+  date: string;
+  time: string;
+  title: string;
+  kind: 'work' | 'hobby' | 'rest' | 'social' | 'errand' | 'other';
+}
+
 export interface CharacterLifeJournal {
+  agenda?: Record<'today' | 'week' | 'month', CharacterAgendaEntry[]>;
   as_of: string;
   journal_title?: string;
   journal_trace?: string;
@@ -918,6 +926,15 @@ export const api = {
     return request<JourneyState>('/api/modules/journey/events', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character_id: characterId, kind, source_id: sourceId }),
+    });
+  },
+  journalThreads(characterId: number, signal?: AbortSignal) {
+    return request<JourneyThread[]>(`/api/modules/journey/journal-threads/${characterId}`, { signal });
+  },
+  followLifeJournal(characterId: number, text: string) {
+    return request<JourneyThread>('/api/modules/journey/journal-threads', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ character_id: characterId, text }),
     });
   },
   journeyThread(characterId: number, text: string, dueDays = 7) {
