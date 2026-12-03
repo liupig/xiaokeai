@@ -380,6 +380,7 @@ export class Stage {
   private headAuditActive = false;
   private reviewCameraActive = false;
   private reviewPosePaused = false;
+  private reviewPhysics = false;
   private framingSample: { root: THREE.Object3D; time: number; points: THREE.Vector3[]; size: CamShotId } | null = null;
   private framingElapsed = 0;
   private framingClipped = 0;
@@ -1089,6 +1090,7 @@ export class Stage {
 
   /** 加载模型（.pmx / .vrm / .glb），自动卸载旧模型 */
   async loadModel(url: string): Promise<ModelInfo> {
+    if (this.disposed || !this.renderer) throw new Error('舞台画布尚未就绪，请重试');
     const ext = url.toLowerCase().split('?')[0].split('.').pop() ?? '';
     this.cancelPmxParse?.();
     const seq = ++this.loadSeq;
@@ -1259,12 +1261,14 @@ export class Stage {
         }
       }
     });
-    const nextFrame = () => new Promise<void>((resolve) => {
-      if (document.hidden) setTimeout(resolve, 16);
-      else requestAnimationFrame(() => resolve());
-    });
+    // Keep input responsive without making each upload wait for a rendered frame.
+    // Electron can throttle animation frames while the stage is covered or minimized.
+    let sliceStart = performance.now();
     for (const texture of textures) {
-      await nextFrame();
+      if (performance.now() - sliceStart >= 6) {
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+        sliceStart = performance.now();
+      }
       ensureCurrent();
       this.renderer.initTexture(texture);
     }
@@ -1470,13 +1474,14 @@ export class Stage {
       });
       let created: MMDPhysics | null = null;
       let bones: PhysicsBone[] = [];
+      const restFrames = mmd.skeleton.getBoneByName('MX_Ribbon_0_1') ||
+        ud.rigidBodies.some((body: {name:string}) => body.name === 'WH_contact_upperBack');
       try {
         created = inMmdModelSpace(mmd, () => {
-          if (!mmd.skeleton.getBoneByName('MX_Ribbon_0_1')) {
+          if (!restFrames) {
             return new MMDPhysics(mmd, bodyParams, ud.constraints);
           }
-          // Bullet computes joint frames at construction. Cuff chains are authored
-          // with the arms extended, even if physics is enabled midway through a wave.
+          // Build authored cuff and hair joint frames at bind pose, even mid-motion.
           const pose = mmd.skeleton.bones.map(b => [b.position.clone(), b.quaternion.clone()] as const);
           try {
             mmd.skeleton.pose();
@@ -1492,7 +1497,7 @@ export class Stage {
         });
         this.initializePhysicsBones(created);
         bones = this.physicsBones;
-        if (mmd.skeleton.getBoneByName('MX_Ribbon_0_1')) this.resetMmdPhysics(created);
+        if (restFrames) this.resetMmdPhysics(created);
         created.warmup(60);
         this.physics = created;
         this.physicsHeld = created;
@@ -2181,7 +2186,8 @@ export class Stage {
     return points;
   }
 
-  setReviewPosePaused(paused: boolean) {
+  setReviewPosePaused(paused: boolean, simulatePhysics = false) {
+    this.reviewPhysics = paused && simulatePhysics;
     this.reviewPosePaused = paused;
     if (!paused && this.camRig) this.camRig.vmdFrozen = false;
   }
@@ -2203,6 +2209,16 @@ export class Stage {
 
   get reviewOwnsCamera() {
     return this.reviewCameraActive;
+  }
+
+  /** Orbit a detail at a fixed height, keeping wheel zoom and drag centered on it. */
+  setReviewOrbit(height: number, distance: number, azimuth: number, elevation = 0, targetZ = 0) {
+    if (!this.reviewCameraActive || !this.controls) return;
+    this.controls.target.set(this.stand.x, height, targetZ);
+    const horizontal = Math.cos(elevation)*distance;
+    this.camera.position.set(this.stand.x + Math.sin(azimuth)*horizontal,
+      height + Math.sin(elevation)*distance, targetZ + Math.cos(azimuth)*horizontal);
+    this.controls.update();
   }
 
   get automaticShotSize() {
@@ -2610,33 +2626,17 @@ export class Stage {
 
       av.update(dt);
 
-      // 固定步长补帧并保留余量；补步上限防止低性能设备陷入追帧。
-      if (this.physics) {
-        if (this.physicsResetPending) {
-          this.physicsResetPending = false;
-          this.phyAcc = 0;
-          try {
-            this.resetMmdPhysics(this.physics);
-          } catch (e) {
-            console.warn('MMD 物理重置失败，已关闭：', e);
-            this.dropPhysics();
-          }
-        }
-        this.phyAcc += dt;
-        let steps = 0;
-        while (this.physics && this.phyAcc >= PHY_STEP && steps < MAX_PHY_STEPS) {
-          this.phyAcc -= PHY_STEP;
-          this.stepMmdPhysics(PHY_STEP);
-          steps += 1;
-        }
-        if (steps === MAX_PHY_STEPS && this.phyAcc >= PHY_STEP) this.phyAcc %= PHY_STEP;
-      }
+      this.advanceMmdPhysics(dt);
       this.keepMmdModelScale();
 
       this.motion.pinHold();
+    } else if (this.reviewPhysics && !this.headAuditActive) {
+      this.advanceMmdPhysics(dt);
     }
 
     this.monitorAutomaticFraming(dt);
+    this.magnoliaMaterials?.tail?.advance(dt);
+    this.magnoliaMaterials?.cowlick?.advance(dt);
     this.emit('onFrame', dt);
 
     if (this.renderer) {
@@ -2654,6 +2654,30 @@ export class Stage {
 
   get reviewCameraMoving() {
     return !!this.camRig?.driving && !this.camRig.vmdFrozen;
+  }
+
+  private advanceMmdPhysics(dt: number) {
+    // 固定步长补帧并保留余量；补步上限防止低性能设备陷入追帧。
+    if (this.physics) {
+      if (this.physicsResetPending) {
+        this.physicsResetPending = false;
+        this.phyAcc = 0;
+        try {
+          this.resetMmdPhysics(this.physics);
+        } catch (e) {
+          console.warn('MMD 物理重置失败，已关闭：', e);
+          this.dropPhysics();
+        }
+      }
+      this.phyAcc += dt;
+      let steps = 0;
+      while (this.physics && this.phyAcc >= PHY_STEP && steps < MAX_PHY_STEPS) {
+        this.phyAcc -= PHY_STEP;
+        this.stepMmdPhysics(PHY_STEP);
+        steps += 1;
+      }
+      if (steps === MAX_PHY_STEPS && this.phyAcc >= PHY_STEP) this.phyAcc %= PHY_STEP;
+    }
   }
 
   private renderAnimatedFrame() {
@@ -2680,10 +2704,19 @@ export class Stage {
   }
 
   private renderScene() {
-    if (this.composer) this.composer.render();
-    else {
-      this.renderer.render(this.scene, this.camera);
-      this.characterLighting.renderOutline(this.renderer, this.scene, this.camera);
+    const tail = this.magnoliaMaterials?.tail;
+    const cowlick = this.magnoliaMaterials?.cowlick;
+    tail?.apply();
+    cowlick?.apply();
+    try {
+      if (this.composer) this.composer.render();
+      else {
+        this.renderer.render(this.scene, this.camera);
+        this.characterLighting.renderOutline(this.renderer, this.scene, this.camera);
+      }
+    } finally {
+      cowlick?.restore();
+      tail?.restore();
     }
   }
 
@@ -2789,6 +2822,8 @@ function recordClipMedia(
 /** 全局单例：UI 各处共享同一个舞台 */
 export const stage = new Stage();
 if (import.meta.hot) {
+  // Stores and stage plugins retain the singleton. Replace them together on an engine update.
+  import.meta.hot.accept(() => window.location.reload());
   import.meta.hot.dispose(() => stage.dispose());
 }
 // 调试入口（控制台可用）

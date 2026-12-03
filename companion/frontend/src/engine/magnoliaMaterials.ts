@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { attachStrandGroom } from './strandGroom';
+import { attachSkirtFit } from './skirtFit';
+import { createTailMotion } from './tailMotion';
+import { createCowlickMotion } from './cowlickMotion';
 
 interface Finish {
   materials: string[];
@@ -19,12 +23,17 @@ interface Finish {
   film: number;
   opacity?: number;
   transmission?: number;
+  volumeCrystal?: boolean;
+  skinScatter?: boolean;
   thickness?: number;
   studioResponse?: boolean;
+  deformedSurfaceNormals?: boolean;
   lacquerBase?: [number,number,number];
 }
 
 export interface MagnoliaMaterials {
+  tail?: ReturnType<typeof createTailMotion>;
+  cowlick?: ReturnType<typeof createCowlickMotion>;
   enable(on: boolean): void;
   setReflectionScale(scale: number): void;
   dispose(): void;
@@ -100,11 +109,15 @@ function skinFinish(base: THREE.MeshToonMaterial, mask: THREE.Texture, body: boo
   return skin;
 }
 
+function isHairCard(m: THREE.Material) {
+  return m.name === 'MoonHair_Fibres' || m.name.startsWith('MoonHair_Fibres_');
+}
+
 function clothOrJewel(base: THREE.MeshToonMaterial, r: Finish, detail: THREE.Texture | undefined,
                      environment: THREE.Texture | null) {
   const name = base.name;
   const gauze = name === 'Moon_Gauze' || name === 'Moon_Veil';
-  const card = name === 'MoonHair_Fibres';
+  const card = isHairCard(base);
   const transmission = r.transmission ?? 0;
   const opacity = base.opacity * (r.opacity ?? 1);
   const m = new THREE.MeshPhysicalMaterial({
@@ -118,11 +131,41 @@ function clothOrJewel(base: THREE.MeshToonMaterial, r: Finish, detail: THREE.Tex
     clearcoat: r.coat, clearcoatRoughness: r.coatRough, specularIntensity: r.specular,
     iridescence: r.film, iridescenceIOR: 1.28, iridescenceThicknessRange: [110,210],
     envMap: environment, envMapIntensity: r.env, side: THREE.DoubleSide,
+    // PMX vertex morphs carry positions only. Close-tessellated membranes
+    // can derive their normals from the posed surface under extreme bends.
+    flatShading: r.deformedSurfaceNormals ?? false,
     ior: 1.49, transparent: !card && (transmission > 0 || gauze || name === 'Moon_Petal' || opacity < 1),
     opacity, depthWrite: !transmission && !gauze && name !== 'MoonHair_Filament',
     alphaTest: card ? .34 : name.endsWith('_Nail') ? Math.max(base.alphaTest,.01) : 0,
   });
-  if (transmission) {
+  if (r.volumeCrystal && detail) {
+    m.transparent = false;
+    m.depthWrite = true;
+    m.transmission = transmission;
+    m.transmissionMap = detail;
+    m.thickness = r.thickness ?? 0;
+    m.ior = 1.62;
+  } else if (r.skinScatter && detail) {
+    // R describes thin skin, G roughness and B the localized specular response.
+    // Keep the calibrated PMX pigmentation and the broad physical base reflection.
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        #if defined(USE_ROUGHNESSMAP) && NUM_DIR_LIGHTS > 0
+          vec3 V = normalize(vViewPosition);
+          float rim = pow(1.0 - clamp(dot(normal,V),0.0,1.0),1.7);
+          for (int i = 0; i < NUM_DIR_LIGHTS; ++i) {
+            vec3 L = directionalLights[i].direction;
+            float backlight = smoothstep(-.68,.22,-dot(normal,L));
+            float gloss = pow(max(dot(normal,normalize(V+L)),0.0),28.0);
+            outgoingLight += directionalLights[i].color * (
+              vec3(.085,.026,.019) * texelRoughness.r * rim * backlight +
+              vec3(.008,.006,.006) * texelRoughness.b * gloss);
+          }
+        #endif
+        #include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'magnolia-physical-skin-v1';
+  } else if (transmission) {
     // The accessory petals are open shells and often smaller than a pixel
     // at stage distance. Use thin-surface coverage and the PMREM reflection.
     m.forceSinglePass = true;
@@ -163,7 +206,14 @@ export async function loadMagnoliaMaterials(mesh: THREE.SkinnedMesh, modelUrl: s
   const folder = new URL('.', new URL(modelUrl, location.href));
   const maps = new Map<string, THREE.Texture>();
   const made: THREE.Material[] = [];
+  let groom: Awaited<ReturnType<typeof attachStrandGroom>> | undefined;
+  const cards = original.filter(isHairCard);
+  const visibility = cards.map(m => m.visible);
+  let removeSkirtFit: (() => void) | undefined;
   const dispose = () => {
+    removeSkirtFit?.();
+    groom?.dispose();
+    cards.forEach((m,i) => {m.visible = visibility[i];});
     mesh.material = original;
     made.forEach(material => material.dispose());
     maps.forEach(texture => texture.dispose());
@@ -209,7 +259,15 @@ export async function loadMagnoliaMaterials(mesh: THREE.SkinnedMesh, modelUrl: s
     const reflections = made
       .filter((material): material is THREE.MeshStandardMaterial => material instanceof THREE.MeshStandardMaterial)
       .map(material => ({ material, intensity: material.envMapIntensity }));
+    if (profile.strandGroom) {
+      if (!/^hair-[a-f0-9]{16}\.bin$/.test(profile.strandGroom)) throw Error('Invalid strand groom path');
+      groom = await attachStrandGroom(mesh, new URL(profile.strandGroom,folder),profile.strandTints,profile.strandPhysics);
+      for (const card of [...cards, ...enhanced.filter(isHairCard)]) card.visible=false;
+    }
+    if (profile.skirtFit) removeSkirtFit = attachSkirtFit(mesh,[original,enhanced],profile.skirtFit);
     return {
+      tail: createTailMotion(mesh, profile.tailMotion?.bones),
+      cowlick: createCowlickMotion(mesh, profile.cowlickMotion?.bones),
       enable: on => { mesh.material = on ? enhanced : original; },
       setReflectionScale(scale) {
         for (const { material, intensity } of reflections) material.envMapIntensity = intensity * scale;

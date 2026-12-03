@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深蓝鲸女仆 · 靛蓝礼裙</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181b28;color:#eaecf7;font:15px system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1550px;margin:auto;padding:18px clamp(10px,3vw,44px)}header,nav,footer,.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav,footer{justify-content:space-between}header{margin-bottom:15px}h1{font-size:22px;margin:0}button,select{font:inherit;background:#303549;color:inherit;border:1px solid #434b67;border-radius:6px;padding:7px 11px;cursor:pointer}
+button[aria-pressed=true]{background:#c6d4fb;color:#192039}#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+figure{margin:0;min-width:0}figcaption,footer,header span{font-size:13px;color:#c6cbe0}figcaption{padding:6px 2px}
+.stage{display:grid;place-items:center;height:min(72vh,800px);background:radial-gradient(ellipse at 50% 70%,#777993,#60637f);border-radius:7px;overflow:hidden}
+canvas,img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}#result{cursor:grab;touch-action:none}input{vertical-align:middle}a{color:#c7d9ff}
+@media(max-width:650px){main{padding:9px}.stage{height:43vh}#pair{gap:4px}button,select{font-size:13px;padding:5px 7px}}
+</style><main><header><h1>深蓝鲸女仆 · 靛蓝礼裙</h1><a href="http://127.0.0.1:8775/interactive">打开新版试衣底模</a></header>
+<nav><div class="group" id="zooms"><button data-z="atelier">整套衣装</button><button data-z="full">全身</button></div>
+<div class="group" id="angles"><button data-a="0">正面</button><button data-a="42">斜侧</button><button data-a="90">侧面</button><button data-a="180">背面</button><select aria-label="材质" id="mode"><option value="color">角色材质</option><option value="clay">灰模</option></select></div></nav>
+<section id="pair"><figure><div class="stage"><canvas id="source"></canvas></div><figcaption id="refLabel"></figcaption></figure><figure><div class="stage"><img id="result" alt="最新衣装模型实渲"></div><figcaption aria-live="polite" id="status"></figcaption></figure></section>
+<footer><label>旋转 <input id="angle" type="range" min="-180" max="180" step="1" value="0"> <output id="degrees">0°</output></label><a href="/ref.png">完整设定图</a></footer></main>
+<script>
+const $=id=>document.getElementById(id),ref=new Image();let zone='atelier',angle=0,serial=0,live,start;
+function reference(){if(!ref.naturalWidth)return;const c=$('source'),ctx=c.getContext('2d'),dress=zone==='atelier',side=Math.abs(angle)>64&&Math.abs(angle)<138;
+c.width=dress?720:660;c.height=dress?720:860;const h=dress?430:1.98/.0019,w=h*c.width/c.height,x=side?(dress?990:1045):462,y=dress?346:975-.918/.0019;
+ctx.fillStyle='#686b86';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(ref,x-w/2,y-h/2,w,h,0,0,c.width,c.height);
+$('refLabel').textContent=(side?'侧面':'正面')+'输入设定图'}
+async function render(){const n=++serial;$('angle').value=angle;$('degrees').textContent=angle+'°';reference();
+document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===zone));document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.a)===Math.abs(angle)));
+$('status').textContent='模型渲染中…';try{const res=await fetch('/view?'+new URLSearchParams({z:zone,a:angle,m:$('mode').value,t:Math.abs(angle)===90?0:1}));if(!res.ok)throw Error();
+const url=URL.createObjectURL(await res.blob());if(n!==serial){URL.revokeObjectURL(url);return}
+$('result').src=url;await $('result').decode();if(n!==serial)return;if(live)URL.revokeObjectURL(live);live=url;$('status').textContent='模型实渲 · 拖动可旋转'}catch{if(n===serial)$('status').textContent='未能读取模型，请重新选择视角'}}
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zone=b.dataset.z;render()});document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{angle=Number(b.dataset.a);render()});
+$('angle').oninput=e=>$('degrees').textContent=e.target.value+'°';$('angle').onchange=e=>{angle=+e.target.value;render()};$('mode').onchange=render;
+$('result').ondragstart=()=>false;$('result').onpointerdown=e=>{start=[e.clientX,angle];e.target.setPointerCapture(e.pointerId)};$('result').onpointerup=e=>{if(start&&Math.abs(start[0]-e.clientX)>4){angle=((Math.round(start[1]+(e.clientX-start[0])*.5)+540)%360)-180;render()}start=null};
+ref.onload=reference;ref.src='/ref.png';render();
+</script></html>

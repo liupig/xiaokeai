@@ -41,8 +41,22 @@ onMounted(() => {
 });
 
 function retryStage() {
-  if (rendererError.value) window.location.reload();
-  else emit('retry-model');
+  if (rendererError.value) {
+    window.location.reload();
+    return;
+  }
+  if (!container.value) return;
+  if (!stage.canvas?.isConnected) {
+    try {
+      stage.init(container.value);
+      useSettingsStore().applyQuality();
+      refreshLifeStage();
+    } catch (error) {
+      rendererError.value = error instanceof Error ? error.message : String(error);
+      return;
+    }
+  }
+  emit('retry-model');
 }
 onBeforeUnmount(() => {
   releaseVehicles?.();

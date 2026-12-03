@@ -353,7 +353,22 @@ def register_model(session: Session, file: Path, source: str = "local",
         name = file.parent.name if file.parent != MODELS_DIR else file.stem
     else:
         name = file.stem
-    existing = _get_by_name(session, "model", name)
+    rel = _rel(file)
+    if ext == ".pmx":
+        existing = session.exec(select(Asset).where(Asset.kind == "model", Asset.path == rel)).first()
+        original_name = name
+        suffix = 1
+        while existing is None and (other := _get_by_name(session, "model", name)) is not None:
+            if (ASSETS_DIR / other.path) == file or not (ASSETS_DIR / other.path).is_file():
+                other.path = rel
+                session.add(other)
+                existing = other
+                break
+            # Wrapped ZIPs can use the same inner folder name for different models.
+            suffix += 1
+            name = f"{original_name}_{suffix}"
+    else:
+        existing = _get_by_name(session, "model", name)
     if existing:
         size = file.stat().st_size
         if existing.size != size:
@@ -363,7 +378,7 @@ def register_model(session: Session, file: Path, source: str = "local",
     asset = Asset(
         kind="model", name=name,
         label=label or MODEL_LABELS.get(name, name),
-        path=_rel(file), fmt="model3" if live2d else ext.lstrip("."),
+        path=rel, fmt="model3" if live2d else ext.lstrip("."),
         size=file.stat().st_size, source=source, source_url=source_url,
     )
     session.add(asset)

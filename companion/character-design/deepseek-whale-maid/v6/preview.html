@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深蓝鲸女仆 · 试衣间</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181e2a;color:#eef1f8;font:15px system-ui,'Microsoft YaHei',sans-serif}main{max-width:1380px;margin:auto;padding:14px clamp(12px,3vw,38px)}header,nav,.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,nav{justify-content:space-between}h1{font-size:23px;margin:0 0 6px}button{background:#303a4f;color:inherit;border:1px solid #49556c;border-radius:6px;padding:7px 13px;font:inherit;cursor:pointer}button[aria-pressed=true]{color:#152134;background:#d1dfef}section{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}.stage{display:grid;place-items:center;height:min(77vh,900px);background:radial-gradient(ellipse at 45% 40%,#b0bbc9,#8b98aa 70%,#7a879a);border-radius:8px}.stage img{width:100%;height:100%;object-fit:contain;min-height:0}#main{touch-action:none;cursor:grab}figcaption,output{color:#becadc;font-size:14px;margin-top:5px}a{color:#c9dafa}input{vertical-align:middle}@media(max-width:650px){.stage{height:58vh}section{gap:6px}nav{row-gap:10px}}
+</style><main><header><h1>深蓝鲸女仆 · 试衣间</h1><a href="http://127.0.0.1:8774/interactive?outfit=5">上一版衣装</a></header>
+<nav><div class="controls"><button data-layer="base">试衣底模</button><button data-layer="dressed">贴合后衣装</button></div>
+<div class="controls"><button data-angle="0">正面</button><button data-angle="42">斜侧</button><button data-angle="180">背面</button><label>旋转 <input aria-label="旋转" type="range" min="-180" max="180" value="0"></label></div></nav>
+<section><figure><div class="stage"><img id="main" alt="主视角实渲" draggable="false"></div><figcaption id="caption" aria-live="polite"></figcaption></figure>
+<figure><div class="stage"><img id="side" alt="侧面实渲"></div><figcaption>同一模型 · 侧面</figcaption></figure></section></main>
+<script>
+const $=id=>document.getElementById(id),slider=document.querySelector('input');let mode='base',angle=0,serial=0,start;
+async function update(){
+  const id=++serial,layer=mode,a=angle;
+  document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layer===layer));
+  document.querySelectorAll('[data-angle]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.angle===a));
+  slider.value=a;$('caption').textContent='读取模型实渲…';
+  const frames=[a,90].map(deg=>{const im=new Image();im.src='/view?layer='+layer+'&angle='+deg;return im});
+  try{await Promise.all(frames.map(im=>im.decode()));if(serial!==id)return;
+    $('main').src=frames[0].src;$('side').src=frames[1].src;
+    $('caption').textContent=(layer==='base'?'试衣底模':'贴合后衣装')+' · '+a+'° · 拖动旋转';
+  }catch{if(serial===id)$('caption').textContent='模型载入失败，请重新选择视角'}
+}
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{mode=b.dataset.layer;update()});
+document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{angle=+b.dataset.angle;update()});slider.onchange=()=>{angle=+slider.value;update()};
+$('main').onpointerdown=e=>{start=[angle,e.clientX];e.target.setPointerCapture(e.pointerId)};
+$('main').onpointerup=e=>{if(start&&Math.abs(e.clientX-start[1])>3){angle=((Math.round(start[0]+.55*(e.clientX-start[1]))+540)%360)-180;update()}start=null};update();
+</script></html>

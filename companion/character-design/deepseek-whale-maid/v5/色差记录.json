@@ -1,0 +1,82 @@
+{
+  "front/bodice": {
+    "pixels": 20759,
+    "v4": 5.77,
+    "v5": 1.01
+  },
+  "front/sleeve": {
+    "pixels": 31014,
+    "v4": 7.92,
+    "v5": 1.67
+  },
+  "front/apron": {
+    "pixels": 31822,
+    "v4": 6.55,
+    "v5": 0.66
+  },
+  "front/skirt": {
+    "pixels": 28308,
+    "v4": 11.1,
+    "v5": 2.46
+  },
+  "front/petticoat": {
+    "pixels": 12369,
+    "v4": 20.3,
+    "v5": 2.42
+  },
+  "front/belt": {
+    "pixels": 3185,
+    "v4": 8.14,
+    "v5": 0.78
+  },
+  "front/frill": {
+    "pixels": 13206,
+    "v4": 12.14,
+    "v5": 1.94
+  },
+  "front/cuff": {
+    "pixels": 2698,
+    "v4": 15.43,
+    "v5": 2.59
+  },
+  "profile/bodice": {
+    "pixels": 13142,
+    "v4": 19.04,
+    "v5": 1.5
+  },
+  "profile/sleeve": {
+    "pixels": 16440,
+    "v4": 11.39,
+    "v5": 0.92
+  },
+  "profile/apron": {
+    "pixels": 6256,
+    "v4": 26.66,
+    "v5": 4.63
+  },
+  "profile/skirt": {
+    "pixels": 27227,
+    "v4": 12.07,
+    "v5": 4.6
+  },
+  "profile/petticoat": {
+    "pixels": 9967,
+    "v4": 23.73,
+    "v5": 7.35
+  },
+  "profile/belt": {
+    "pixels": 1730,
+    "v4": 23.88,
+    "v5": 2.86
+  },
+  "profile/frill": {
+    "pixels": 4820,
+    "v4": 8.68,
+    "v5": 6.58
+  },
+  "profile/cuff": {
+    "pixels": 3023,
+    "v4": 23.33,
+    "v5": 6.41
+  }
+}
