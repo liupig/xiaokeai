@@ -1,25 +1,31 @@
 """角色卡 CRUD + 酒馆卡导入/导出。"""
+import json
 import re
 from pathlib import Path
-from typing import List
+from typing import List, Literal
 from urllib.parse import quote
+from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from sqlalchemy import literal
+from sqlalchemy.dialects.sqlite import insert
 from sqlmodel import Session, delete, or_, select
 
 from ..db import get_session
 from ..models import (
-    Asset, Character, CharacterLife, ChatMessage, MemoryEpisode, MemoryExtractCursor, MemoryFact,
-    PinnedMessage,
+    Asset, Character, CharacterAutonomy, CharacterCollaboration, CharacterLife, ChatMessage,
+    MemoryEpisode, MemoryExtractCursor, MemoryFact, PinnedMessage,
 )
 from ..modules.character import exporter as card_exporter
 from ..modules.character import importer as card_importer
 from ..modules.character.card import parse_greetings
+from ..modules.character_life.evolution_router import router as evolution_router
 from ..paths import AVATARS_DIR
 
 router = APIRouter(prefix="/api/characters", tags=["characters"])
+router.include_router(evolution_router)
 
 # PUT / 更新时允许写回的列（其余列保持原值）
 _EDITABLE_FIELDS = (
@@ -207,6 +213,255 @@ class LifeJournalToggle(BaseModel):
     enabled: bool
 
 
+@router.get("/{char_id}/autonomy")
+def get_autonomy(char_id: int, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import snapshot
+
+    if session.get(Character, char_id) is None:
+        raise HTTPException(404, "角色不存在")
+    return snapshot(session.get(CharacterAutonomy, char_id))
+
+
+@router.put("/{char_id}/autonomy")
+def set_autonomy(char_id: int, body: LifeJournalToggle, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, now_seconds, revoke_offer
+
+    begin_write(session)
+    statement = insert(CharacterAutonomy).from_select(
+        ["character_id", "enabled", "due_at", "state"],
+        select(Character.id, literal(body.enabled), literal(0), literal("{}"))
+        .where(Character.id == char_id),
+    ).on_conflict_do_update(
+        index_elements=[CharacterAutonomy.character_id],
+        set_={"enabled": body.enabled, "due_at": 0},
+        where=CharacterAutonomy.enabled != body.enabled,
+    )
+    session.execute(statement)
+    row = session.get(CharacterAutonomy, char_id)
+    if row and not body.enabled:
+        from ..modules.character_life.autonomy_social import cancel_for_character
+
+        cancel_for_character(session, char_id)
+        state = json.loads(row.state)
+        if "creative" in state:
+            state["creative"].pop("token", None)
+            state["creative"]["status"] = "paused"
+        revoke_offer(state, now_seconds())
+        state.pop("invite", None)
+        row.state = json.dumps(state)
+    result = get_autonomy(char_id, session)
+    session.commit()
+    return result
+
+
+class AutonomyPolicy(BaseModel):
+    daily_model_limit: int = Field(strict=True, ge=0, le=4)
+    quiet_start: int = Field(strict=True, ge=0, le=23)
+    quiet_end: int = Field(strict=True, ge=0, le=23)
+
+
+@router.put("/{char_id}/autonomy/policy")
+def set_autonomy_policy(char_id: int, body: AutonomyPolicy, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, snapshot
+
+    if body.quiet_start == body.quiet_end:
+        raise HTTPException(422, "静默时段的起止时间必须不同")
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row:
+        raise HTTPException(404, "自主生活档案不存在")
+    state = json.loads(row.state)
+    state["policy"] = body.model_dump()
+    row.state = json.dumps(state, ensure_ascii=False)
+    result = snapshot(row)
+    session.commit()
+    return result
+
+
+@router.put("/{char_id}/autonomy/creative")
+def set_creative_work(char_id: int, body: LifeJournalToggle, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, now_seconds, revoke_offer, snapshot
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or (body.enabled and not row.enabled):
+        raise HTTPException(409, "自主生活未开启")
+    state = json.loads(row.state)
+    if bool(state.get("creative_enabled")) != body.enabled:
+        state["creative_enabled"] = body.enabled
+        workspace = state.setdefault("creative", {})
+        workspace.pop("token", None)
+        workspace["status"] = "ready" if body.enabled else "paused"
+        if body.enabled and workspace.get("next_at") is None:
+            workspace["next_at"] = 0
+        if not body.enabled and state.get("stage_offer", {}).get("source") == "creative":
+            revoke_offer(state, now_seconds())
+        state.pop("invite", None)
+        row.state = json.dumps(state, ensure_ascii=False)
+    result = snapshot(row)
+    session.commit()
+    return result
+
+
+@router.put("/{char_id}/autonomy/stage")
+def set_autonomy_stage(char_id: int, body: LifeJournalToggle, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, now_seconds, revoke_offer, snapshot
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or (body.enabled and not row.enabled):
+        raise HTTPException(409, "自主生活未开启")
+    state = json.loads(row.state)
+    state["stage_allowed"] = body.enabled
+    if not body.enabled:
+        revoke_offer(state, now_seconds())
+        for context in state.get("stage_context", {}).values():
+            context.pop("actions", None)
+    row.state = json.dumps(state)
+    session.commit()
+    return snapshot(row)
+
+
+@router.put("/{char_id}/autonomy/invitation")
+def set_autonomy_invitation(char_id: int, body: LifeJournalToggle, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, snapshot
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or (body.enabled and not row.enabled):
+        raise HTTPException(409, "自主生活未开启")
+    state = json.loads(row.state)
+    state["invite_allowed"] = body.enabled
+    if not body.enabled:
+        state.pop("invite", None)
+    row.state = json.dumps(state)
+    result = snapshot(row)
+    session.commit()
+    return result
+
+
+@router.post("/{char_id}/autonomy/invitation/check")
+def check_autonomy_invitation(char_id: int, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, busy_sources, now_seconds
+    from ..modules.character_life.autonomy_invites import maybe_invite, visible_invite
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or not row.enabled:
+        return {"invitation": None}
+    now = now_seconds()
+    previous = json.loads(row.state)
+    state = dict(previous)
+    offer = state.get("stage_offer")
+    busy = bool(busy_sources(state, now) or (offer and offer["claimed"] and offer["expires_at"] > now))
+    maybe_invite(state, now, busy)
+    invitation = visible_invite(state, now, busy)
+    if state != previous:
+        row.state = json.dumps(state)
+        session.commit()
+    return {"invitation": invitation}
+
+
+class InvitationResponse(BaseModel):
+    response: Literal["accepted", "declined"]
+
+
+@router.put("/{char_id}/autonomy/invitation/{invite_id}")
+def answer_autonomy_invitation(char_id: int, invite_id: str, body: InvitationResponse,
+                               session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, busy_sources, now_seconds
+    from ..modules.character_life.autonomy_invites import respond
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or not row.enabled:
+        return {"accepted": False}
+    now = now_seconds()
+    state = json.loads(row.state)
+    accepted = respond(state, invite_id, body.response, now, bool(busy_sources(state, now)))
+    if accepted:
+        row.state = json.dumps(state)
+        session.commit()
+    return {"accepted": accepted}
+
+
+@router.post("/{char_id}/autonomy/stage/claim")
+def claim_autonomy_stage(char_id: int, activity: str = "stretch", session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, busy_sources, expire_offer, now_seconds
+    from ..modules.character_life.stage_actions import ACTIONS
+    from ..modules.character_life.autonomy_world import permits, project_world
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or not row.enabled:
+        return {"action": None}
+    now = now_seconds()
+    state = json.loads(row.state)
+    expire_offer(state, now)
+    offer = state.get("stage_offer")
+    action = None
+    if (state.get("stage_allowed") and not busy_sources(state, now) and offer
+            and not offer["claimed"] and offer.get("activity", "stretch") == activity
+            and permits(project_world(state, now), activity)):
+        definition = ACTIONS[activity]
+        offer.update(claimed=True, expires_at=now + definition.lease_seconds)
+        action = {"id": offer["id"], "activity": activity, "lease_seconds": definition.lease_seconds}
+    row.state = json.dumps(state)
+    session.commit()
+    return {"action": action}
+
+
+class StageContext(BaseModel):
+    source: UUID
+    sequence: int = Field(ge=1, le=2**53 - 1)
+    kind: Literal["idle", "dialogue", "stage"]
+    motion_paths: list[str] | None = Field(default=None, max_length=3)
+
+
+@router.put("/{char_id}/autonomy/stage/context")
+def put_autonomy_stage_context(char_id: int, body: StageContext, session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, now_seconds, update_stage_context
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row or not row.enabled:
+        return {"accepted": False}
+    state = json.loads(row.state)
+    accepted = update_stage_context(state, body.source.hex, body.sequence, body.kind, now_seconds(),
+                                    body.motion_paths)
+    if accepted:
+        row.state = json.dumps(state)
+        session.commit()
+    return {"accepted": accepted}
+
+
+class StageResult(BaseModel):
+    outcome: Literal["completed", "interrupted", "failed"]
+
+
+@router.put("/{char_id}/autonomy/stage/{action_id}/result")
+def finish_autonomy_stage(char_id: int, action_id: str, body: StageResult,
+                          session: Session = Depends(get_session)):
+    from ..modules.character_life.autonomy import begin_write, expire_offer, now_seconds, record_stage_result
+
+    begin_write(session)
+    row = session.get(CharacterAutonomy, char_id)
+    if not row:
+        raise HTTPException(404, "舞台任务不存在")
+    now = now_seconds()
+    state = json.loads(row.state)
+    expire_offer(state, now)
+    offer = state.get("stage_offer")
+    if row.enabled and state.get("stage_allowed") and offer and offer["claimed"] and offer["id"] == action_id:
+        record_stage_result(state, body.outcome, now)
+    recorded = next((event for event in state.get("stage_history", []) if event["id"] == action_id), None)
+    if not recorded:
+        raise HTTPException(404, "舞台任务不存在")
+    row.state = json.dumps(state)
+    session.commit()
+    return {"outcome": recorded["outcome"]}
+
+
 @router.put("/{char_id}/life-journal/enabled")
 def update_life_journal(char_id: int, body: LifeJournalToggle, background: BackgroundTasks,
                         session: Session = Depends(get_session)):
@@ -236,6 +491,10 @@ def delete_character(char_id: int, session: Session = Depends(get_session)):
     if cursor is not None:
         session.delete(cursor)
     session.exec(delete(CharacterLife).where(CharacterLife.character_id == char_id))
+    session.exec(delete(CharacterAutonomy).where(CharacterAutonomy.character_id == char_id))
+    session.exec(delete(CharacterCollaboration).where(or_(
+        CharacterCollaboration.first_id == char_id, CharacterCollaboration.second_id == char_id,
+    )))
     session.delete(char)
     session.commit()
     try:

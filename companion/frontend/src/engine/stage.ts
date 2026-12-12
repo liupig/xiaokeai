@@ -17,7 +17,7 @@ import { ExpressionController } from './expression';
 import { IdleAnimator } from './idle';
 import { Lipsync } from './lipsync';
 import { GLB_BONES, GLB_MORPHS, MMD_BONES, MMD_MORPHS } from './mappings';
-import { MotionPlayer } from './motion';
+import { MotionPlayer, type MotionOutcome } from './motion';
 import { isSmallPhysicsPart, PhysicsMotion } from './physicsMotion';
 import { isMotionRejected } from '../features/assets/motionMeta';
 import { readLighting, type LightingSettings } from '../features/lighting/preferences';
@@ -1641,13 +1641,15 @@ export class Stage {
     bgm?: string;
     camera?: string;
     onEnded?: () => void;
+    signal?: AbortSignal;
+    onOutcome?: (outcome: MotionOutcome) => void;
     /** 只有舞蹈才出配乐；其它动作即使传了 bgm 也不播。 */
     dance?: boolean;
   }) {
     // 用户主动播别的动作时，取消「到位停走路」的所有权
     if (url !== this.walkLocUrl) this.walkLocActive = false;
     const isDance = !!opts?.dance;
-    if (!isDance && this._danceLive) {
+    if (opts?.signal?.aborted || (!isDance && this._danceLive)) {
       return Promise.resolve(false);
     }
     this.emit('onMotionWillPlay');
@@ -1681,6 +1683,7 @@ export class Stage {
     const withMusic = isDance && !!opts?.bgm;
     return this.motion.play(url, {
       once: withMusic ? false : opts?.once, holdLast: withMusic ? false : opts?.holdLast, onStart,
+      signal: opts?.signal, onOutcome: opts?.onOutcome,
       releaseAvatarAction: this.avatar?.actionActive ? this.avatar.stopAction : undefined,
     }).then((ok) => {
       if (!ok) finish();

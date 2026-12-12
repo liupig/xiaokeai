@@ -2,7 +2,7 @@
 import StagePanel from '../hud/StagePanel.vue';
 import { computed, ref, watch, onUnmounted } from 'vue';
 import { useCharacterStore } from '../../stores/character';
-import { coins, refreshCoinsSoon } from '../coins/session';
+import { coins, lifeJournalRequested, refreshCoinsSoon } from '../coins/session';
 import { stage } from '../../engine/stage';
 import { useChatStore } from '../../stores/chat';
 import { useSettingsStore } from '../../stores/settings';
@@ -22,6 +22,11 @@ const characters = useCharacterStore();
 const settings = useSettingsStore();
 const data = ref<LifeState | null>(null);
 const tab = ref('space');
+watch(() => [props.show, lifeJournalRequested.value], ([visible, requested]) => {
+  if (!visible || !requested) return;
+  tab.value = 'character-life';
+  lifeJournalRequested.value = false;
+}, { immediate: true });
 const selected = ref<Item | null>(null);
 const result = ref<Item | null>(null);
 const activity = ref<Item | null>(null);
@@ -337,8 +342,11 @@ function exportMemories() {
   <StagePanel :show="show" title="我们的空间" size="large"
               @update:show="(v: boolean) => emit('update:show', v)">
       <div class="life">
-        <header class="life-head"><div><h1>共同生活</h1><p class="intro">一起吃饭、出门、布置家。</p></div><div class="wallet"><small>共同生活基金</small><strong>{{ formatCoins(Math.floor(coins.balanceMilli / 1000)) }}</strong><span>金币 · 当前约 {{ Math.max(1, Math.round(coins.perMin || 2)) }}/分钟</span></div></header>
-        <nav :aria-label="t('stageShell.space')">
+        <header v-if="tab !== 'character-life'" class="life-head"><div><h1>共同生活</h1><p class="intro">一起吃饭、出门、布置家。</p></div><div class="wallet"><small>共同生活基金</small><strong>{{ formatCoins(Math.floor(coins.balanceMilli / 1000)) }}</strong><span>金币 · 当前约 {{ Math.max(1, Math.round(coins.perMin || 2)) }}/分钟</span></div></header>
+        <div v-if="tab === 'character-life'" class="journal-breadcrumb">
+          <button type="button" @click="tab = 'space'"><span aria-hidden="true">‹</span> {{ t('char.profile.back') }}</button>
+        </div>
+        <nav v-else :aria-label="t('stageShell.space')">
           <button v-for="x in [['space','空间'],['home','住宅'],['meal','餐桌'],['gift','心意'],['decor','布置'],['visit','出门'],['memory','回忆'],['orders','记录']]" :key="x[0]" type="button" :class="{active: tab === x[0]}" :aria-pressed="tab === x[0]" @click="tab = x[0]">{{ x[1] }}</button>
           <button v-if="characters.currentId" type="button" :class="{ active: tab === 'character-life' }" :aria-pressed="tab === 'character-life'" @click="tab = 'character-life'">{{ t('mod.characterLife') }}</button>
           <button v-if="settings.modules.journey !== false" type="button" :aria-pressed="tab === 'journey'" :class="{active: tab === 'journey'}" @click="tab = 'journey'">我们的故事</button>
@@ -397,6 +405,16 @@ function exportMemories() {
 </template>
 
 <style scoped>
+.journal-breadcrumb button {
+  margin: 0;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #ead0ad;
+}
+.journal-breadcrumb button:hover { background: #ffffff12; }
+.journal-breadcrumb button:focus-visible { outline: 2px solid #ead0ad; outline-offset: 2px; }
 .memory-input{display:block;width:100%;box-sizing:border-box;min-height:80px;margin:10px 0;padding:10px;background:#201c1a;color:#f5e8d9;border:1px solid #ffffff33;border-radius:8px;resize:vertical}
 .food-draggable{cursor:grab;touch-action:none;user-select:none}.food-draggable:active{cursor:grabbing}.food-ghost{position:fixed;z-index:5000;pointer-events:none;transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 12px 18px #0009)}.food-ghost img{width:120px;height:120px;object-fit:contain}.food-ghost span{padding:5px 9px;border-radius:999px;background:#211a16dd;color:#ffe7c2;font-size:12px}
 .life{container-type:inline-size;color:#f5e8d9;font-size:14px}.intro{color:#c8b7a8;line-height:1.7}.balance{color:#f7cf83}nav{display:flex;gap:5px;flex-wrap:wrap;margin:20px 0}button{cursor:pointer;border:1px solid #ae8f7055;border-radius:9px;padding:8px 12px;background:#41342f;color:#fae8d2}button:hover,.active{background:#765442}button:disabled{opacity:.5;cursor:default}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item,.record{background:#302724;border:1px solid #ffffff12;border-radius:14px;padding:15px}.item p{min-height:44px;color:#c8b7a8;line-height:1.5}.icon{font-size:34px;display:block;margin-bottom:8px}.room{position:relative;min-height:290px;padding:24px;border-radius:18px;background:linear-gradient(#816e64,#493b36);text-align:center}.room.rainy{background:linear-gradient(#435669,#4b3f45)}.room.starry{background:linear-gradient(#343657,#4b3f45)}.window{font-size:54px;padding:20px;background:#ffffff19;border:6px solid #c9b4a0;border-radius:12px;width:90px;margin:auto}.wall{position:absolute;top:65px;left:35px;font-size:36px}.shelf{font-size:40px;margin:25px auto 8px;border-bottom:8px solid #ad846b;max-width:230px}.shelf span{margin-left:70px}.dialog{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:3000;padding:20px}.dialog>div{width:min(380px,100%);background:#332a27;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0008}.dialog button{margin:5px}.dialog textarea{display:block;width:100%;min-height:70px;box-sizing:border-box;background:#201c1a;color:white;border:1px solid #ffffff33;border-radius:8px;padding:10px}.error{color:#ffbcae}.record{margin:10px 0}.record p{white-space:pre-wrap;overflow-wrap:anywhere}

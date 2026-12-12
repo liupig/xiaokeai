@@ -21,6 +21,12 @@ export const coins = reactive({
 
 export const userCenterOpen = ref(false);
 export const lifePanelOpen = ref(false);
+export const lifeJournalRequested = ref(false);
+
+export function openLifeJournal() {
+  lifeJournalRequested.value = true;
+  lifePanelOpen.value = true;
+}
 
 export function openUserCenter() {
   userCenterOpen.value = true;

@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, select, or_
 
 from ..db import get_session
-from ..models import Character, CharacterLife, ChatMessage
+from ..models import Character, CharacterAutonomy, CharacterLife, ChatMessage
 from ..conversation import HISTORY_FETCH, HISTORY_QA_MESSAGES, SIDE_KINDS
 from ..modules import hooks
 from ..modules.flags import enabled as module_on
@@ -445,6 +445,15 @@ async def chat(req: ChatRequest, request: Request, session: Session = Depends(ge
                 )})
             elif note:
                 messages.append({'role': 'system', 'content': note})
+    if personal_character and mode == "user" and not rp_now and not tarot_now:
+        from ..modules.character_life.personal_projects import asks_about_projects, project_context
+
+        if asks_about_projects(req.text):
+            autonomy_row = session.get(CharacterAutonomy, req.character_id)
+            if autonomy_row and autonomy_row.enabled:
+                context = project_context(json.loads(autonomy_row.state), lang)
+                if context:
+                    messages.append({"role": "system", "content": context})
     if mode == "touch" and module_on(session, "touch"):
         from ..modules.touch.speak import hint_for as touch_hint
         messages = messages + [{"role": "system", "content": touch_hint(req.text or "")}]

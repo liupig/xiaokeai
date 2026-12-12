@@ -4,7 +4,7 @@ from sqlmodel import Session, SQLModel, create_engine
 from .paths import DB_PATH
 
 # 只有需要改变 SQLite 结构时才递增。旧库在首次 DDL 前自动留下回滚副本。
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 5
 
 engine = create_engine(
     f"sqlite:///{DB_PATH}",

@@ -56,6 +56,27 @@ class CharacterLife(SQLModel, table=True):
     state: str
 
 
+class CharacterAutonomy(SQLModel, table=True):
+    __tablename__ = "character_autonomy"
+    character_id: int = Field(primary_key=True, foreign_key="character.id")
+    enabled: bool = False
+    due_at: int = 0
+    state: str = "{}"
+
+
+class CharacterCollaboration(SQLModel, table=True):
+    __tablename__ = "character_collaboration"
+    id: str = Field(primary_key=True)
+    first_id: int = Field(index=True, foreign_key="character.id")
+    second_id: int = Field(index=True, foreign_key="character.id")
+    status: str = Field(default="active", index=True)
+    created_at: int
+    next_at: int
+    expires_at: int
+    rounds: int = 0
+    events: str = "[]"
+
+
 class ChatMessage(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     character_id: int = Field(index=True)

@@ -50,6 +50,196 @@ interface CharacterAgendaEntry {
   kind: 'work' | 'hobby' | 'rest' | 'social' | 'errand' | 'other';
 }
 
+export interface PersonalArtifact {
+  topic: 'sound' | 'movement' | 'writing';
+  motif: 'rain' | 'dusk' | 'street' | 'window';
+  method: 'space' | 'momentum';
+  texts?: Record<string, string>;
+  notes?: [number, number][];
+}
+
+export interface PersonalProject {
+  id: string;
+  topic: 'sound' | 'movement' | 'writing';
+  motif: 'rain' | 'dusk' | 'street' | 'window';
+  first_method: 'space' | 'momentum';
+  builds_on_previous: boolean;
+  started_on: string;
+  chapters: {
+    day: string;
+    kind: 'began' | 'trial' | 'stalled' | 'revision' | 'finished';
+    method: 'space' | 'momentum';
+    chosen_method?: 'space' | 'momentum';
+    draft?: PersonalArtifact;
+  }[];
+}
+
+export interface PersonalWork extends PersonalProject {
+  finished_on: string;
+  artifact: PersonalArtifact;
+}
+
+export interface AutonomyPolicy {
+  daily_model_limit: number;
+  quiet_start: number;
+  quiet_end: number;
+}
+
+export interface CharacterAutonomy {
+  enabled: boolean;
+  policy?: AutonomyPolicy;
+  creative_enabled?: boolean;
+  creative?: {
+    status: 'ready' | 'working' | 'resting' | 'retry' | 'paused' | 'needs_model';
+    draft?: CreativeDocument;
+    other_drafts?: CreativeDocument[];
+    works?: CreativeDocument[];
+    goal?: CreativeGoal;
+    past_goals?: CreativeGoal[];
+    next_at?: number;
+    knowledge?: {
+      id: string;
+      at: number;
+      lesson: string;
+      corrected_at?: number;
+      source: { kind: 'work'; id: string; at: number; title: string; excerpt: string }
+      | { kind: 'stage'; id: string; at: number; activity: AutonomyStageActivity };
+    }[];
+    activity?: {
+      at: number;
+      action: 'write' | 'publish' | 'wait' | 'plan' | 'replan' | 'abandon' | 'perform' | 'stage_result' | 'learn';
+      reason?: string;
+      stage_action?: AutonomyStageActivity;
+      outcome?: AutonomyStageOutcome | 'expired';
+      evidence?: CreativeEvidence | null;
+    }[];
+  };
+  personal_life?: {
+    project: PersonalProject | null;
+    works?: PersonalWork[];
+  };
+  stage_allowed?: boolean;
+  stage_ready: boolean;
+  stage_action_paths: string[];
+  world: { status: 'unknown' | 'observed' | 'conflict'; available_actions: AutonomyStageActivity[]; expires_at?: number };
+  biography?: BiographyEntry[];
+  personality_evolution?: {
+    practice_bias: number;
+    history?: { id: string; at: number; before: number; after: number; reason: 'repeated_practice' | 'rollback';
+      evidence: BiographyEntry[] }[];
+  };
+  stage_skills?: Partial<Record<AutonomyStageActivity, {
+    readiness: number; samples: number; event_id: string; rolled_back?: boolean;
+  }>>;
+  stage_active: boolean;
+  invite_allowed?: boolean;
+  invitation: AutonomyInvitation | null;
+  invitation_due: boolean;
+  plan?: {
+    day: string;
+    daily_progress: number;
+    daily_target: number;
+    weekly_progress: number;
+    weekly_target: number;
+    carry_practice: boolean;
+    next_activity: 'rest' | 'practice' | 'reflect';
+  };
+  daily_reflection?: { day: string; practice_count: number; reason: 'carry_practice' | 'target_met' };
+  long_goal?: {
+    motivation: 'build_consistency';
+    status: 'active' | 'completed';
+    started_on: string;
+    earliest_completion: string;
+    completed_on?: string;
+    target_days: number;
+    evidence: { day: string; event_id: string; practice_count: number }[];
+    milestones: { day: string; days: number }[];
+    adjustments: { day: string; skipped_days: number }[];
+  };
+  stage_candidate: { activity: AutonomyStageActivity; asset_path: string; capability: 'vmd' } | null;
+  stage_history?: {
+    id: string;
+    at: number;
+    activity: AutonomyStageActivity;
+    outcome: AutonomyStageOutcome | 'expired';
+    retry_after?: number;
+  }[];
+  goal_target: number;
+  goal_progress?: number;
+  energy?: number;
+  curiosity?: number;
+  history?: {
+    at: number;
+    activity: 'rest' | 'practice' | 'reflect';
+    preference_delta: number;
+  }[];
+}
+
+export interface CreativeDocument {
+  id: string;
+  title: string;
+  purpose: string;
+  content: string;
+  revision: number;
+  updated_at: number;
+  finished_at?: number;
+  lesson?: string;
+}
+
+export interface CreativeEvidence {
+  kind: 'draft' | 'revision' | 'publication';
+  at: number;
+  document_id: string;
+  title: string;
+  revision: number;
+  digest: string;
+  excerpt?: string;
+}
+
+export interface CreativeGoal {
+  id: string;
+  title: string;
+  motivation: string;
+  status: 'active' | 'completed' | 'abandoned';
+  target_date: string;
+  abandonment_reason?: string;
+  milestones: {
+    title: string;
+    evidence_type: CreativeEvidence['kind'] | 'stage_playback';
+    evidence?: CreativeEvidence | { kind: 'stage_playback'; at: number; stage_action: AutonomyStageActivity; receipt_id: string };
+  }[];
+  adjustments: { at: number; reason: string; previous_target: string; previous_remaining: string[] }[];
+}
+
+export type AutonomyStageOutcome = 'completed' | 'interrupted' | 'failed';
+export type AutonomyStageActivity = 'stretch' | 'think' | 'look';
+export interface BiographyEntry {
+  id: string;
+  at: number;
+  day?: string;
+  source: 'user_note' | 'stage' | 'simulation' | 'conversation' | 'creative';
+  work_title?: string;
+  revision?: number;
+  episode_id?: number;
+  activity?: AutonomyStageActivity | 'practice';
+  outcome?: AutonomyStageOutcome | 'practiced';
+  note?: string;
+  correction?: string;
+}
+
+export interface CharacterCollaboration {
+  id: string;
+  first_id: number;
+  second_id: number;
+  status: 'active' | 'cancelled' | 'completed' | 'expired';
+  rounds: number;
+  round_limit: number;
+  events: { round: number; actor_id: number; activity: 'set_goal' | 'practice' | 'reflect' }[];
+}
+export type AutonomyStageContext = 'idle' | 'dialogue' | 'stage';
+export type AutonomyInvitation = { id: string; expires_at: number };
+export type AutonomyInvitationResponse = 'accepted' | 'declined';
+
 export interface CharacterLifeJournal {
   agenda?: Record<'today' | 'week' | 'month', CharacterAgendaEntry[]>;
   as_of: string;
@@ -667,6 +857,132 @@ export const api = {
   characterLifeJournal(id: number, signal: AbortSignal) {
     return request<{ enabled: boolean; journal: CharacterLifeJournal | null }>(
       `/api/characters/${id}/life-journal`, { method: 'POST', signal });
+  },
+  characterAutonomy(id: number, signal: AbortSignal) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy`, { signal });
+  },
+  saveBiography(id: number, text: string, entry?: string) {
+    const path = entry ? `/${encodeURIComponent(entry)}` : '';
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/biography${path}`, {
+      method: entry ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+  },
+  linkBiographyEpisode(id: number, episodeId: number) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/biography/episode/${episodeId}`, {
+      method: 'POST',
+    });
+  },
+  deleteBiography(id: number, entry: string) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/biography/${encodeURIComponent(entry)}`, {
+      method: 'DELETE',
+    });
+  },
+  correctAutonomyKnowledge(id: number, entry: string, text: string) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/knowledge/${encodeURIComponent(entry)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+  },
+  forgetAutonomyKnowledge(id: number, entry: string) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/knowledge/${encodeURIComponent(entry)}`, {
+      method: 'DELETE',
+    });
+  },
+  rollbackEvolution(id: number, evidenceId: string, activity?: AutonomyStageActivity) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/rollback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: activity ? 'skill' : 'personality', evidence_id: evidenceId, activity }),
+    });
+  },
+  characterCollaborations(id: number, signal?: AbortSignal) {
+    return request<CharacterCollaboration[]>(`/api/characters/${id}/autonomy/collaborations`, { signal });
+  },
+  startCharacterCollaboration(id: number, partnerId: number) {
+    return request<CharacterCollaboration>(`/api/characters/${id}/autonomy/collaborations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ partner_id: partnerId, authorize_both: true }),
+    });
+  },
+  cancelCharacterCollaboration(id: number, collaborationId: string) {
+    return request<CharacterCollaboration>(
+      `/api/characters/${id}/autonomy/collaborations/${encodeURIComponent(collaborationId)}`, { method: 'DELETE' });
+  },
+  setCharacterAutonomy(id: number, enabled: boolean) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+  },
+  setCharacterCreativeWork(id: number, enabled: boolean) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/creative`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+  },
+  setCharacterAutonomyPolicy(id: number, policy: AutonomyPolicy) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/policy`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(policy),
+    });
+  },
+  setCharacterAutonomyStage(id: number, enabled: boolean) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/stage`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+  },
+  setCharacterAutonomyInvitation(id: number, enabled: boolean) {
+    return request<CharacterAutonomy>(`/api/characters/${id}/autonomy/invitation`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+  },
+  checkAutonomyInvitation(id: number) {
+    return request<{ invitation: AutonomyInvitation | null }>(
+      `/api/characters/${id}/autonomy/invitation/check`, { method: 'POST', signal: AbortSignal.timeout(3500) });
+  },
+  answerAutonomyInvitation(id: number, invitationId: string, response: AutonomyInvitationResponse) {
+    return request<{ accepted: boolean }>(
+      `/api/characters/${id}/autonomy/invitation/${encodeURIComponent(invitationId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response }),
+        signal: AbortSignal.timeout(3500),
+      },
+    );
+  },
+  setAutonomyStageContext(id: number, source: string, sequence: number, kind: AutonomyStageContext,
+                          motionPaths?: string[]) {
+    return request<{ accepted: boolean }>(`/api/characters/${id}/autonomy/stage/context`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source, sequence, kind, motion_paths: motionPaths }),
+      signal: AbortSignal.timeout(3500),
+    });
+  },
+  claimAutonomyStage(id: number, activity: AutonomyStageActivity, signal: AbortSignal) {
+    return request<{ action: { id: string; activity: AutonomyStageActivity; lease_seconds: number } | null }>(
+      `/api/characters/${id}/autonomy/stage/claim?activity=${encodeURIComponent(activity)}`,
+      { method: 'POST', signal });
+  },
+  finishAutonomyStage(id: number, action: string, outcome: AutonomyStageOutcome, signal: AbortSignal) {
+    return request<{ outcome: AutonomyStageOutcome | 'expired' }>(
+      `/api/characters/${id}/autonomy/stage/${encodeURIComponent(action)}/result`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ outcome }),
+        signal,
+      });
   },
   setCharacterLifeEnabled(id: number, enabled: boolean) {
     return request<{ enabled: boolean }>(`/api/characters/${id}/life-journal/enabled`, {
