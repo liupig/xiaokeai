@@ -27,7 +27,8 @@ import { tavernUi } from './features/tavern/session';
 import { wishUi } from './features/wish';
 import { featureOn } from './i18n';
 import { isPetShell } from './features/shell/mode';
-import { bindLiveHost } from './features/live/session';
+import { bindLiveHost, liveDesk } from './features/live/session';
+import { mocapState } from './features/mocap/session';
 import { installPetPointer } from './features/shell/petPointer';
 import { installPetWander } from './features/shell/petWander';
 import { installTouch } from './features/touch';
@@ -35,10 +36,12 @@ import PetBar from './features/shell/PetBar.vue';
 import CoinPill from './features/coins/CoinPill.vue';
 import UserCenter from './features/coins/UserCenter.vue';
 import DrawCard from './features/draw/DrawCard.vue';
-import { lifePanelOpen, startCoins, userCenterOpen } from './features/coins/session';
+import { lifePanelOpen, openLifeJournal, startCoins, userCenterOpen } from './features/coins/session';
 import { availableRelease, checkUpdate, CURRENT_VERSION, DEFAULT_DOWNLOADS, ignore, UPDATE_URL } from './features/update/updateService';
 import type { ReleaseInfo } from './features/update/updateService';
 import JourneyToasts from './features/journey/JourneyToasts.vue';
+import { bindAutonomyStage } from './features/life/autonomyStage';
+import AutonomyInvitation from './features/life/AutonomyInvitation.vue';
 
 const QuickPanel = defineAsyncComponent(() => import('./features/hud/QuickPanel.vue'));
 const MusicPanel = defineAsyncComponent(() => import('./features/hud/MusicPanel.vue'));
@@ -121,6 +124,19 @@ const assets = useAssetsStore();
 const characters = useCharacterStore();
 const settings = useSettingsStore();
 const chat = useChatStore();
+let autonomyStage: ReturnType<typeof bindAutonomyStage> | undefined;
+const autonomyStageReserved = computed(() => tarotLayerOn.value || tavernUi.on || wishUi.on || liveDesk.onAir
+  || mocapState.status === 'starting' || mocapState.status === 'running');
+const mayInviteAutonomy = computed(() => !!characters.modelInfo
+  && !characters.modelLoading && !characters.modelError && !chat.sending && !chat.speakingCaption
+  && !activePanel.value && !lifePanelOpen.value && !userCenterOpen.value
+  && !autonomyStageReserved.value);
+const mayPlayAutonomy = computed(() => characters.modelInfo?.supportsVmd === true && mayInviteAutonomy.value);
+const autonomyDialogueBusy = computed(() => chat.sending || !!chat.speakingCaption);
+watch([mayPlayAutonomy, autonomyDialogueBusy, autonomyStageReserved, () => characters.currentId], () => {
+  autonomyStage?.interrupt();
+  autonomyStage?.syncContext();
+}, { flush: 'sync' });
 const stageMounted = ref(isPetShell);
 const stageEntered = ref(isPetShell);
 const needsLanguage = ref(false);
@@ -257,8 +273,19 @@ onMounted(async () => {
   window.addEventListener('keydown', armVoice);
   window.addEventListener('focus', armVoice);
   await chat.beginVisit();
+  if (!isPetShell) {
+    autonomyStage = bindAutonomyStage({
+      characterId: () => characters.currentId,
+      mayPlay: () => mayPlayAutonomy.value,
+      supportsVmd: () => characters.modelInfo?.supportsVmd === true,
+      dialogueBusy: () => autonomyDialogueBusy.value,
+      stageReserved: () => autonomyStageReserved.value,
+      motions: () => assets.motions,
+    });
+  }
 });
 onUnmounted(() => {
+  autonomyStage?.stop();
   stage.unuse('playing-motion-framing');
   window.removeEventListener('xiaokeai:update', onUpdate);
 });
@@ -320,6 +347,7 @@ onUnmounted(() => {
         <AssetCenter :show="activePanel === 'assets'"
                      @update:show="(v: boolean) => setPanel('assets', v)" />
         <CharacterPanel :show="activePanel === 'characters'"
+                        @life-journal="openLifeJournal"
                         @update:show="(v: boolean) => setPanel('characters', v)" />
         <SettingsPanel :show="activePanel === 'settings'"
                        @update:show="(v: boolean) => setPanel('settings', v)" />
@@ -330,6 +358,8 @@ onUnmounted(() => {
         <TranscriptPanel :show="activePanel === 'log'"
                          @update:show="(v: boolean) => setPanel('log', v)" />
         <JourneyToasts v-if="settings.modules.journey !== false" />
+        <AutonomyInvitation v-if="!isPetShell && stageEntered" :character-id="characters.currentId"
+                            :name="characters.current?.name ?? ''" :eligible="mayInviteAutonomy" />
         </template>
       </div>
     </n-message-provider>

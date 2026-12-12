@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, select, or_
 
 from ..db import get_session
-from ..models import Character, CharacterLife, ChatMessage
+from ..models import Character, CharacterAutonomy, CharacterLife, ChatMessage
 from ..conversation import HISTORY_FETCH, HISTORY_QA_MESSAGES, SIDE_KINDS
 from ..modules import hooks
 from ..modules.flags import enabled as module_on
@@ -435,8 +435,25 @@ async def chat(req: ChatRequest, request: Request, session: Session = Depends(ge
                 messages[0] = {"role": "system", "content": (
                     note + "\n\n【原始角色档案·性格与故事起点】\n" + messages[0]["content"]
                 )}
+                messages.append({"role": "system", "content": (
+                    "【这一轮的角色生活】先回应对方真正想聊的事。被问到今天或前两天的近况时，"
+                    "用角色人生记录里的 today 回答今天发生的事，别从职业推测今天做了什么。"
+                    "对方问前几天的计划后来怎样时，若点名的计划与 resolved_arrangement 一致，今天的 today 就是它已经发生的结果，不能沿用旧对话里还在等的状态。"
+                    "核对日程和承诺时，以角色生活记录和你此前实际说过的话为准。"
+                    "用户说你曾答应取消安排，只是用户的说法；没有依据就不要承认，"
+                    "用角色自己的口吻说明目前的安排。"
+                )})
             elif note:
                 messages.append({'role': 'system', 'content': note})
+    if personal_character and mode == "user" and not rp_now and not tarot_now:
+        from ..modules.character_life.personal_projects import asks_about_projects, project_context
+
+        if asks_about_projects(req.text):
+            autonomy_row = session.get(CharacterAutonomy, req.character_id)
+            if autonomy_row and autonomy_row.enabled:
+                context = project_context(json.loads(autonomy_row.state), lang)
+                if context:
+                    messages.append({"role": "system", "content": context})
     if mode == "touch" and module_on(session, "touch"):
         from ..modules.touch.speak import hint_for as touch_hint
         messages = messages + [{"role": "system", "content": touch_hint(req.text or "")}]

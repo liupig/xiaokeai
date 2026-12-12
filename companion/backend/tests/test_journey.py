@@ -170,6 +170,60 @@ def test_http_module_owns_settings_threads_and_events(journey, monkeypatch):
     assert client.delete('/api/modules/journey/1').status_code == 200
 
 
+def test_follow_journal_survives_journal_rollover_and_recall_is_once(journey, tmp_path):
+    import json
+    from datetime import date, timedelta
+
+    from sqlmodel import SQLModel, create_engine
+    from app.models import Character, CharacterLife
+    from app.services import settings_store
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'journal.sqlite3'}")
+    SQLModel.metadata.create_all(engine)
+    today = date.today()
+    due = (today + timedelta(days=1)).isoformat()
+    plan = "Ask Lin whether the bookstall should open on rainy days."
+    with Session(engine) as session:
+        settings_store.update(session, {"modules": {"journey": True}})
+        session.add(Character(id=1, name="Qingxiao", character_life_enabled=True))
+        session.add(CharacterLife(character_id=1, as_of=today.isoformat(), state=json.dumps({
+            "journal_plan": plan,
+            "life_pending": {"next_action": plan, "shared": True, "due_on": due},
+        })))
+        session.commit()
+    app = FastAPI()
+    app.include_router(router)
+
+    def override():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override
+    with TestClient(app) as client:
+        endpoint = "/api/modules/journey/journal-threads"
+        assert client.post(endpoint, json={"character_id": 1, "text": "A stale page"}).status_code == 409
+        manual = journey.create_thread(1, plan)
+        request = {"character_id": 1, "text": plan}
+        response = client.post(endpoint, json=request)
+        assert response.status_code == 200
+        saved = response.json()
+        assert saved["id"] != manual["id"]
+        assert client.post(endpoint, json=request).json()["id"] == saved["id"]
+        assert journey.state(1)["affection"]["value"] == 0
+        assert not journey.test_receipts
+        with Session(engine) as session:
+            row = session.get(CharacterLife, 1)
+            row.state = "{}"
+            session.add(row)
+            session.commit()
+        assert client.get(endpoint + "/1").json() == [saved]
+        assert "对方收藏" not in journey.prompt_context(1, "welcome", now=saved["due"] - 1)
+        assert "对方收藏" in journey.prompt_context(1, "welcome", now=saved["due"])
+        assert "对方收藏" not in journey.prompt_context(1, "welcome", now=saved["due"] + 60)
+        assert client.delete(f"/api/modules/journey/threads/{saved['id']}?character_id=1").status_code == 200
+        assert client.get(endpoint + "/1").json() == []
+
+
 def test_complete_product_loop_over_http_and_compiled_wallet(tmp_path):
     import json
     import os

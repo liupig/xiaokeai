@@ -17,7 +17,7 @@ import { t } from '../../i18n';
 import { personaOptions, personaTemplate } from './personas';
 
 const props = defineProps<{ show: boolean }>();
-const emit = defineEmits<{ (e: 'update:show', v: boolean): void }>();
+const emit = defineEmits<{ (e: 'update:show', v: boolean): void; (e: 'life-journal'): void }>();
 
 const characters = useCharacterStore();
 const assets = useAssetsStore();
@@ -295,6 +295,8 @@ function avatarUrl(c: CharacterItem): string {
       </div>
 
       <div v-if="editing" class="form">
+        <n-button v-if="editing.id && editing.id === characters.currentId" secondary
+                  @click="emit('life-journal')">{{ t('char.journal.title') }}</n-button>
         <PanelGroup tone="teal" :title="t('char.form.identity')">
           <label>{{ t('char.name') }}</label>
           <n-input v-model:value="editing.name" />

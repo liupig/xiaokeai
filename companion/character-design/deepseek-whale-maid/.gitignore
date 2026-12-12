@@ -1,0 +1,13 @@
+# Local modeling inputs, packaged runtime assets and render comparisons.
+/work/
+/web/model/
+/web/site/
+/v*/runtime/
+*.blend
+*.blend[0-9]*
+*.png
+*.jpg
+*.webp
+*.gif
+*.npz
+*.npy

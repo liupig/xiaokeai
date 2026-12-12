@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深蓝鲸女仆 · 逐项对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191c29;color:#edf0fa;font:16px "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1560px;margin:auto;padding:24px clamp(12px,3vw,46px)}header,nav,.foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:24px;margin:0}a{color:#c4d3ff}nav{margin:22px 0 18px}
+button{font:inherit;font-size:14px;background:#292e42;color:#dbe1f4;border:1px solid #474e67;border-radius:7px;padding:8px 12px;cursor:pointer}button[aria-pressed=true]{background:#c4d3ff;color:#17223c}
+figure{margin:0}img{display:block;margin:auto;width:auto;height:auto;max-width:100%;max-height:72vh}
+.well{padding:10px 0;background:#1c2030;border-radius:8px}figcaption{padding:12px 0;color:#d3daee;font-size:15px}.foot{gap:20px;font-size:14px}
+</style><main><header><h1>深蓝鲸女仆 · 逐项对照</h1><a href="/interactive?focus=head">旋转模型与灰模检查</a></header>
+<nav aria-label="检查部位"></nav><figure><div class="well"><img id="comparison" alt=""></div><figcaption></figcaption></figure>
+<div class="foot"><a id="originalSize">查看本项原尺寸对比</a><a href="/ref.png">打开完整输入图</a></div></main>
+<script>
+const rows=[
+['eyes','眼睛','眼白、瞳孔和蓝色虹膜已经分开。原图上睑压得更低，虹膜下缘的蓝色更亮。'],
+['face','头脸','沿用小可爱的原脸，调整了头部倾角、微笑和颊色。原图的下唇更饱满，鼻尖到面颊的过渡更柔和。'],
+['profile','侧脸','鬓发已向耳侧收回，头箍下补上了连续的发顶。原图颊侧发束更细，鼻唇轮廓也更柔和。'],
+['fringe','刘海与头饰','头箍已能看到褶子的明暗。原图中央刘海有更细的分缝，模型发梢偏厚。'],
+['hair','长卷发','外层卷发已拆成独立发束，侧后增加了垂卷。原图发梢更松散，模型部分发束仍相互遮挡。'],
+['chest','领结与胸襟','重做了胸衣曲面、中心门襟和两侧收边。正面实渲已看不到第一轮的皮肤穿出，原图的褶线更细密。'],
+['sleeve','袖山与袖口','袖山有了收口和独立花边。原图的泡袖更蓬，手臂下垂时缎面上的斜褶更多。'],
+['apron','围裙与腰封','压低了白围裙高光，腰封已沿衣面包合。鲸鱼刺绣保留，原图围裙边缘的抽褶更深。'],
+['skirt','裙摆','外裙和衬裙分层，绣边随裙面弯曲。原图的金线更细，白衬露出的宽度也更不规则。'],
+['shoes','鞋脚','已收拢站姿、上移踝带并补上鞋台。模型的鞋头和鞋跟仍比原图低，鞋扣更小。'],
+['full','正面全身','正面能看到完整双腿，尾巴垂在后方。原图的裙摆更舒展，腿部和鞋面的明暗层次更丰富。'],
+['side','侧面与尾巴','扬尾从后裙摆下伸出。侧后发量已经补足一层，原图仍有更多细发和透亮的尾鳍纹理。']];
+const nav=document.querySelector('nav'),im=document.querySelector('img'),cap=document.querySelector('figcaption');
+function display(key){const row=rows.find(x=>x[0]===key)||rows[0];
+for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.key===row[0]);
+im.src='/compare/'+row[0]+'.jpg';im.alt=row[1]+'，从左到右依次为输入原图、上一版实渲、本轮实渲';cap.textContent=row[2];document.querySelector('#originalSize').href=im.src}
+for(const [key,label] of rows){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.onclick=()=>{location.hash=key;display(key)};nav.append(b)}
+onhashchange=()=>display(location.hash.slice(1));display(location.hash.slice(1))
+</script></html>

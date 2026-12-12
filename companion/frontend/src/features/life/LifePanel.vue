@@ -2,7 +2,7 @@
 import StagePanel from '../hud/StagePanel.vue';
 import { computed, ref, watch, onUnmounted } from 'vue';
 import { useCharacterStore } from '../../stores/character';
-import { coins, refreshCoinsSoon } from '../coins/session';
+import { coins, lifeJournalRequested, refreshCoinsSoon } from '../coins/session';
 import { stage } from '../../engine/stage';
 import { useChatStore } from '../../stores/chat';
 import { useSettingsStore } from '../../stores/settings';
@@ -22,6 +22,11 @@ const characters = useCharacterStore();
 const settings = useSettingsStore();
 const data = ref<LifeState | null>(null);
 const tab = ref('space');
+watch(() => [props.show, lifeJournalRequested.value], ([visible, requested]) => {
+  if (!visible || !requested) return;
+  tab.value = 'character-life';
+  lifeJournalRequested.value = false;
+}, { immediate: true });
 const selected = ref<Item | null>(null);
 const result = ref<Item | null>(null);
 const activity = ref<Item | null>(null);
@@ -337,8 +342,11 @@ function exportMemories() {
   <StagePanel :show="show" title="我们的空间" size="large"
               @update:show="(v: boolean) => emit('update:show', v)">
       <div class="life">
-        <header class="life-head"><div><h1>共同生活</h1><p class="intro">一起吃饭、出门、布置家。</p></div><div class="wallet"><small>共同生活基金</small><strong>{{ formatCoins(Math.floor(coins.balanceMilli / 1000)) }}</strong><span>金币 · 当前约 {{ Math.max(1, Math.round(coins.perMin || 2)) }}/分钟</span></div></header>
-        <nav :aria-label="t('stageShell.space')">
+        <header v-if="tab !== 'character-life'" class="life-head"><div><h1>共同生活</h1><p class="intro">一起吃饭、出门、布置家。</p></div><div class="wallet"><small>共同生活基金</small><strong>{{ formatCoins(Math.floor(coins.balanceMilli / 1000)) }}</strong><span>金币 · 当前约 {{ Math.max(1, Math.round(coins.perMin || 2)) }}/分钟</span></div></header>
+        <div v-if="tab === 'character-life'" class="journal-breadcrumb">
+          <button type="button" @click="tab = 'space'"><span aria-hidden="true">‹</span> {{ t('char.profile.back') }}</button>
+        </div>
+        <nav v-else :aria-label="t('stageShell.space')">
           <button v-for="x in [['space','空间'],['home','住宅'],['meal','餐桌'],['gift','心意'],['decor','布置'],['visit','出门'],['memory','回忆'],['orders','记录']]" :key="x[0]" type="button" :class="{active: tab === x[0]}" :aria-pressed="tab === x[0]" @click="tab = x[0]">{{ x[1] }}</button>
           <button v-if="characters.currentId" type="button" :class="{ active: tab === 'character-life' }" :aria-pressed="tab === 'character-life'" @click="tab = 'character-life'">{{ t('mod.characterLife') }}</button>
           <button v-if="settings.modules.journey !== false" type="button" :aria-pressed="tab === 'journey'" :class="{active: tab === 'journey'}" @click="tab = 'journey'">我们的故事</button>
@@ -385,7 +393,7 @@ function exportMemories() {
           <p v-if="!data?.memories.length" class="empty-state">还没有回忆。送出心意、搬入新家或一起做点什么之后，都可以回来记下一笔。</p><p v-else-if="!visibleMemories.length" class="empty-state">没有找到包含“{{ memorySearch }}”的回忆。</p>
         </section>
         <JourneyPanel v-else-if="tab === 'journey'" :show="show" />
-        <CharacterLifeJournal v-else-if="tab === 'character-life'" :show="show" />
+        <CharacterLifeJournal v-else-if="tab === 'character-life'" :show="show" @chat="emit('update:show', false)" />
         <section v-else class="orders-page"><div class="section-lead"><div><h2>共同生活记录</h2><p>每一笔金币去向都清楚保留，未完成订单不会重复扣款。</p></div></div><div class="order-filters"><button v-for="filter in [['all','全部'],['gift','心意'],['meal','餐饮'],['home','住宅'],['vehicle','出行'],['done','已完成']]" :key="filter[0]" :class="{active:orderFilter===filter[0]}" @click="orderFilter=filter[0]">{{ filter[1] }}</button></div><div class="order-list"><article v-for="o in visibleOrders" :key="o.id" class="record order-record"><div class="order-art"><img :src="productArt(data?.catalog.find(x => x.id === o.item_id) || { id:'card', category:'gift', name:'生活记录', icon:'card', price:0, description:'' })" alt="" /></div><div><small>{{ new Date(o.created * 1000).toLocaleString() }}</small><strong>{{ data?.catalog.find(x => x.id === o.item_id)?.name || '已下架物品' }}</strong><span>{{ formatCoins(o.price) }} 金币</span></div><b :class="`state-${o.state}`">{{ o.state === 'done' ? '已完成' : o.state === 'failed' ? '未扣款' : '确认中' }}</b></article></div><p v-if="!visibleOrders.length" class="empty-state">这个分类还没有记录。</p></section>
         <Teleport to="body">
         <div v-if="selected" class="dialog" data-pet-hit role="dialog" aria-label="确认购买"><div class="purchase-sheet"><img class="purchase-art" :src="productArt(selected)" :alt="selected.name" /><small v-if="selected.brand">{{ selected.brand }} · {{ selected.tier }}</small><h3>{{ selected.name }}</h3><p>{{ selected.description }}</p><div v-if="selected.reference_price" class="reference-row"><span>{{ selected.category === 'vehicle' ? '原价' : '现实参考' }}</span><b>{{ selected.reference_price }}</b></div><div class="reference-row primary" v-if="selected.category !== 'vehicle'"><span>{{ selected.category === 'meal' ? '本次餐点' : '共同生活价' }}</span><b>{{ formatCoins(selected.price) }} 金币</b></div><p v-if="selected.category === 'meal'" class="meal-once-note">食品按份购买，这一份上桌后即消费，不会进入永久收藏。</p><p v-else class="goal-time">按当前速度 {{ companionship(selected.price) }}，它应该是值得期待的目标。</p><textarea v-if="selected.category === 'gift'" v-model="note" maxlength="200" placeholder="想说的话（可不填）" /><button class="buy-main" :disabled="busy" @click="buy">{{ selected.category === 'meal' ? '购买并端上餐桌' : selected.category === 'vehicle' ? `按原价支付 ${formatCoins(selected.price)} 金币` : '确认收藏 · 永久拥有' }}</button><button :disabled="busy" @click="selected = null">再想想</button></div></div>
@@ -397,6 +405,16 @@ function exportMemories() {
 </template>
 
 <style scoped>
+.journal-breadcrumb button {
+  margin: 0;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #ead0ad;
+}
+.journal-breadcrumb button:hover { background: #ffffff12; }
+.journal-breadcrumb button:focus-visible { outline: 2px solid #ead0ad; outline-offset: 2px; }
 .memory-input{display:block;width:100%;box-sizing:border-box;min-height:80px;margin:10px 0;padding:10px;background:#201c1a;color:#f5e8d9;border:1px solid #ffffff33;border-radius:8px;resize:vertical}
 .food-draggable{cursor:grab;touch-action:none;user-select:none}.food-draggable:active{cursor:grabbing}.food-ghost{position:fixed;z-index:5000;pointer-events:none;transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 12px 18px #0009)}.food-ghost img{width:120px;height:120px;object-fit:contain}.food-ghost span{padding:5px 9px;border-radius:999px;background:#211a16dd;color:#ffe7c2;font-size:12px}
 .life{container-type:inline-size;color:#f5e8d9;font-size:14px}.intro{color:#c8b7a8;line-height:1.7}.balance{color:#f7cf83}nav{display:flex;gap:5px;flex-wrap:wrap;margin:20px 0}button{cursor:pointer;border:1px solid #ae8f7055;border-radius:9px;padding:8px 12px;background:#41342f;color:#fae8d2}button:hover,.active{background:#765442}button:disabled{opacity:.5;cursor:default}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item,.record{background:#302724;border:1px solid #ffffff12;border-radius:14px;padding:15px}.item p{min-height:44px;color:#c8b7a8;line-height:1.5}.icon{font-size:34px;display:block;margin-bottom:8px}.room{position:relative;min-height:290px;padding:24px;border-radius:18px;background:linear-gradient(#816e64,#493b36);text-align:center}.room.rainy{background:linear-gradient(#435669,#4b3f45)}.room.starry{background:linear-gradient(#343657,#4b3f45)}.window{font-size:54px;padding:20px;background:#ffffff19;border:6px solid #c9b4a0;border-radius:12px;width:90px;margin:auto}.wall{position:absolute;top:65px;left:35px;font-size:36px}.shelf{font-size:40px;margin:25px auto 8px;border-bottom:8px solid #ad846b;max-width:230px}.shelf span{margin-left:70px}.dialog{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:3000;padding:20px}.dialog>div{width:min(380px,100%);background:#332a27;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0008}.dialog button{margin:5px}.dialog textarea{display:block;width:100%;min-height:70px;box-sizing:border-box;background:#201c1a;color:white;border:1px solid #ffffff33;border-radius:8px;padding:10px}.error{color:#ffbcae}.record{margin:10px 0}.record p{white-space:pre-wrap;overflow-wrap:anywhere}

@@ -1,9 +1,12 @@
 """HTTP boundary for the independent shared-time module."""
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlmodel import Session
 
 from ...db import get_session
+from ...models import Character, CharacterLife
 from ..flags import enabled
 from . import service
 
@@ -80,6 +83,31 @@ def set_path(body: Path, session: Session = Depends(get_session)):
 @router.put('/preferences')
 def set_preferences(body: Preferences, session: Session = Depends(get_session)):
     raise HTTPException(403, 'preferences_are_character_owned')
+
+
+@router.get('/journal-threads/{character_id}')
+def list_journal_threads(character_id: int, session: Session = Depends(get_session)):
+    return guard(session, lambda: service.journal_threads(character_id))
+
+
+@router.post('/journal-threads')
+def follow_journal(body: Thread, session: Session = Depends(get_session)):
+    from ..character_life.service import public_journal
+
+    def follow():
+        character = session.get(Character, body.character_id)
+        row = session.get(CharacterLife, body.character_id)
+        if not character or not character.character_life_enabled or not row:
+            raise HTTPException(404, 'journal_unavailable')
+        journal = public_journal(row, [])
+        plan = journal.get('journal_plan')
+        if not plan or plan != body.text:
+            raise HTTPException(409, 'journal_changed')
+        due = journal.get('follow_up_on')
+        days = (date.fromisoformat(due) - date.today()).days if due else 2
+        return service.follow_journal(body.character_id, plan, days)
+
+    return guard(session, follow)
 
 
 @router.post('/threads')

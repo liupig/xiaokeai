@@ -1,4 +1,5 @@
 """xiaoke.ai 后端入口。"""
+import asyncio
 import threading
 import warnings
 
@@ -268,6 +269,20 @@ def _release_glance() -> None:
         eyes_off()
     except Exception:
         pass
+
+
+@app.on_event("startup")
+async def start_character_autonomy() -> None:
+    from .modules.character_life.autonomy import run
+
+    app.state.autonomy_stop = asyncio.Event()
+    app.state.autonomy_task = asyncio.create_task(run(app.state.autonomy_stop))
+
+
+@app.on_event("shutdown")
+async def stop_character_autonomy() -> None:
+    app.state.autonomy_stop.set()
+    await app.state.autonomy_task
 
 
 @app.on_event("shutdown")

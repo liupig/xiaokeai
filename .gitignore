@@ -237,3 +237,6 @@ companion/package-lock.json
 
 # 本地美术检查、截图和测试输出，不是运行或打包资源。
 /companion/artifacts/
+
+# Project installation of the canonical skill in companion/character-design/skill-kit.
+/companion/.agents/skills/xiaokeai-character-studio/

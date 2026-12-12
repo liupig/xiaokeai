@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深蓝鲸女仆 · 小可爱原脸对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191d29;color:#eef0f7;font:15px system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1480px;margin:auto;padding:14px clamp(12px,3vw,40px)}
+h1{font-size:23px;margin:0}header,nav,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav{justify-content:space-between;margin-bottom:12px}
+button,select{background:#31394b;color:inherit;border:1px solid #4c566c;border-radius:6px;padding:7px 12px;font:inherit}
+button{cursor:pointer}button[aria-pressed=true]{background:#d3deef;color:#1d2639}
+label,figcaption{color:#d3dbe8;font-size:14px}input{vertical-align:middle;max-width:28vw}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}
+.stage{display:grid;place-items:center;height:min(72vh,820px);background:radial-gradient(ellipse at 37% 33%,#b1bac8,#939eb1 68%,#808da3);border-radius:8px;overflow:hidden}
+.stage img{height:100%;width:100%;min-height:0;object-fit:contain}#mainview{touch-action:none;cursor:grab}
+figcaption{padding:6px 0;font-weight:600}output{display:block;min-height:1.5em;color:#c5cddb;margin-top:6px}
+@media(max-width:650px){.stage{height:min(50vh,57vw)}section{gap:6px}button,select{padding:6px 8px}}
+</style>
+</head>
+<body><main>
+<header><h1>深蓝鲸女仆 · 脸部对照</h1><div class="controls">
+<button data-zone="head">头部近景</button><button data-zone="full">全身</button>
+<select aria-label="造型" id="mode"><option value="base">试衣底模</option><option value="dressed">女仆着装</option></select></div></header>
+<nav><div class="controls"><button data-a="0">正面</button><button data-a="32">斜侧</button><button data-a="90">侧面</button><button data-a="180">背面</button>
+<label>旋转 <input aria-label="旋转" type="range" min="-180" max="180" value="0"></label></div>
+<select id="compare" aria-label="右图"><option value="source">小可爱原脸 · 同角度</option><option value="old">上一版底模 · 正面</option><option value="design">输入设定图 · 正面</option></select></nav>
+<section><figure><figcaption>微调版</figcaption><div class="stage"><img id="mainview" draggable="false" alt="微调版模型实渲，可拖动旋转"></div></figure>
+<figure><figcaption id="other">小可爱原脸 · 同角度</figcaption><div class="stage"><img id="altview" alt="对照视图"></div></figure></section>
+<output id="status" aria-live="polite"></output></main>
+<script>
+const $ = id => document.getElementById(id);
+const slider = document.querySelector('input');
+let zone = 'head', angle = 0, revision = 0, drag;
+function viewUrl(layer) {
+  return '/view?' + new URLSearchParams({layer, zone, angle});
+}
+async function update() {
+  const current = ++revision;
+  const layer = $('mode').value, ref = $('compare').value;
+  const description = $('compare').selectedOptions[0].textContent;
+  const otherUrl = ref === 'source' ? viewUrl('source-' + layer) : ref === 'old' ? '/previous.png' : '/design.jpg';
+  document.querySelectorAll('[data-zone]').forEach(b => b.setAttribute('aria-pressed', zone === b.dataset.zone));
+  document.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', angle === Number(b.dataset.a)));
+  slider.value = angle;
+  $('status').textContent = '读取模型实渲…';
+  try {
+    const images = await Promise.all([viewUrl(layer), otherUrl].map(async url => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image;
+    }));
+    if (current !== revision) return;
+    $('mainview').src = images[0].src;
+    $('altview').src = images[1].src;
+    $('other').textContent = description;
+    $('status').textContent = (zone === 'head' ? '头部近景' : '全身') + ' · ' + angle + '° · ' + $('mode').selectedOptions[0].textContent + ' · 拖动左图旋转';
+  } catch {
+    if (current === revision) $('status').textContent = '载入失败，请重选视角';
+  }
+}
+document.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => { zone = b.dataset.zone; update(); });
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { angle = Number(b.dataset.a); update(); });
+$('compare').onchange = $('mode').onchange = update;
+slider.onchange = () => { angle = Number(slider.value); update(); };
+$('mainview').onpointerdown = event => {
+  drag = [angle, event.clientX];
+  event.target.setPointerCapture(event.pointerId);
+};
+$('mainview').onpointerup = event => {
+  if (drag && Math.abs(event.clientX - drag[1]) > 3) {
+    angle = ((Math.round(drag[0] + .55 * (event.clientX - drag[1])) + 540) % 360) - 180;
+    update();
+  }
+  drag = null;
+};
+update();
+</script></body></html>

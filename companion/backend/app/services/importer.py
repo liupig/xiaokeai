@@ -3,10 +3,12 @@ import json
 import re
 import shutil
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 from typing import List, Optional
 
-from sqlmodel import Session
+from filelock import FileLock
+from sqlmodel import Session, select
 
 from ..models import Asset
 from ..paths import AUDIO_DIR, CAMERAS_DIR, MODELS_DIR, MOTIONS_DIR
@@ -52,12 +54,50 @@ def _register_cameras(session: Session, files: List[Path], source: str,
     return created
 
 
+def _same_bytes(left: Path, right: Path) -> bool:
+    with left.open("rb") as a, right.open("rb") as b:
+        while True:
+            block = a.read(1024 * 1024)
+            if block != b.read(1024 * 1024):
+                return False
+            if not block:
+                return True
+
+
+def _existing_pmx_package(session: Session, work: Path, model: Path) -> Optional[Asset]:
+    # A PMX can be byte-identical across outfits with different textures or physics sidecars.
+    # Compare the extracted tree so older imports and renamed ZIPs also work.
+    relative = model.relative_to(work)
+    files = {p.relative_to(work): p.stat().st_size for p in work.rglob("*") if p.is_file()}
+    assets = session.exec(select(Asset).where(Asset.kind == "model", Asset.fmt == "pmx")
+                          .order_by(Asset.id.desc())).all()
+    for asset in assets:
+        path = MODELS_DIR.parent / asset.path.replace("\\", "/")
+        if not path.is_relative_to(MODELS_DIR) or path.name != model.name:
+            continue
+        parts = path.relative_to(MODELS_DIR).parts
+        if parts[1:] != relative.parts or not path.is_file() or path.stat().st_size != files[relative]:
+            continue
+        folder = MODELS_DIR / parts[0]
+        installed = {p.relative_to(folder): p.stat().st_size for p in folder.rglob("*") if p.is_file()}
+        if files == installed and all(_same_bytes(work / name, folder / name) for name in files):
+            return asset
+    return None
+
+
 def import_archive(session: Session, archive: Path, source: str = "local",
                    source_url: str = "", label: str = "",
                    extra_meta: Optional[dict] = None) -> List[Asset]:
-    """解压压缩包，识别内容，移动到资产仓库并登记。返回新登记的资产。"""
+    """返回包中的资产；已经安装的相同 PMX 包复用原记录。"""
     work = make_tmp_dir(f"import_{uuid.uuid4().hex[:8]}")
-    extract_archive(archive, work)
+    try:
+        extract_archive(archive, work)
+        return _import_extracted(session, work, source, source_url, label or _safe_name(archive.stem), extra_meta)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _import_extracted(session, work, source, source_url, base_label, extra_meta):
     # 姿势文件转成可播放的短 VMD，再走统一分类
     from .vpd_to_vmd import convert_file
     for vpd in list(work.rglob("*.vpd")):
@@ -66,11 +106,21 @@ def import_archive(session: Session, archive: Path, source: str = "local",
         except Exception:
             continue
     info = classify_extracted(work)
-    created: List[Asset] = []
-    base_label = label or _safe_name(archive.stem)
-
     model_file = info["model"]
-    if model_file is not None:
+    pmx = model_file is not None and model_file.suffix.lower() == ".pmx"
+    lock = FileLock(MODELS_DIR / ".pmx-import.lock") if pmx else nullcontext()
+    with lock:
+        return _register_package(session, work, info, source, source_url, base_label, extra_meta)
+
+
+def _register_package(session, work, info, source, source_url, base_label, extra_meta):
+    created: List[Asset] = []
+    model_file = info["model"]
+    existing = (_existing_pmx_package(session, work, model_file)
+                if model_file is not None and model_file.suffix.lower() == ".pmx" else None)
+    if existing is not None:
+        created.append(existing)
+    elif model_file is not None:
         # 贴图和 Live2D 资源使用相对路径，整包保留再登记模型主文件。
         dir_name = _safe_name(base_label)
         dest_dir = MODELS_DIR / dir_name
@@ -80,8 +130,15 @@ def import_archive(session: Session, archive: Path, source: str = "local",
             dest_dir = MODELS_DIR / f"{dir_name}_{idx}"
         shutil.copytree(work, dest_dir)
         model_in_dest = dest_dir / model_file.relative_to(work)
+        display = base_label
+        if model_file.suffix.lower() == ".pmx":
+            labels = set(session.exec(select(Asset.label).where(Asset.kind == "model")).all())
+            version = 1
+            while display in labels:
+                version += 1
+                display = f"{base_label}（版本 {version}）"
         a = catalog.register_model(session, model_in_dest, source=source,
-                                   source_url=source_url, label=base_label)
+                                   source_url=source_url, label=display)
         if a:
             created.append(a)
 
@@ -141,7 +198,6 @@ def import_archive(session: Session, archive: Path, source: str = "local",
     session.commit()
     for a in created:
         session.refresh(a)
-    shutil.rmtree(work, ignore_errors=True)
     return created
 
 

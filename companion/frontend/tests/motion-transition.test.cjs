@@ -104,3 +104,49 @@ test('stopping while an incoming action loads cancels the switch', async () => {
   assert.equal(shoulder.position.x, 0);
   assert.equal(player.active, false);
 });
+
+test('tracked once playback reports completion only after consuming the clip', async () => {
+  const { player } = fixture();
+  const outcomes = [];
+  assert.equal(await player.play('a.fbx', {
+    once: true, onOutcome: result => outcomes.push(result),
+  }), true);
+  player.update(0.5); // Finish the blend without consuming the clip.
+  player.update(1.95);
+  assert.deepEqual(outcomes, []);
+  player.update(0.1);
+  player.stop();
+  player.detach();
+  assert.deepEqual(outcomes, ['completed']);
+});
+
+test('cancelling a tracked load prevents playback and replacement survives a stale abort', async () => {
+  const { player } = fixture();
+  const outcomes = [];
+  const loading = new AbortController();
+  const first = player.play('a.fbx', {
+    signal: loading.signal, onOutcome: result => outcomes.push(result),
+  });
+  loading.abort();
+  assert.equal(await first, false);
+
+  const replaced = new AbortController();
+  assert.equal(await player.play('a.fbx', {
+    signal: replaced.signal, onOutcome: result => outcomes.push(result),
+  }), true);
+  assert.equal(await player.play('b.fbx'), true);
+  replaced.abort();
+  player.update(0.5);
+  assert.equal(player.currentUrl, 'b.fbx');
+  assert.deepEqual(outcomes, ['interrupted', 'interrupted']);
+});
+
+test('a missing tracked clip reports failure once', async () => {
+  const { player } = fixture();
+  const outcomes = [];
+  assert.equal(await player.play('missing.fbx', {
+    onOutcome: result => outcomes.push(result),
+  }), false);
+  player.detach();
+  assert.deepEqual(outcomes, ['failed']);
+});

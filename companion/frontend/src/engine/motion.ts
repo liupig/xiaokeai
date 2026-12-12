@@ -5,6 +5,7 @@ import { createMixamoRig, loadMixamoClip, type MixamoRig } from './mixamo';
 import { loadXkMotion } from './xkMotion';
 
 type PoseMap = Map<THREE.Object3D, { pos: THREE.Vector3; quat: THREE.Quaternion }>;
+export type MotionOutcome = 'completed' | 'interrupted' | 'failed';
 
 /** 小动作收得快，抬手或转身留出更多复位时间。 */
 function blendDuration(from: PoseMap, to: PoseMap, returning: boolean) {
@@ -72,6 +73,7 @@ export class MotionPlayer {
     onDone: (() => void) | null;
   } | null = null;
   private playSeq = 0;
+  private finishTracked: ((outcome: MotionOutcome) => void) | null = null;
   /** once 模式：播完一轮剩余时长，<=0 表示循环播放 */
   private onceRemain = 0;
   private holdLast = false;
@@ -95,6 +97,7 @@ export class MotionPlayer {
   }
 
   detach() {
+    this.finishTracked?.('interrupted');
     ++this.playSeq;
     this.clearPlayback();
     this.idleClip = null;
@@ -253,9 +256,22 @@ export class MotionPlayer {
     holdLast?: boolean;
     releaseAvatarAction?: () => void;
     onStart?: () => void;
+    signal?: AbortSignal;
+    onOutcome?: (outcome: MotionOutcome) => void;
   }): Promise<boolean> {
     const mixerMotion = /\.(?:fbx|xkmotion)(?:$|\?)/i.test(url);
-    if (this.suspended || (mixerMotion ? !this.mixamoRig : !this.mesh)) return false;
+    if (opts?.signal?.aborted || this.suspended || (mixerMotion ? !this.mixamoRig : !this.mesh)) return false;
+    this.finishTracked?.('interrupted');
+    const signal = opts?.signal;
+    if (signal || opts?.onOutcome) {
+      const abort = () => this.stop();
+      this.finishTracked = (outcome) => {
+        this.finishTracked = null;
+        signal?.removeEventListener('abort', abort);
+        opts.onOutcome?.(outcome);
+      };
+      signal?.addEventListener('abort', abort, { once: true });
+    }
     const seq = ++this.playSeq;
     const from = this.capturePose();
     this.onceRemain = 0;
@@ -272,6 +288,7 @@ export class MotionPlayer {
     const clip = await this.loadClip(url);
     if (seq !== this.playSeq || !this.root) return false;
     if (!clip) {
+      this.finishTracked?.('failed');
       this.blendBackToIdle(seq, this.capturePose());
       return false;
     }
@@ -305,6 +322,7 @@ export class MotionPlayer {
   }
 
   stop() {
+    this.finishTracked?.('interrupted');
     if (!this.active && !this.helper && !this.mixer && !this.blend && !this.holding) return;
     const seq = ++this.playSeq;
     this.onceRemain = 0;
@@ -319,6 +337,10 @@ export class MotionPlayer {
     this.active = true;
     this.blendBackToIdle(seq, from);
     this.onStopped?.();
+  }
+
+  interruptTracked() {
+    if (this.finishTracked) this.stop();
   }
 
   /** 物理步进之后再钉一次末帧，避免刚体把定格姿势拉开 */
@@ -411,7 +433,10 @@ export class MotionPlayer {
       }
       this.advance(Math.min(dt, Math.max(0, this.onceRemain - 0.00001)));
       this.onceRemain -= dt;
-      if (this.onceRemain <= 0) this.stop();
+      if (this.onceRemain <= 0) {
+        this.finishTracked?.('completed');
+        this.stop();
+      }
       return;
     }
     this.advance(dt);

@@ -11,7 +11,7 @@ from sqlmodel import Session, select
 from ...db import engine
 from ...models import Character, CharacterLife
 from ...services.llm import complete_json
-from . import events
+from . import agenda, events, story
 
 _LIMITS = {
     "occupation": 80, "home": 80, "whereabouts": 120, "social_circle": 320,
@@ -39,8 +39,8 @@ _SCHEMA = {
     "type": "object",
     "properties": {"age": {"type": ["integer", "null"]}, **{
         key: {"type": "string"} for key in _LIMITS
-    }},
-    "required": ["today", "mood", "week", "choice", "journal_title", "journal_today", *_IDENTITY],
+    }, "life_event": story.SCHEMA, "agenda": agenda.SCHEMA},
+    "required": ["today", "mood", "week", "choice", "journal_title", "journal_today", "agenda", *_IDENTITY],
     "additionalProperties": False,
 }
 _JOURNAL_SCHEMA = {
@@ -73,7 +73,7 @@ _WRITER = """你在为一个虚构角色写持续更新的私人生活记录。�
 属于故事起点，后续按已经发生的经历延续，即使原文用了「永远」「一直」也不要把现状重置。
 职业可空，年龄不明确就写 null，
 不要为未注明年龄的角色自行设定年龄。新增的生活细节要符合角色所在世界。
-日期是本地日历。即使没有聊天，角色也会工作、休息、练习、交朋友、遇到小麻烦。
+日期和 local_time 都是角色本地时间。今天的已发生事实须在此刻或更早发生。今天尚未到的行程写成计划。即使没有聊天，角色也会工作、休息、练习、交朋友、遇到小麻烦。
 月度经历 month 要延续旧的长线目标，可能有一次旅行、挫折、进修或阶段性成果。
 事业或定居地的变化要有旧记录里的伏笔和实际经过；通常继续原来的工作和住处。
 同月沿用原职业、住处、朋友圈、长线目标和月度经历。同周沿用原周计划。
@@ -81,11 +81,7 @@ _WRITER = """你在为一个虚构角色写持续更新的私人生活记录。�
 每次仍要写当天的日常，沿着周计划推进，不要重复昨天发生的事。
 week 是这一周正在推进的具体事情，可与月度经历有关，也可来自独立兴趣和社交。
 today 是今天一件可以聊起的小事。优先接上已有的待续，否则用 daily_focus 换一个生活切面。
-selected_event 是程序已经选定的事实和道具，以它为今天的主线。可补角色当时的想法和说话口气，
-别改事件、关系、时间、物件或结果，也别另外编一桩事来代替它。selected_event.plan 是唯一可开启的公开待续。
-selected_event.contact 若有值，使用这位角色卡里已有的人，后续也保持同一人。值为空时沿用泛称。
-若 thread 已到 follow_up_on，用 today 或 choice 写下这条线索具体怎么结束，再用 journal_month 分享结果。
-尚未到日期就沿用这条线索，今天可以写别的事。没有兑现的旧线索时不要编造回顾。
+{event_rules}
 morning、afternoon、evening 是各时段做的事。
 mood 写当前情绪的缘由，有平淡、有疲惫、也有高兴。whereabouts 写今天所在地点。
 让熟人反复出现，有名字和自己的事情。不要把每段经历都绑在职业或聊天对象身上。
@@ -99,6 +95,13 @@ secret_hint 和 secret 是原卡小秘密的可察觉线索及它背后的故事
 除 age 为整数或 null 外，各字段均为简短字符串。直接输出形如
 {"today":"今天发生的事","mood":"今天的心情和理由","choice":"自己做的决定"} 的对象，
 把每个字段放在顶层，禁止把记录套在其他键下面。首次还需写 week、month 和人物性格三项。""" + "\n" + _JOURNAL_STYLE
+
+
+_CATALOG_RULES = """selected_event 是程序已经选定的事实和道具，以它为今天的主线。可补角色当时的想法和说话口气，
+别改事件、关系、时间、物件或结果，也别另外编一桩事来代替它。selected_event.plan 是唯一可开启的公开待续。
+selected_event.contact 若有值，使用这位角色卡里已有的人，后续也保持同一人。值为空时沿用泛称。
+若 thread 已到 follow_up_on，用 today 或 choice 写下这条线索具体怎么结束，再用 journal_month 分享结果。
+尚未到日期就沿用这条线索，今天可以写别的事。没有兑现的旧线索时不要编造回顾。"""
 
 
 def _age_on(state: dict, day: date) -> int | None:
@@ -148,7 +151,8 @@ def _advance(draft: dict, previous: dict, last_day: date | None, day: date) -> d
         state["journal_entries"] = [*state["journal_entries"], {
             "date": last_day.isoformat(), "title": shared.get("journal_title", ""), "text": shared["journal_today"],
         }][-14:]
-    recent_entry = {key: previous[key] for key in ("today", "choice") if previous.get(key)}
+    recent_entry = {key: previous[key] for key in ("today", "choice", "event_contact", "event_consequence")
+                    if previous.get(key)}
     state["recent"] = [*previous.get("recent", []), {"date": last_day.isoformat(), **recent_entry}][-4:]
     same_month = (last_day.year, last_day.month) == (day.year, day.month)
     for key in _MONTHLY:
@@ -200,10 +204,14 @@ def public_journal(row: CharacterLife, spoken: list[str]) -> dict:
     return {
         "as_of": row.as_of,
         "discussed": discussed,
+        **({"agenda": agenda.public(state["agenda"], private)} if state.get("agenda") else {}),
         **fields,
-        **({"milestones": state["journal_milestones"]} if state.get("journal_milestones") else {}),
+        **({"milestones": [{"date": item["date"], "text": item["text"]} for item in state["journal_milestones"]]}
+           if state.get("journal_milestones") else {}),
         **({"entries": state["journal_entries"]} if state.get("journal_entries") else {}),
         **({"follow_up_on": thread["follow_up_on"]} if thread and fields.get("journal_plan") else {}),
+        **({"follow_up_on": state["life_pending"]["due_on"]}
+           if state.get("life_pending", {}).get("shared") and fields.get("journal_plan") else {}),
     }
 
 
@@ -213,12 +221,28 @@ def _context(state: dict, as_of: str, now: datetime, allow_secret: bool) -> str:
     record = {key: state[key] for key in (*_MONTHLY, "week", "past") if state[key]}
     if state.get("recent"):
         record["recent"] = state["recent"]
+    if state.get("agenda"):
+        calendar = agenda.advance(None, state["agenda"], day)
+        for period in ("today", "week", "month"):
+            for item in calendar[period]:
+                if not item["shared"]:
+                    item["title"] = "已有私人安排"
+                    item["kind"] = "other"
+        record["agenda"] = calendar
+    if state.get("life_consequence"):
+        record["last_consequence"] = state["life_consequence"]
+    if current and state.get("life_resolved"):
+        record["resolved_arrangement"] = state["life_resolved"]
+    if state.get("life_pending"):
+        record["pending_arrangement"] = state["life_pending"]
     if state.get("event_contact"):
         record["today_contact"] = state["event_contact"]
     if state.get("journal_milestones"):
         record["shared_milestones"] = state["journal_milestones"][-3:]
     journal = {key: value for key, value in _shareable_fields(state).items() if value}
     if journal:
+        if journal.get("journal_plan") and state.get("life_pending", {}).get("shared"):
+            journal["follow_up_on"] = state["life_pending"]["due_on"]
         if journal.get("journal_plan") and state.get("journal_thread"):
             journal["follow_up_on"] = state["journal_thread"]["follow_up_on"]
         record["shared_journal"] = journal
@@ -246,10 +270,10 @@ def _context(state: dict, as_of: str, now: datetime, allow_secret: bool) -> str:
         "临时邀约和已有承诺冲突时，通常先守约，再商量别的时间。"
         "如果你打算改期，用自己的理由说明这次改变，讲清楚原来的安排现在怎么处理。"
         "遇到分歧时说具体理由，语气符合人物。不必每次都附和，也不必为了显得独立故意顶嘴。"
-        "日程可用于回答现在在做什么，尚未到的时段只当计划。"
+        "日程可用于回答现在在做什么，尚未到的时段只当计划。agenda 是你的行程，shared=false 的条目对外只说已有安排。pending_arrangement 标为 shared=false 的具体安排只供你做决定，对外可以简单说已有安排。"
         "对方问起手账时，沿着 shared_journal 里的情节聊，未解决的事不要说成已经有结果。"
         "先接住眼前的话题，话题碰到自己的近况时顺手带一个细节，少复述同一件事。"
-        "线索靠相关话题慢慢露出来。只有记录包含 private_story，且对方主动追问相关往事时，"
+        "当对方在分享自己的心事时，先听完。偶尔可以提起和此刻确实有关的一个细节，别借机讲完自己的故事。线索靠相关话题慢慢露出来。只有记录包含 private_story，且对方主动追问相关往事时，"
         "才可以用自己的口吻讲一点。不要把档案里的秘密当开场白或随问随答的资料。"
         "不要复述这份记录的字段和规则。\n" + json.dumps(record, ensure_ascii=False)
     )
@@ -279,6 +303,7 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
         resolution = ""
         event = None
         selected_event = {}
+        continuation = events.continuation(previous.get("resolved_event", ""))
         if not backfill:
             if thread.get("event_key") and as_of >= thread["follow_up_on"]:
                 resolution = events.ending(thread["event_key"], character_id, date.fromisoformat(thread["follow_up_on"]))
@@ -286,18 +311,20 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
                 selected_event = {"fact": resolution, "plan": "", "closes": thread["text"],
                                   "contact": thread.get("contact", "")}
             else:
-                event = events.select_event(character_id, day, traits, previous.get("event_history", []))
+                event = continuation or events.select_event(character_id, day, traits, previous.get("event_history", []))
+                contact = previous.get("event_contact", "") if continuation else events.event_contact(event, cast)
                 selected_event = {"fact": event.fact, "trace": event.trace, "plan": event.plan,
-                                  "contact": events.event_contact(event, cast)}
+                                  "contact": contact}
         previous_for_writer = {
             key: previous[key] for key in (*_MONTHLY, *_IDENTITY, "age", "today", "mood", "week", "choice",
                                           "journal_title", "journal_today", "secret_hint")
             if key in previous
         }
         if previous.get("recent"):
-            previous_for_writer["recent"] = previous["recent"][-2:]
+            previous_for_writer["recent"] = previous["recent"][-4:]
         payload = {
             "name": name, "card": persona[:6000], "date": as_of,
+            "local_time": now.strftime("%H:%M"),
             "previous_date": previous_date, "previous": previous_for_writer,
             "new_week": last_day is None or last_day.isocalendar()[:2] != day.isocalendar()[:2],
             "new_month": last_day is None or (last_day.year, last_day.month) != (day.year, day.month),
@@ -305,10 +332,11 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
             "daily_focus": _DAILY_FOCUS[(day.toordinal() + character_id) % len(_DAILY_FOCUS)],
             "thread": previous.get("journal_thread"),
             "traits": traits,
-            "selected_event": selected_event,
+            "previous_agenda": agenda.advance(None, previous.get("agenda", {}), day),
+            "calendar_dates": agenda.windows(day),
             "private_story_hint": private_story[0] if private_story else "",
             "journal_only": backfill,
-            "fields": _JOURNAL_FIELDS if backfill else ["age", *_LIMITS],
+            "fields": _JOURNAL_FIELDS if backfill else ["age", *_LIMITS, "agenda"],
         }
         if backfill:
             payload = {
@@ -316,16 +344,32 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
                 "previous": {key: previous[key] for key in ("today", "mood", "week", "choice") if previous.get(key)},
                 "fields": tuple(_JOURNAL_SCHEMA["properties"]),
             }
+        life_prompt = None
+        if not backfill and not thread.get("event_key") and not continuation:
+            life_prompt = story.prompt(previous, day)
+            payload["life_prompt"] = life_prompt
+            payload["fields"].append("life_event")
+        elif not backfill:
+            payload["selected_event"] = selected_event
+        model_schema = _JOURNAL_SCHEMA if backfill else _SCHEMA
+        if life_prompt:
+            model_schema = {**_SCHEMA, "required": [*_SCHEMA["required"], "life_event"]}
+        writer = _JOURNAL_WRITER if backfill else _WRITER.replace(
+            "{event_rules}", story.INSTRUCTIONS if life_prompt else _CATALOG_RULES,
+        )
+        if not backfill:
+            writer += "\n" + agenda.INSTRUCTIONS
         try:
             timeout = 50 if llm_conf.get("api_key") == "ollama" else 30
             draft = await asyncio.wait_for(complete_json(llm_conf, [
-                {"role": "system", "content": _JOURNAL_WRITER if backfill else _WRITER},
+                {"role": "system", "content": writer},
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-            ], max_tokens=1600, timeout=timeout, json_schema=_JOURNAL_SCHEMA if backfill else _SCHEMA),
+            ], max_tokens=1600 if backfill else 2600, timeout=timeout, json_schema=model_schema),
                 timeout=timeout + 2)
         except asyncio.TimeoutError:
             draft = None
-        valid = isinstance(draft, dict) and (
+        generated = story.read(draft.get("life_event"), life_prompt, previous) if life_prompt and isinstance(draft, dict) else None
+        valid = generated is not None or isinstance(draft, dict) and (
             isinstance(draft.get("journal_today"), str) if backfill
             else isinstance(draft.get("today"), str) and bool(draft["today"].strip())
         )
@@ -349,8 +393,36 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
             state["journal_month"] = ""
             if previous.get("journal_thread"):
                 state["journal_plan"] = previous["journal_thread"]["text"]
+            elif previous.get("life_pending", {}).get("shared"):
+                state["journal_plan"] = previous["life_pending"]["next_action"]
             else:
                 state["journal_plan"] = ""
+        elif generated:
+            shared = bool(str(draft.get("journal_today") or "").strip())
+            pending = story.pending_after(generated, life_prompt, day, shared)
+            draft.update(today=generated["fact"], choice=generated["choice"],
+                         journal_trace=generated["trace"] if shared else "", journal_plan="", journal_month="")
+            if not shared:
+                draft["journal_title"] = ""
+            if private_story:
+                draft["secret_hint"], draft["secret"] = private_story
+            state = _advance(draft, previous, last_day, day)
+            state["event_history"] = previous.get("event_history", [])
+            state["event_contact"] = generated["contact"]
+            state["life_consequence"] = generated["consequence"]
+            state["event_consequence"] = generated["consequence"]
+            if pending:
+                state["life_pending"] = pending
+                if pending["shared"]:
+                    state["journal_plan"] = pending["next_action"]
+            if life_prompt["due"] and shared and life_prompt["pending"]["shared"]:
+                state["life_resolved"] = life_prompt["pending"]["next_action"]
+                state["journal_month"] = generated["consequence"]
+                visible = _shareable_fields(state).get("journal_month")
+                if visible:
+                    state["journal_milestones"] = [*state.get("journal_milestones", []), {
+                        "date": as_of, "text": visible, "topic": state["life_resolved"],
+                    }][-8:]
         else:
             draft = dict(draft)
             draft["today"] = selected_event["fact"]
@@ -363,7 +435,7 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
             else:
                 shared = bool(draft.get("journal_today"))
                 draft["journal_trace"] = event.trace if shared else ""
-                draft["journal_plan"] = event.plan if shared else ""
+                draft["journal_plan"] = event.plan if shared and not previous.get("life_pending") else ""
                 if thread.get("event_key"):
                     draft["journal_month"] = ""
             state = _advance(draft, previous, last_day, day)
@@ -377,12 +449,23 @@ async def context(character_id: int, name: str, persona: str, llm_conf: dict, *,
                     )
             else:
                 state["event_history"] = previous.get("event_history", [])
+                state["resolved_event"] = thread["event_key"]
                 state.pop("journal_thread", None)
                 state["journal_plan"] = ""
                 if state["journal_month"] and _shareable_fields(state).get("journal_month"):
                     state["journal_milestones"] = [*state.get("journal_milestones", []), {
-                        "date": as_of, "text": state["journal_month"],
+                        "date": as_of, "text": state["journal_month"], "topic": thread["text"],
                     }][-8:]
+        if not backfill and not generated:
+            for key in ("life_pending", "life_consequence"):
+                if previous.get(key):
+                    state[key] = previous[key]
+            if state.get("life_pending", {}).get("shared"):
+                state["journal_plan"] = state["life_pending"]["next_action"]
+        if not backfill:
+            calendar = agenda.advance(draft.get("agenda"), previous.get("agenda", {}), day)
+            if any(calendar.values()):
+                state["agenda"] = calendar
         encoded = json.dumps(state, ensure_ascii=False)
         # 仅为仍存在的角色写入。多个请求争用同一天时，保留先提交的记录。
         statement = insert(CharacterLife).from_select(

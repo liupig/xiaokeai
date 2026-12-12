@@ -1,4 +1,4 @@
-"""Read-only audit of one final PMX and its texture dependencies in a ZIP. Python 3.8+."""
+"""Audit a single PMX release ZIP, including declared Xiaokeai maps and strand data."""
 import argparse
 import json
 import posixpath
@@ -59,7 +59,7 @@ def read_materials(data):
     index_count = r.count()
     r.take(index_count*vertex_index)
     textures = [r.string() for _ in range(r.count())]
-    active = []
+    slots = []
     total = 0
     for _ in range(r.count()):
         slot = r.string()
@@ -85,11 +85,29 @@ def read_materials(data):
         if count % 3:
             raise ValueError(f"Incomplete triangle in {slot}")
         total += count
-        if count:
-            active.append(dict(slot=slot,triangles=count//3,textures=[t for t in (base,sphere,toon) if t]))
+        slots.append(dict(slot=slot,triangles=count//3,textures=[t for t in (base,sphere,toon) if t]))
     if total != index_count:
         raise ValueError("Material index counts do not match mesh")
-    return name,textures,active
+    # At minimum there are counts for bones, morphs, display frames, rigids and joints.
+    # The actual contents of these sections are tested by the target importer.
+    if len(r.data) - r.pos < 20:
+        raise ValueError("PMX ends before the required sections following materials")
+    return name,textures,slots
+
+
+def inspect_groom(archive, member):
+    # Match the XHS1 / XHS2 layout accepted by the stage. CRC is checked on the full ZIP.
+    with archive.open(member) as stream:
+        header = stream.read(44)
+    if len(header) != 44:
+        raise ValueError(f"Truncated strand header: {member.filename}")
+    magic, count, rows, crown = struct.unpack_from("<4sIII", header)
+    stride = {b"XHS1": 8, b"XHS2": 12}.get(magic)
+    points = count * rows
+    if (not stride or not count or not 2 <= rows <= 256 or crown > count
+            or points > 4194304 or member.file_size != 44 + points * stride):
+        raise ValueError(f"Invalid strand data: {member.filename}")
+    return dict(path=member.filename, strands=count, points_per_strand=rows)
 
 
 def normalized(path):
@@ -114,34 +132,60 @@ def audit(path):
         if corrupt:
             raise ValueError(f"CRC failure in {corrupt}")
         pmx, = models
-        name,textures,active = read_materials(z.read(files[pmx]))
+        name,textures,slots = read_materials(z.read(files[pmx]))
+        active = [row for row in slots if row["triangles"]]
         folder = posixpath.dirname(pmx)
         def relative(p):
             if not isinstance(p,str) or not p or re.match(r"^([/\\]|[A-Za-z]:)",p):
                 raise ValueError(f"Invalid relative resource: {p!r}")
             return normalized(posixpath.join(folder,p))
-        dependencies = {relative(t) for t in textures if t}
+        texture_table = {relative(t) for t in textures if t}
+        profile_files = set()
         sidecar = relative("xiaokeai-pbr.json")
-        active_names = {row["slot"] for row in active}
+        slot_names = {row["slot"] for row in slots}
         mapped = {}
+        unmatched_slots = set()
+        groom = None
         if sidecar in files:
             profile = json.loads(z.read(files[sidecar]))
             if not isinstance(profile,dict) or profile.get("version")!=1:
                 raise ValueError("Unsupported xiaokeai-pbr.json")
+            # The stage selects the last matching recipe per slot before loading maps.
+            recipes = {}
             for recipe in profile["finishes"]:
-                for slot in active_names.intersection(recipe["materials"]):
-                    mapped[slot] = "physical"
-                    if recipe["map"]:
-                        dependencies.add(relative("textures/yuexiao-"+recipe["map"]+"-finish.png"))
+                unmatched_slots.update(set(recipe["materials"]) - slot_names)
+                for slot in slot_names.intersection(recipe["materials"]):
+                    recipes[slot] = recipe
+            def add_map(label):
+                if not isinstance(label, str) or not re.fullmatch("[a-z0-9-]+", label):
+                    raise ValueError(f"Invalid Xiaokeai material map name: {label!r}")
+                profile_files.add(relative("textures/yuexiao-"+label+"-finish.png"))
+            for slot, recipe in recipes.items():
+                label = recipe.get("map")
+                if label:
+                    add_map(label)
+                mapped[slot] = "skin" if label and recipe.get("skinScatter") else "physical"
             for slot,mask in profile.get("skinZones",{"Face_":"skin-zones"}).items():
-                if slot in active_names:
+                if slot in slot_names:
                     mapped[slot] = "skin"
-                    dependencies.add(relative("textures/yuexiao-"+mask+"-finish.png"))
+                    add_map(mask)
+            hair_file = profile.get("strandGroom")
+            if hair_file:
+                if not isinstance(hair_file, str) or not re.fullmatch(r"hair-[a-f0-9]{16}\.bin", hair_file):
+                    raise ValueError(f"Invalid Xiaokeai strand path: {hair_file!r}")
+                hair_path = relative(hair_file)
+                profile_files.add(hair_path)
+                if hair_path in files:
+                    groom = inspect_groom(z, files[hair_path])
         for row in active:
             row["finish"] = mapped.get(row["slot"],"native")
+        missing = (texture_table | profile_files) - files.keys()
+        used_textures = {relative(t) for slot in slots for t in slot["textures"]}
         return dict(model=name,pmx=pmx,members=len(files),packed_bytes=path.stat().st_size,
-                    has_xiaokeai_pbr=sidecar in files,coverage=dict(Counter(row["finish"] for row in active)),
-                    missing=sorted(dependencies-files.keys()),materials=active,
+                    has_xiaokeai_pbr=sidecar in files,strand_groom=groom,
+                    coverage=dict(Counter(row["finish"] for row in active)),
+                    missing=sorted(missing), missing_table_only=sorted(missing - used_textures - profile_files),
+                    unmatched_finish_slots=sorted(unmatched_slots),materials=active,
                     largest=[dict(path=f.filename,packed_bytes=f.compress_size)
                              for f in sorted(members,key=lambda f:f.compress_size,reverse=True)[:5]])
 
@@ -149,6 +193,8 @@ def audit(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive",type=Path)
+    parser.add_argument("--require-strands", action="store_true",
+                        help="Require a Xiaokeai profile with a readable strand groom.")
     args = parser.parse_args()
     try:
         report = audit(args.archive)
@@ -156,6 +202,9 @@ def main():
         print(f"Audit failed: {error}",file=sys.stderr)
         return 2
     print(json.dumps(report,ensure_ascii=False,indent=2))
+    if args.require_strands and report["strand_groom"] is None:
+        print("Expected Xiaokeai strand data, but no usable groom was found.", file=sys.stderr)
+        return 1
     return 1 if report["missing"] else 0
 
 

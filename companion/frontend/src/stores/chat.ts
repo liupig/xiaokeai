@@ -348,6 +348,7 @@ export const useChatStore = defineStore('chat', {
     },
     /** 麦克风刚响：只掐续聊。看牌游戏锁期间不掐她正在讲的牌。 */
     onMicStart() {
+      stage.motion.interruptTracked();
       if (dancePlaying()) return;
       if (useSettingsStore().modules.tarot) {
         void import('../features/tarot').then((m) => {
