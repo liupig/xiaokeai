@@ -60,6 +60,8 @@ export function humanSilenceSec(
 
 export interface PlayableUnit {
   text: string;
+  /** 独立朗读副本，不回写字幕和历史。 */
+  ttsText?: string;
   duplexCmd: DuplexCmd;
   sentenceType: SentenceType;
   /** 创建时的用户轮次；SkipOnNew 在轮次变化后丢掉 */

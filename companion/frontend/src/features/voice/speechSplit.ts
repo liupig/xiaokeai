@@ -1,15 +1,18 @@
+/// <reference lib="es2022.intl" />
 /** 与后端 speech_split.py 同一套：中文先标点，英文按句号和词数。前端无结巴。 */
 
 import { replyLang } from '../../i18n';
 
-const HARD_END = /[。！？!?；;\n]|…{1,3}|\.{3,}/;
+const HARD_END = /[。！？!?；;\n]/;
 const SOFT_END = /[，、：:～~）)」』】]/;
 const PUNCT_KEEP = /(?<=[。！？!?；;，、：:～~…）)」』】])/;
 const PUNCT_ANY = /[。！？!?；;，、：:～~…）)」』】\n]/;
 const CLOSE_END = /[）)」』】]/;
 const STICKY = new Set('的了着过呢吗吧啊呀哦噢嘛啦喽呵哈'.split(''));
 const TARGET_MAX = 20;
-const HARD_MAX = 22;
+const LOOKAHEAD = 6;
+const segmenter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
 const MIN_SOFT = 8;
 const SENTENCE_MAX = 36;
 const MERGE_MAX = 15;
@@ -28,7 +31,8 @@ function charLen(s: string) {
 }
 
 function tokens(text: string): string[] {
-  const raw = text.match(/[A-Za-z0-9]+|[。！？!?；;，、：:～~…）)」』】]+|[^\s]/g) || [];
+  if (!segmenter) return [text];
+  const raw = Array.from(segmenter.segment(text), item => item.segment);
   const out: string[] = [];
   for (const w of raw) {
     if (!w) continue;
@@ -42,29 +46,12 @@ function tokens(text: string): string[] {
 function packWords(words: string[], maxLen = TARGET_MAX): string[] {
   const chunks: string[] = [];
   let cur = '';
-  const pushLong = (w: string) => {
-    const chars = Array.from(w);
-    for (let i = 0; i < chars.length; i += maxLen) {
-      const piece = chars.slice(i, i + maxLen).join('');
-      if (i + maxLen < chars.length) chunks.push(piece);
-      else cur = piece;
-    }
-  };
   for (const w of words) {
-    if (!cur) {
-      if (charLen(w) <= maxLen) cur = w;
-      else pushLong(w);
-      continue;
-    }
-    if (charLen(cur + w) <= maxLen) cur += w;
-    else {
+    if (cur && charLen(cur + w) > maxLen) {
       chunks.push(cur);
-      if (charLen(w) <= maxLen) cur = w;
-      else {
-        cur = '';
-        pushLong(w);
-      }
+      cur = '';
     }
+    cur += w;
   }
   if (cur) chunks.push(cur);
   return chunks;
@@ -99,10 +86,28 @@ function glueParts(parts: string[]): string[] {
   return out;
 }
 
+// 在合成端判断日期、战绩等读法前，保留数字附近的上下文。
+function numericParts(text: string): string[] {
+  const chars = Array.from(text);
+  const parts: string[] = [];
+  while (chars.length > 64) {
+    let cut = 0, offset = 0;
+    for (const word of tokens(chars.slice(0, 64).join(''))) {
+      offset += charLen(word);
+      if (offset > 48) break;
+      if (!/[0-9０-９]/.test(chars.slice(Math.max(0, offset - 8), offset + 8).join(''))) cut = offset;
+    }
+    if (!cut) break;
+    parts.push(chars.splice(0, cut).join(''));
+  }
+  return [...parts, chars.join('')];
+}
+
 function packComplete(text: string): string[] {
   const s = text.trim();
   if (!s) return [];
   const out: string[] = [];
+  if (/[0-9０-９]/.test(s)) return numericParts(s);
   for (const part of glueParts(splitPunct(s))) {
     if (charLen(part) <= TARGET_MAX) out.push(part);
     else out.push(...packWords(tokens(part)).filter((c) => c.trim()));
@@ -124,7 +129,7 @@ export class SpeechSplitter {
     const out: string[] = [];
     out.push(...this.drainHard());
     out.push(...this.drainSoft());
-    out.push(...this.drainJieba());
+    out.push(...this.drainWords());
     return out.filter((s) => s.trim());
   }
 
@@ -176,6 +181,7 @@ export class SpeechSplitter {
       if (!m || m.index == null) break;
       const end = m.index + m[0].length;
       const piece = this.buf.slice(0, end);
+      if (/[:：]/.test(m[0]) && /[0-9０-９]/.test(piece)) break;
       const isClose = CLOSE_END.test(m[0]);
       if (!isClose && charLen(piece) < SENTENCE_MAX) break;
       out.push(...packComplete(piece));
@@ -184,27 +190,23 @@ export class SpeechSplitter {
     return out;
   }
 
-  private drainJieba(): string[] {
+  private drainWords(): string[] {
     const out: string[] = [];
-    while (charLen(this.buf) >= TARGET_MAX && !PUNCT_ANY.test(this.buf)) {
+    while (segmenter && charLen(this.buf) >= TARGET_MAX + LOOKAHEAD && !PUNCT_ANY.test(this.buf)) {
       const open = (this.buf.split('（').length - 1) + (this.buf.split('(').length - 1);
       const close = (this.buf.split('）').length - 1) + (this.buf.split(')').length - 1);
       if (open > close) break;
-      const words = tokens(this.buf);
-      if (words.length <= 1) {
-        if (charLen(this.buf) >= HARD_MAX) {
-          const chars = Array.from(this.buf);
-          out.push(chars.slice(0, TARGET_MAX).join(''));
-          this.buf = chars.slice(TARGET_MAX).join('');
-          continue;
-        }
+      // 等后续文字确认词边界，未装满的尾段继续缓冲。
+      if (/[0-9０-９]/.test(this.buf)) {
+        const parts = numericParts(this.buf);
+        this.buf = parts.pop()!;
+        out.push(...parts);
         break;
       }
-      const tail = words.pop()!;
-      const chunks = packWords(words).filter((c) => c.trim());
-      if (!chunks.length) break;
-      out.push(...chunks);
-      this.buf = tail;
+      const [first] = packWords(tokens(this.buf));
+      if (!first || charLen(this.buf) - charLen(first) < LOOKAHEAD) break;
+      out.push(first);
+      this.buf = this.buf.slice(first.length);
     }
     return out;
   }

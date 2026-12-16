@@ -283,7 +283,7 @@ export interface TarotWait {
 
 export type ChatEvent =
   | { type: 'text'; delta: string }
-  | { type: 'speech'; id: string; text: string; duplex_cmd: string; sentence_type: string; kind?: string }
+  | { type: 'speech'; id: string; text: string; tts_text?: string; duplex_cmd: string; sentence_type: string; kind?: string }
   | { type: 'duplex'; delayed_sec: number }
   | { type: 'duplex_decision'; duplex_cmd: string }
   | { type: 'emo'; value: string }

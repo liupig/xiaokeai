@@ -10,6 +10,7 @@ import type { ActionKey, CamShotId, EmotionKey } from '../../engine/types';
 import { useAssetsStore } from '../../stores/assets';
 import { useCharacterStore } from '../../stores/character';
 import { speechPlayer } from '../voice/tts';
+import { StageTextStream } from '../voice/speechTags';
 import { SpeechSplitter } from '../voice/speechSplit';
 import { normalizeDuplexCmd, normalizeSentenceType, type PlayableUnit } from '../voice/duplex';
 import { caster } from './caster';
@@ -48,6 +49,7 @@ export function userAskedDance(text: string) {
 
 export class Orchestrator {
   private splitter = new SpeechSplitter();
+  private stageText = new StageTextStream();
   private turnText = '';
   private ttsStarted = false;
   private useBackendSpeech = false;
@@ -108,6 +110,7 @@ export class Orchestrator {
   /** 每轮对话开始前调用：停语音并布置舞台，选舞交给 LLM 标签。 */
   beginTurn(userText = '', prevAssistant = '') {
     this.resetFaceCues();
+    this.stageText.reset();
     this.splitter.reset();
     this.turnText = '';
     this.ttsStarted = false;
@@ -136,6 +139,7 @@ export class Orchestrator {
   /** 超时续聊 / 欢迎 / 告别：不开新一轮选角，正在跳的舞也不要被思考/句拍动作掐掉 */
   beginContinue(kind: Exclude<SidecarKind, 'qa'> = 'delayed') {
     this.resetFaceCues();
+    this.stageText.reset();
     this.splitter.reset();
     this.turnText = '';
     this.ttsStarted = false;
@@ -168,6 +172,7 @@ export class Orchestrator {
         }
         speechPlayer.pushUnit({
           text: ev.text,
+          ttsText: ev.tts_text,
           duplexCmd: normalizeDuplexCmd(ev.duplex_cmd),
           sentenceType: normalizeSentenceType(ev.sentence_type),
           kind: ev.kind,
@@ -339,7 +344,9 @@ export class Orchestrator {
 
   private feedText(delta: string) {
     if (this.useBackendSpeech) return;
-    for (const sent of this.splitter.feed(delta)) this.emitSentence(sent);
+    this.stageText.feed(delta, (text) => {
+      for (const sent of this.splitter.feed(text)) this.emitSentence(sent);
+    }, (type, value) => this.handle({ type, value }));
   }
 
   private emitSentence(sentence: string) {
@@ -352,6 +359,7 @@ export class Orchestrator {
   }
 
   private flushText() {
+    for (const sent of this.splitter.feed(this.stageText.flush())) this.emitSentence(sent);
     for (const sent of this.splitter.flush()) this.emitSentence(sent);
   }
 

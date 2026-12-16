@@ -9,6 +9,7 @@ import re
 import uuid
 from typing import Any, Dict, List, Tuple
 
+from .llm import TagStreamParser, strip_speech_tags
 from .narration import peel_stage_dirs
 from .speech_split import SentenceSplitter
 from ..locale_pack import current_reply
@@ -213,20 +214,16 @@ _EMOJI_RE = re.compile(
 )
 
 
-def strip_emoji(text: str) -> str:
-    return _EMOJI_RE.sub("", text or "")
-
-
 def make_unit(text: str, kind: str, body_cmd: str = "interrupt_or_queue") -> Dict[str, Any]:
-    cleaned, _extras = peel_stage_dirs(text or "")
+    cleaned, _extras = peel_stage_dirs(strip_speech_tags(text or ""))
     cleaned = strip_spoken_narration(cleaned)
-    cleaned = strip_emoji(cleaned)
     cleaned = _drop_json_shell(cleaned)
     cmd, stype = tag_for_kind(kind, body_cmd)
     return {
         "type": "speech",
         "id": uuid.uuid4().hex[:12],
         "text": cleaned,
+        "tts_text": _EMOJI_RE.sub(" ", cleaned).strip(),
         "duplex_cmd": cmd,
         "sentence_type": stype,
         "kind": kind,
@@ -245,22 +242,38 @@ async def annotate_stream(
     quick_first: bool = False,
 ):
     """把 LLM 异步事件流补上 speech 单元。text 仍给 UI；合成只走 speech。"""
-    splitter = SentenceSplitter(current_reply(), quick_first=quick_first)
+    splitter = SentenceSplitter(current_reply(), quick_first=quick_first, preserve_text=True)
     gate = _JsonSpeechGate()
+    tags = TagStreamParser()
     body_cmd = normalize_body_cmd(body_cmd)
     first_body = True
     decision_open = True
 
-    def _units(prose: str, kind: str):
+    def _units(sentences):
         nonlocal first_body
-        produced = []
-        for sent in splitter.feed(prose):
-            spoken, extras = peel_stage_dirs(sent)
-            produced.append((spoken, extras, kind))
-            first_body = False
-            if unit_kind == "body":
-                kind = "body"
-        return produced
+        for sent in sentences:
+            kind = unit_kind if unit_kind != "body" else ("phrase" if first_body else "body")
+            unit = make_unit(sent, kind, body_cmd)
+            if unit["tts_text"] and any(c.isalnum() for c in unit["tts_text"]):
+                first_body = False
+                yield unit
+
+    def _prose(delta: str, source=None, final: bool = False):
+        # 常规流已拆成事件。直出文本和跨块残留也必须先解析，再统计正文长度。
+        parsed = tags.feed(delta)
+        if final:
+            parsed.extend(tags.flush())
+        for event in parsed:
+            if event["type"] != "text":
+                # 兜底解析只恢复舞台事件，不把正文里的工具标记变成指令。
+                if event["type"] in {"emo", "act", "dance", "cam", "expr", "intent", "motion",
+                                     "outfit", "param", "preset", "stand"}:
+                    yield event
+                continue
+            prose = strip_speech_tags(event["delta"])
+            if prose:
+                yield {**(source or event), "delta": prose}
+                yield from _units(splitter.feed(prose))
 
     try:
         async for ev in events:
@@ -273,51 +286,17 @@ async def annotate_stream(
                 continue
             if kind not in {"meta", "usage"} and (kind != "text" or str(ev.get("delta") or "").strip()):
                 decision_open = False
-            if ev.get("type") == "text":
-                prose = strip_emoji(gate.push(str(ev.get("delta") or "")))
-                if not prose:
-                    continue
-                yield {**ev, "delta": prose}
-                kind = unit_kind if unit_kind != "body" else ("phrase" if first_body else "body")
-                for spoken, extras, kind in _units(prose, kind):
-                    for extra in extras:
-                        yield extra
-                    unit = make_unit(spoken, kind, body_cmd)
-                    if unit["text"]:
-                        yield unit
+            if kind == "text":
+                for part in _prose(gate.push(str(ev.get("delta") or "")), ev):
+                    yield part
                 continue
-            if ev.get("type") in {"emo", "expr", "intent", "act"}:
-                # 表情与动作标签修饰其后的语句。已有正文先入语音队列，避免接收端把标签绑到上一句。
-                for sent in splitter.flush():
-                    spoken, extras = peel_stage_dirs(sent)
-                    for extra in extras:
-                        yield extra
-                    kind = unit_kind if unit_kind != "body" else ("phrase" if first_body else "body")
-                    unit = make_unit(spoken, kind, body_cmd)
-                    if unit["text"]:
-                        yield unit
-                        first_body = False
-                yield ev
-                continue
-            if ev.get("type") == "done":
-                tail = strip_emoji(gate.finish())
-                if tail:
-                    yield {"type": "text", "delta": tail}
-                kind = unit_kind if unit_kind != "body" else ("phrase" if first_body else "body")
-                pending = _units(tail, kind) if tail else []
-                for sent in splitter.flush():
-                    spoken, extras = peel_stage_dirs(sent)
-                    pending.append((spoken, extras, kind))
-                    first_body = False
-                    if unit_kind == "body":
-                        kind = "body"
-                for spoken, extras, kind in pending:
-                    for extra in extras:
-                        yield extra
-                    unit = make_unit(spoken, kind, body_cmd)
-                    if unit["text"]:
-                        yield unit
-                full = strip_emoji(strip_json_speech(str(ev.get("full_text") or "")))
+            # 表演事件原样转发，不在词中间强制 flush。
+            if kind == "done":
+                for part in _prose(gate.finish(), final=True):
+                    yield part
+                for unit in _units(splitter.flush()):
+                    yield unit
+                full = strip_json_speech(str(ev.get("full_text") or ""))
                 ev = {**ev, "full_text": full}
                 yield ev
                 sec = float(delayed_sec or 0)

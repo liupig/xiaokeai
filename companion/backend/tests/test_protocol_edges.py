@@ -50,7 +50,7 @@ def test_expression_tag_carries_name_strength_and_duration_without_leaking():
     assert parser.flush() == []
 
 
-def test_expression_tag_attaches_to_following_voice_unit():
+def test_expression_tag_does_not_force_a_voice_boundary():
     import asyncio
 
     from app.services.duplex import annotate_stream
@@ -70,9 +70,8 @@ def test_expression_tag_attaches_to_following_voice_unit():
         for event in events if event["type"] in {"speech", "expr"}
     ]
     assert spoken_and_cues == [
-        ("speech", "先等等"),
         ("expr", "smile:0.7:2"),
-        ("speech", "我想到一个办法。"),
+        ("speech", "先等等我想到一个办法。"),
     ]
 
 
@@ -167,3 +166,44 @@ def test_duplex_header_after_prose_cannot_change_the_turn():
         return [event async for event in annotate_stream(source())]
 
     assert all(event["type"] != "duplex_decision" for event in asyncio.run(collect()))
+
+
+def test_stage_tags_do_not_count_or_cut_words():
+    import asyncio
+    from app.services.duplex import annotate_stream
+    from app.services.tts_qwen import _speak_text
+
+    async def collect(text, parsed):
+        async def source():
+            parser = TagStreamParser()
+            for char in text:
+                if parsed:
+                    for event in parser.feed(char):
+                        yield event
+                else:
+                    yield {"type": "text", "delta": char}
+            for event in parser.flush():
+                yield event
+            yield {"type": "done", "full_text": text}
+        return [event async for event in annotate_stream(source())]
+
+    def speech(events):
+        return [e["text"] for e in events if e["type"] == "speech"]
+
+    prefix = "今天下班以后我想去附近超市给你买一些巧"
+    suffix = "克力蛋糕一起吃吧。"
+    baseline = speech(asyncio.run(collect(prefix + suffix, True)))
+    for parsed in (True, False):
+        for tag in ("[cam:half]", "[stand:left]", "[emo:happy]", "[intent:nod]",
+                    "[act:wave]", "[expr:smile:0.7:2]", "（点头）"):
+            events = asyncio.run(collect(prefix + tag + suffix, parsed))
+            assert speech(events) == baseline
+            assert len([e for e in events if e["type"] not in {"text", "speech", "done", "duplex"}]) == 1
+
+        events = asyncio.run(collect("战绩3/[cam:half]2/16……真棒✨！", parsed))
+        unit, = [e for e in events if e["type"] == "speech"]
+        assert _speak_text(unit["tts_text"]) == "战绩三杠二杠十六 真棒！"
+        assert unit["text"] == "战绩3/2/16……真棒✨！"
+        for tag in ("[cam:half", "[cam:]", "[stand:left", "[expr:smile"):
+            assert speech(asyncio.run(collect("你好" + tag, parsed))) == ["你好"]
+            assert _speak_text("你好" + tag) == "你好"

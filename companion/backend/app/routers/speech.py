@@ -163,8 +163,11 @@ def _tts_conf(session: Session) -> Dict[str, Any]:
 async def tts_endpoint(req: TTSRequest, request: Request, session: Session = Depends(get_session)):
     if not req.text.strip():
         raise HTTPException(400, "文本为空")
+    from ..services.llm import strip_speech_tags
     from ..services.speech_split import sanitize_tts_text
-    req.text = sanitize_tts_text(req.text)
+    req.text = strip_speech_tags(req.text)
+    if not req.text.strip():
+        return Response(status_code=204)
     conf = _tts_conf(session)
     engine = (req.engine or conf.get("engine") or "qwen").strip().lower()
     if engine in ("browser", "off"):
@@ -172,6 +175,8 @@ async def tts_endpoint(req: TTSRequest, request: Request, session: Session = Dep
     from ..locale_pack import reply_of
     all_conf = settings_store.get_all(session)
     engine, language_voice = tts.language_route(engine, reply_of(all_conf))
+    if engine != "qwen":
+        req.text = sanitize_tts_text(req.text)
     try:
         voice = tts.resolve_voice(engine, language_voice or req.voice, language_voice or conf.get("voice") or "")
     except ValueError as exc:
@@ -337,6 +342,8 @@ async def tts_endpoint(req: TTSRequest, request: Request, session: Session = Dep
             },
         )
     if engine == "qwen":
+        if not tts_qwen.plain_speech(req.text):
+            return Response(status_code=204)
         return await _speak_qwen(req, conf, request, all_conf, voice)
     if engine == "tera":
         language = reply_of(all_conf)

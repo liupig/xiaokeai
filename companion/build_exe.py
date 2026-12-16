@@ -769,6 +769,7 @@ def strip_unused_site_packages(site_packages: Path) -> int:
 # qwen-tts → librosa 必依赖。开发机常靠 Anaconda 带一份，venv 里没有；
 # 在线包会把这些库删掉，A 若从在线包拷 runtime，不补上就会 ModuleNotFoundError。
 TTS_KEEP_PACKAGES = (
+    "wetext", "kaldifst", "contractions", "textsearch", "anyascii", "ahocorasick.cp312-win_amd64.pyd",
     "scipy", "scipy.libs", "numba", "llvmlite", "llvmlite.libs",
     "librosa", "audioread", "joblib", "lazy_loader", "msgpack", "pooch", "soxr", "einops", "num2words", "docopt.py",
     "decorator.py", "platformdirs", "packaging", "soundfile.py", "_soundfile.py", "_soundfile_data",

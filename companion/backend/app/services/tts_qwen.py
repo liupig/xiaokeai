@@ -13,11 +13,14 @@ import os
 import queue
 import re
 import threading
+import unicodedata
 import time
 import uuid
 from pathlib import Path
 from typing import Any, AsyncIterator, Dict, Optional
 
+from .speech_split import pack_chinese
+from .tts_zh import normalize_zh
 from ..paths import SPEECH_DIR, current_speech_dir
 from ..infer_backends import tts_framework
 
@@ -381,18 +384,34 @@ def _load_model(size: str):
     return _model
 
 
-_TRAIL_OPEN = re.compile(r"[，、：:～~]+$")
+_MARKUP = re.compile(r"<\|[^<>\n]*?\|>|</?[a-zA-Z][^<>\n]*>|[0-9#*]\ufe0f?\u20e3")
+_PUNCT = "，。！？,.!?"
+_PUNCT_RUN = re.compile(r"[，。！？,.!?](?: *[，。！？,.!?])+")
+_DOTS = re.compile(r"(?:[.．]\s*){2,}|[…⋯]+")
 _CLAUSE = re.compile(r"[^。！？!?；;，、…]+[。！？!?；;，、…]?")
 # 12 个 codec 帧大约 1 秒。滑窗大约从第 4 秒起把波形撕成满幅噪声。
 _SAFE_FRAMES = 36
 
 
-def _speak_text(text: str) -> str:
-    """半句逗号收尾会让模型接着含糊往下编，合成前改成句号。"""
-    s = (text or "").strip()
-    if _TRAIL_OPEN.search(s):
-        return _TRAIL_OPEN.sub("。", s)
-    return s
+def plain_speech(text: str) -> str:
+    """先移除标记，保留数字、运算符和单位供读法转换。"""
+    from .llm import strip_speech_tags
+    text = strip_speech_tags(text or "")
+    text = re.sub(r"\[([^\]\n]+)\]\([^()\n]*\)", r"\1", text or "")
+    text = _MARKUP.sub(" ", text)
+    return text.strip() if any(c.isalnum() for c in text) else ""
+
+
+def _speak_text(text: str, language: str = "Chinese") -> str:
+    """先转换可读数字表达式，其余符号只留中英文逗号、句号、问号和叹号。"""
+    s = _DOTS.sub(" ", plain_speech(text))
+    if language == "Chinese":
+        s = normalize_zh(s)
+    s = unicodedata.normalize("NFC", s)
+    s = "".join(c if c.isalnum() or c in _PUNCT else " " for c in s)
+    s = re.sub(r" +", " ", s).strip().lstrip(_PUNCT + " ")
+    s = re.sub(r" +(?=[，。！？,.!?])", "", s)
+    return _PUNCT_RUN.sub(lambda m: next(c for c in "？?！!。.,，" if c in m[0]), s)
 
 
 def _latin(text: str) -> bool:
@@ -439,11 +458,9 @@ def _utterances(text: str) -> list[str]:
         merged.append(buf)
     out = []
     for part in merged:
-        while len(part) > 16:
-            out.append(part[:16])
-            part = part[16:]
-        if part:
-            out.append(part)
+        for chunk in pack_chinese(part, 16):
+            # 单个超长词仍受解码窗口限制。
+            out.extend(chunk[i:i + 16] for i in range(0, len(chunk), 16))
     return out or [raw]
 
 
@@ -465,8 +482,10 @@ def _stream_chunks(
     """同步生成器：产出 float PCM numpy / tensor 块。"""
     if cancel is not None and cancel.is_set():
         return
+    pieces = [p for p in _utterances(_speak_text(text, language)) if any(c.isalnum() for c in p)]
+    if not pieces:
+        return
     model = _load_model(size)
-    pieces = _utterances(_speak_text(text))
     import numpy as np
     for index, spoken in enumerate(pieces):
         if cancel is not None and cancel.is_set():
