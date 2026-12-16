@@ -16,8 +16,8 @@ from app.services.vmd_camera import (  # noqa: E402
 )
 
 
-def test_inspect_generated(tmp: Path) -> None:
-    dest = tmp / "cams"
+def test_inspect_generated(tmp_path: Path) -> None:
+    dest = tmp_path / "cams"
     written = write_builtin_cameras(dest)
     assert written, "应写出内置运镜"
     labels = {s["label"] for s in BUILTINS}
@@ -30,8 +30,8 @@ def test_inspect_generated(tmp: Path) -> None:
         assert p.name not in RETIRED_BUILTIN_FILES
 
 
-def test_prune_retired(tmp: Path) -> None:
-    dest = tmp / "stale"
+def test_prune_retired(tmp_path: Path) -> None:
+    dest = tmp_path / "stale"
     dest.mkdir()
     stale = dest / "cam-full.vmd"
     stale.write_bytes(b"x")
@@ -40,12 +40,12 @@ def test_prune_retired(tmp: Path) -> None:
     assert not stale.exists()
 
 
-def test_build_roundtrip(tmp: Path) -> None:
+def test_build_roundtrip(tmp_path: Path) -> None:
     data = build_camera_vmd([
         (0, -20.0, (0.0, 14.0, 0.0), (0.0, 0.0, 0.0), 30),
         (30, -20.0, (0.0, 14.0, 0.0), (0.0, 0.4, 0.0), 30),
     ])
-    p = tmp / "one.vmd"
+    p = tmp_path / "one.vmd"
     p.write_bytes(data)
     info = inspect_vmd(p)
     assert info == {"bones": 0, "morphs": 0, "cameras": 2}

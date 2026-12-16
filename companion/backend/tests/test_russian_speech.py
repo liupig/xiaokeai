@@ -55,9 +55,19 @@ def test_russian_ui_preserves_keys_and_interpolation():
     locales = Path(__file__).resolve().parents[2] / 'locales'
     english = json.loads((locales / 'en' / 'ui.json').read_text(encoding='utf-8'))
     russian = json.loads((locales / 'ru' / 'ui.json').read_text(encoding='utf-8'))
-    assert set(english) <= set(russian)
-    for key, value in english.items():
-        assert set(re.findall(r'\{[^{}]+\}', value)) == set(re.findall(r'\{[^{}]+\}', russian[key])), key
+    def check_locale(source, translated, prefix=""):
+        for key, value in source.items():
+            location = prefix + key
+            assert key in translated, location
+            other = translated[key]
+            if isinstance(value, dict):
+                assert isinstance(other, dict), location
+                check_locale(value, other, location + ".")
+            else:
+                assert isinstance(value, str) and isinstance(other, str), location
+                assert set(re.findall(r'\{[^{}]+\}', value)) == set(re.findall(r'\{[^{}]+\}', other)), location
+
+    check_locale(english, russian)
 
 def test_gigaam_recognizer_uses_transducer_and_resamples(monkeypatch, tmp_path):
     import io
