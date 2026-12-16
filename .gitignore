@@ -240,3 +240,8 @@ companion/package-lock.json
 
 # Project installation of the canonical skill in companion/character-design/skill-kit.
 /companion/.agents/skills/xiaokeai-character-studio/
+
+# 苏貔貅建模脚本入库，Blender 工程、备份及验收对照图留在本地。
+/companion/character-design/su-pixiu*/**/*.blend
+/companion/character-design/su-pixiu*/**/*.blend[0-9]*
+/companion/character-design/su-pixiu*/**/*.jpg
