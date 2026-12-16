@@ -156,6 +156,12 @@ varying vec3 dyeGain;
 void main() {
   float alpha = coverage*(1.-smoothstep(.67,1.,abs(edge)));
   if (alpha < .014) discard;
+  #ifdef STRAND_CORE
+    // Only resolved fibre centres occlude the far side of the groom. Keep the
+    // tapered ends and subpixel edges in the regular coverage pass.
+    if (alpha < .38 || abs(edge) > .64) discard;
+    alpha = 1.;
+  #endif
   vec3 dye = mix(vec3(.027,.031,.111),vec3(.102,.132,.43),pigment*pigment);
   vec3 color = dye * shade * mix(.73,1.,smoothstep(0.,.37,along));
   #ifdef LOCAL_STRAND_DYE
@@ -228,7 +234,7 @@ function curlPalette(mesh: THREE.SkinnedMesh, profile: CurlProfile, rows: number
   return {attribute:new THREE.InstancedBufferAttribute(assignment,1),texture,sync,contacts,texels};
 }
 
-export async function attachStrandGroom(mesh: THREE.SkinnedMesh, url: URL, tints: StrandTint[] = [], physics?: CurlProfile) {
+export async function attachStrandGroom(mesh: THREE.SkinnedMesh, url: URL, tints: StrandTint[] = [], physics?: CurlProfile, solidCores = false) {
   const head = mesh.skeleton.getBoneByName('頭');
   if (!head) throw Error('发丝缺少头部骨骼');
   const response = await fetch(url);
@@ -316,10 +322,21 @@ export async function attachStrandGroom(mesh: THREE.SkinnedMesh, url: URL, tints
   }
   hair.onBeforeRender=sync;
   hair.onBeforeShadow=sync;
+  let coreMaterial: THREE.ShaderMaterial | undefined;
+  if (solidCores) {
+    coreMaterial = new THREE.ShaderMaterial({
+      uniforms, lights:true, vertexShader:fiberVertex, fragmentShader:colorFragment,
+      defines:{...material.defines, STRAND_CORE:1}, side:THREE.DoubleSide,
+      polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1,
+    });
+    const core = new THREE.Mesh(geometry, coreMaterial);
+    core.name='发丝遮挡'; core.frustumCulled=false; core.onBeforeRender=sync;
+    hair.add(core);
+  }
   mesh.add(hair);
   head.attach(hair);
   return {hair,dispose(){
-    hair.removeFromParent();geometry.dispose();texture.dispose();fiberColors?.dispose();curls?.texture.dispose();material.dispose();shadow.dispose();
+    hair.removeFromParent();geometry.dispose();texture.dispose();fiberColors?.dispose();curls?.texture.dispose();material.dispose();coreMaterial?.dispose();shadow.dispose();
     if(bodice)bodice.texture.dispose();
   }};
 }

@@ -281,6 +281,7 @@ export interface ModelInfo {
   morphNames: string[];
   supportsVmd: boolean;
   supportsPbr?: boolean;
+  fittingParts?: { label: string; visible: boolean }[];
 }
 
 export interface ExternalStageController {
@@ -1307,6 +1308,10 @@ export class Stage {
     this.unloadModel();
   }
 
+  setPartVisible(label: string, visible: boolean) {
+    return this.magnoliaMaterials?.setPartVisible(label, visible) ?? false;
+  }
+
   private setupMMD(mmd: THREE.SkinnedMesh, url: string): ModelInfo {
     // MMD 单位约 8cm，缩放到米制
     mmd.scale.setScalar(MMD_MODEL_SCALE);
@@ -1595,6 +1600,7 @@ export class Stage {
       morphNames: this.avatar!.morphNames(),
       supportsVmd,
       supportsPbr: !!this.magnoliaMaterials,
+      fittingParts: this.magnoliaMaterials?.fittingParts,
     };
     this.onModelReady?.(info);
     return info;
@@ -2711,13 +2717,16 @@ export class Stage {
     const cowlick = this.magnoliaMaterials?.cowlick;
     tail?.apply();
     cowlick?.apply();
+    let restoreContact: void | (()=>void)=undefined;
     try {
+      restoreContact=this.magnoliaMaterials?.garmentContact?.update(this.renderer);
       if (this.composer) this.composer.render();
       else {
         this.renderer.render(this.scene, this.camera);
         this.characterLighting.renderOutline(this.renderer, this.scene, this.camera);
       }
     } finally {
+      if(typeof restoreContact === "function")restoreContact();
       cowlick?.restore();
       tail?.restore();
     }

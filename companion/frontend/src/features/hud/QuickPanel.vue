@@ -134,6 +134,10 @@ function resetMorphs() {
   stage.resetMorphs();
 }
 
+function togglePart(part: { label: string; visible: boolean }) {
+  if (stage.setPartVisible(part.label, !part.visible)) part.visible = !part.visible;
+}
+
 async function playMotion(name: string) {
   const motion = assets.motionByName(name);
   if (!motion) return;
@@ -162,6 +166,14 @@ async function removeMotion(m: { id: number; name: string; label: string }) {
   <StagePanel :show="show" :title="t('stageShell.controls')" size="small"
               @update:show="emit('update:show', $event)">
       <div class="rows">
+        <div v-if="characters.modelInfo?.fittingParts?.length" class="row">
+          <span class="row-label">部件显示</span>
+          <div class="control-grid">
+            <n-button v-for="part in characters.modelInfo.fittingParts" :key="part.label"
+                      size="small" :type="part.visible ? 'primary' : 'default'"
+                      :aria-pressed="part.visible" @click="togglePart(part)">{{ part.label }}</n-button>
+          </div>
+        </div>
         <div v-if="!isLive2D" class="row camera">
           <span class="row-label">{{ t('quick.shot') }}</span>
           <div class="control-grid">
