@@ -247,6 +247,7 @@ export async function loadMagnoliaMaterials(mesh: THREE.SkinnedMesh, modelUrl: s
     if (!response.ok) throw Error(String(response.status));
     const profile = await response.json();
     if (profile.version !== 1 || !Array.isArray(profile.finishes)) throw Error('Unknown PBR profile');
+    if (profile.vmdArmBasis) mesh.userData.vmdArmBasis = profile.vmdArmBasis;
     const names = new Set(original.map(m => m.name));
     const recipes = new Map<string,Finish>();
     for (const r of profile.finishes as Finish[]) {

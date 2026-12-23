@@ -3,6 +3,7 @@ import { MMDAnimationHelper, MMDLoader } from 'three-stdlib';
 import type { VRM } from '@pixiv/three-vrm';
 import { createMixamoRig, loadMixamoClip, type MixamoRig } from './mixamo';
 import { loadXkMotion } from './xkMotion';
+import { alignVmdArms } from './vmdArmBasis';
 
 type PoseMap = Map<THREE.Object3D, { pos: THREE.Vector3; quat: THREE.Quaternion }>;
 export type MotionOutcome = 'completed' | 'interrupted' | 'failed';
@@ -147,6 +148,7 @@ export class MotionPlayer {
           this.applyPose(this.initPose);
           const builder = this.loader.animationBuilder as { build(data: object, target: THREE.SkinnedMesh): THREE.AnimationClip };
           clip = builder.build(vmd, mesh);
+          alignVmdArms(clip, mesh.userData.vmdArmBasis);
         } finally {
           this.applyPose(current);
         }
