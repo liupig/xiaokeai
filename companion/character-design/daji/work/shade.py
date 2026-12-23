@@ -1,0 +1,20 @@
+palette={'Skin':('ffe1d7',.44,0),'Nail':('f6b8ae',.245,.055),'Face':('ffffff',.485,0),'Iris':('ffffff',.3,.02),'White':('fff3fb',.5,0),'Teeth':('fff7ee',.3,0),'Brow':('724c51',.62,0),'Lash':('351820',.55,0),'Lip':('9d3d52',.48,0),'Line':('bf786e',.6,0),'Mouth':('803742',.62,0),'Scalp':('c5c9e8',.55,0),'Silk':('f7f5ff',.33,.08),'Gold':('f8bc64',.235,.808),'Jade':('0bc5f1',.234,.24),'Azure':('607fc8',.306,.25),'Pearl':('fff5fc',.202,.21),'Satin':('fbfaff',.318,.138),'Indigo':('172e70',.288,.195),'Chiffon':('7bbbf9',.392,.083),'Thread':('ffe1a1',.3,.38),'Rose':('cd6b78',.49,0)}
+def shade(k,mat,nt,bs,inp):
+ col,r,metal=palette.get(k,('ffffff',.409,.065));rgb=[(c/255)**2.2 for c in bytes.fromhex(col)]
+ inp['Base Color'].default_value=(*rgb,1);inp['Metallic'].default_value=metal;inp['Roughness'].default_value=r
+ path=root/'runtime/textures'/(k+'.png')
+ if path.exists():
+  im=nt.nodes.new('ShaderNodeTexImage');im.image=bpy.data.images.load(str(path));im.location=(-560,200);nt.links.new(im.outputs['Color'],inp['Base Color'])
+ if k in ('Skin','Face','White','Iris','Jade','Pearl','Satin','Silver','Hair','Fur','Tip','Gold','Indigo'):
+  if path.exists():nt.links.new(im.outputs['Color'],inp['Emission Color'])
+  else:inp['Emission Color'].default_value=(*rgb,1)
+  inp['Emission Strength'].default_value={'Face':.43,'Skin':.24,'Iris':.72,'Jade':.48,'White':.59,'Gold':.17}.get(k,.145)
+ if k in ('Silver','Hair','Fur','Tip','Satin','Indigo','Chiffon'):
+  inp['Sheen Weight'].default_value=.286;inp['Anisotropic'].default_value=.32
+ if k in ('Pearl','Jade','Gold','Iris'):
+  inp['Coat Weight'].default_value=.335
+ if k=='Chiffon':inp['Alpha'].default_value=.41
+ if k in ('Satin','Indigo','Chiffon'):
+  t=nt.nodes.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=398;t.inputs['Detail'].default_value=2;t.location=(-615,-154)
+  d=nt.nodes.new('ShaderNodeBump');d.inputs['Strength'].default_value=.169;d.inputs['Distance'].default_value=.00024;d.location=(-302,-173)
+  nt.links.new(t.outputs[0],d.inputs['Height']);nt.links.new(d.outputs[0],inp['Normal'])

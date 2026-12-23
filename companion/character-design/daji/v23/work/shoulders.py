@@ -1,0 +1,75 @@
+"""Consistent orthographic views of the torso. Review the shoulder alone and under the actual hair."""
+from pathlib import Path
+from mathutils import Quaternion,Vector
+import sys,json,math
+work=Path(__file__).parent
+tag,mode=sys.argv[-2:]
+draft=mode=='draft'
+if draft:
+ code=(work/'studio.py').read_text('utf8').split('def save(')[0]
+ code=code.replace("native=args[0]=='native';gray=native or args[0]=='gray'",'native=False;gray=True').replace("work/('native.dat' if native else 'refined.dat' if gray else 'look.dat')","work/'temp'/(tag+'.dat')")
+ exec(code)
+ rev=review
+ setup=(work/'views.py').read_text('utf8')
+ exec(setup[setup.index('def take('):])
+ sc.render.use_persistent_data=True
+else:
+ exec((work/'views.py').read_text('utf8'))
+arm=next(o for o in sc.objects if o.type=='ARMATURE')
+arm.hide_set(False)
+if gray:
+ for o in sc.objects:
+  if o.type=='MESH':o.hide_render=o.name!='Torso'
+tagclip=tag if not draft and (work/'temp'/(tag+'-clips.json')).exists() else 'v22'
+clips=json.loads((work/'temp'/(tagclip+'-clips.json')).read_text('utf8'))
+bb=[arm.pose.bones[n] for n in clips['names']]
+exec((work/'joints.py').read_text('utf8'))
+def snap(label,act,frame,yaw=0,x=0,height=2.73,mid=18.09,w=920,h=384,pitch=0):
+ global X
+ pose(act,frame)
+ X=x
+ take(('clay-' if gray else '')+label,yaw,height,w,h,mid,.085,pitch,4 if draft else 7)
+if mode in ('peak','clay'):
+ snap('peakR','idle',212)
+ snap('peakL','idle',200)
+ if tag=='v23':
+  # The Blender pose constraint, including the two different rest frames, must match the exported grant.
+  metrics={}
+  for act,i in [('idle',0),('idle',212),('idle',200),('wave',8),('hello',40),('clap',6),('pose',24),('cross',0),('heart',4)]:
+   pose(act,i)
+   for j in (265,266):
+    g=bb[j]
+    delta=g.parent.matrix.inverted()@g.matrix
+    local=g.parent.bone.matrix_local.inverted()@g.bone.matrix_local
+    base=g.parent.bone.matrix_local.to_quaternion()
+    actual=base@(delta@local.inverted()).to_quaternion()@base.inverted()
+    x,y,z,w=clips['clips'][act]['frames'][i].get(str(j),[0,0,0,1])[:4]
+    expected=Quaternion((w,x,-z,y))
+    err=actual.rotation_difference(expected).angle
+    metrics[f'{act}-{i}-{j}']=abs(math.degrees(min(err,math.tau-err)))
+  (rev/'shoulder-constraints.json').write_text(json.dumps({'modelSHA256':clips['hash'],'angleErrorsDegrees':metrics},indent=2),'utf8')
+  print('max angle error',max(metrics.values()))
+  assert max(metrics.values())<.1
+ if mode=='peak':sys.exit(0)
+if mode=='overview':
+ snap('stage-body','idle',0,0,0,11.8,17.1,754,910)
+ snap('stage-wave','wave',8,0,0,11.8,17.1,754,910)
+ snap('stage-pose','pose',24,0,0,11.8,17.1,754,910)
+ sys.exit(0)
+snap('idle','idle',0)
+snap('raised','idle',281)
+snap('breath','idle',241)
+snap('high','hello',40,0,-1.85,3.62,17.98,600,480)
+snap('wave','wave',8,-18,-1.65,3.42,17.99,600,480,3)
+snap('three','idle',0,47,1.52,3.34,17.92,600,480,4)
+snap('fold','cross',0,0,0,3.5,18.08,872,462)
+snap('back','idle',281,172,0,3.1,18.04,892,423)
+snap('rest','rest',0)
+if not draft:
+ snap('clap','clap',6)
+ snap('heart','heart',4)
+ snap('side','idle',241,-84,-1.74,3.54,17.94,600,480,3)
+ if not gray:
+  snap('stage-body','idle',0,0,0,11.8,17.1,754,910)
+  snap('stage-wave','wave',8,0,0,11.8,17.1,754,910)
+  snap('stage-pose','pose',24,0,0,11.8,17.1,754,910)

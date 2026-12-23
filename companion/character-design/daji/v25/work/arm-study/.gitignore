@@ -1,0 +1,4 @@
+# Intermediate PMX buffers and motion samples. The comparison and measurements live in review/arm-study.
+*.bin
+*.json
+*.log
