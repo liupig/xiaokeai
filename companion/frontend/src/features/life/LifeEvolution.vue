@@ -5,11 +5,14 @@ import { t } from '../../i18n';
 import { useCharacterStore } from '../../stores/character';
 
 const props = defineProps<{ id: number; state: CharacterAutonomy }>();
+const biographyEntries = computed(() => (props.state.biography ?? []).filter(entry => entry.source !== 'simulation'));
 const emit = defineEmits<{ updated: [value: CharacterAutonomy] }>();
 const characters = useCharacterStore();
 const note = ref('');
 const editing = ref<string>();
 const episodes = ref<MemoryEpisode[]>([]);
+const episodeLoadFailed = ref(false);
+let episodeRequest = 0;
 const selectedEpisode = ref('');
 const knowledgeEdit = ref<string>();
 const knowledgeText = ref('');
@@ -60,9 +63,21 @@ function forget(id: string) {
   });
 }
 
-function openBiography(event: Event) {
+async function openBiography(event: Event) {
+  const request = ++episodeRequest;
   if (!(event.target as HTMLDetailsElement).open) return;
-  void api.listEpisodes(props.id).then(items => { episodes.value = items; }).catch(() => {});
+  const id = props.id;
+  episodeLoadFailed.value = false;
+  try {
+    const items = await api.listEpisodes(id);
+    if (request !== episodeRequest || id !== props.id) return;
+    episodes.value = items;
+    if (!items.some(episode => String(episode.id) === selectedEpisode.value)) {
+      selectedEpisode.value = '';
+    }
+  } catch {
+    if (request === episodeRequest && id === props.id) episodeLoadFailed.value = true;
+  }
 }
 
 function linkEpisode() {
@@ -169,6 +184,7 @@ function cancel(id: string) {
         <button :disabled="saving || !note.trim()">{{ t('char.evolution.save') }}</button>
         <button v-if="editing" type="button" @click="editing = undefined; note = ''">{{ t('char.evolution.cancel') }}</button>
       </form>
+      <p v-if="episodeLoadFailed" role="status">{{ t('char.journal.actionError') }}</p>
       <form v-if="episodes.length" @submit.prevent="linkEpisode">
         <label>
           {{ t('char.evolution.source.conversation') }}
@@ -177,10 +193,11 @@ function cancel(id: string) {
             <option v-for="episode in episodes" :key="episode.id" :value="episode.id">{{ episode.summary }}</option>
           </select>
         </label>
-        <button :disabled="saving || !selectedEpisode">{{ t('char.evolution.link') }}</button>
+        <button :disabled="saving || episodeLoadFailed || !selectedEpisode">{{ t('char.evolution.link') }}</button>
       </form>
-      <ul>
-        <li v-for="entry in (state.biography ?? []).filter(item => item.source !== 'simulation')" :key="entry.id">
+      <p v-if="!biographyEntries.length">{{ t('char.profile.noRecord') }}</p>
+      <ul v-else>
+        <li v-for="entry in biographyEntries" :key="entry.id">
           <p>{{ new Date(entry.at * 1000).toLocaleString() }} · {{ t('char.evolution.source.' + entry.source) }}</p>
           <p v-if="entry.source === 'creative' && entry.work_title">
             {{ t('char.goals.evidence.publication', { title: entry.work_title, revision: entry.revision ?? 1 }) }}
