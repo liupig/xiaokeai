@@ -266,7 +266,8 @@ class SentenceSplitter:
     def _drain_mark(self, flush: bool) -> List[str]:
         """日文 / 韩文：按句号切开，不按 20 个汉字硬切。"""
         out: List[str] = []
-        end = re.compile(r"[。！？!?]+")
+        # 韩文句号是半角「.」，后面跟空白才算句尾，避免切开 3.5 这类数字。
+        end = re.compile(r"[。！？!?]+|(?<!\d)\.+(?=\s)")
         while self.buf:
             m = end.search(self.buf)
             if not m:
@@ -280,8 +281,12 @@ class SentenceSplitter:
                 out.append(self.buf.strip())
             self.buf = ""
         elif len(self.buf) > 48:
-            out.append(self.buf[:40])
-            self.buf = self.buf[40:]
+            # 有空格就在空格处切，不把单词切成两半。
+            cut = self.buf.rfind(" ", 20, 41)
+            if cut < 0:
+                cut = 40
+            out.append(self.buf[:cut])
+            self.buf = self.buf[cut:]
         return [s for s in out if s.strip()]
 
     def _drain_hard(self) -> List[str]:
