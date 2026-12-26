@@ -81,6 +81,8 @@ async function openBiography(event: Event) {
 }
 
 function linkEpisode() {
+  if (saving.value || episodeLoadFailed.value
+      || !episodes.value.some(episode => String(episode.id) === selectedEpisode.value)) return;
   const id = Number(selectedEpisode.value);
   if (!Number.isSafeInteger(id) || id < 1) return;
   void change(async () => {
@@ -190,7 +192,7 @@ function cancel(id: string) {
           {{ t('char.evolution.source.conversation') }}
           <select v-model="selectedEpisode">
             <option value="" disabled>{{ t('char.evolution.source.conversation') }}</option>
-            <option v-for="episode in episodes" :key="episode.id" :value="episode.id">{{ episode.summary }}</option>
+            <option v-for="episode in episodes" :key="episode.id" :value="String(episode.id)">{{ episode.summary }}</option>
           </select>
         </label>
         <button :disabled="saving || episodeLoadFailed || !selectedEpisode">{{ t('char.evolution.link') }}</button>
