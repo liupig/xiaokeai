@@ -26,6 +26,8 @@ interface Deps {
  */
 export class PerformanceDirector {
   state: DirectorState = 'idle';
+  /** Time continuously idle, excluding thinking, speaking and microphone input. */
+  idleSeconds = 0;
   /** 说话时的镜头收紧程度 0~1（Stage 主循环消费，用 fov 实现，可逆且不干扰用户轨道操作） */
   camPush = 0;
 
@@ -161,6 +163,7 @@ export class PerformanceDirector {
 
   reset() {
     this.state = 'idle';
+    this.idleSeconds = 0;
     this.mood = { key: 'neutral', intensity: 0 };
     this.thinkingFlag = false;
     this.listeningFlag = false;
@@ -203,6 +206,7 @@ export class PerformanceDirector {
     }
     this.prevState = this.state;
     this.state = next;
+    this.idleSeconds = next === 'idle' ? this.idleSeconds + dt : 0;
 
     // ---- 情绪：说话中保持表达，其余时间向平静自然衰减（约 20s 半衰） ----
     if (this.state !== 'speaking' && this.mood.intensity > 0) {

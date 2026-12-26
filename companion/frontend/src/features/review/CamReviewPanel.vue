@@ -40,7 +40,7 @@ const actKey = ref('none');
 const actFilter = ref<ActFilter>('none');
 const autoRunning = ref(false);
 const autoCancel = ref(false);
-const autoProgress = ref('按当前舞台画幅审查。舞蹈全身镜头同时检查手脚，累计出画超过 1/8 会标记。');
+const autoProgress = ref('精修舞蹈从特写起逐档检查脸、肩胸、腰、膝、手脚。对应部位在画内的时间超过一半即通过。');
 const instantCut = ref(false);
 const posePaused = ref(false);
 const workspace = ref<'preview' | 'audit'>('preview');
@@ -604,7 +604,7 @@ function resetVerdicts() {
                   @click="previewSuggestion(sample)">
             {{ labelFromId(sample.combo_id, cams, actions) }} · {{ (sample.ratio * 100).toFixed(1) }}% 出画
             <span v-if="sample.headOutside"> · 头部 {{ sample.headOutside.toFixed(2) }} s</span>
-            <span v-if="sample.limbsOutside"> · 手脚 {{ sample.limbsOutside.toFixed(2) }} s</span>
+            <span v-if="sample.limbsOutside"> · 身体出画 {{ sample.limbsOutside.toFixed(2) }} s</span>
             <span v-if="sample.firstOutside !== undefined"> · {{ sample.firstOutside.toFixed(2) }} s</span>
           </button>
           <div class="tools">

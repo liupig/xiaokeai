@@ -8,7 +8,8 @@ import { stage } from '../../engine/stage';
 import type { CamShotId } from '../../engine/types';
 import type { StandSlot } from '../../engine/stage';
 import { useAssetsStore } from '../../stores/assets';
-import { parseMotionCat } from '../assets/motionMeta';
+import { parseMotionCat, refinedDance } from '../assets/motionMeta';
+import { danceFraming, danceShotPasses, outOfPicture } from '../../engine/danceFraming';
 import {
   SIZES, STANDS, comboId,
   type ActionPick, type CamPick, type Verdict,
@@ -121,6 +122,8 @@ export async function auditMotionHead(
   const url = api.assetUrl(asset);
   const cams = camsForMotion(asset, allCams);
   const dance = parseMotionCat(asset) === 'dance';
+  const regions = dance && refinedDance(asset) && stage.avatarRoot && stage.currentAvatar
+    ? danceFraming(stage.avatarRoot, stage.currentAvatar, stage.cameraHeadY) : null;
   const excluded = allCams.filter((cam) => cam.kind === 'vmd' && !cams.includes(cam));
   for (const stand of STANDS) {
     if (shouldCancel()) return { ok: false, verdicts: {}, samples: [], remove: [], skipped };
@@ -139,22 +142,27 @@ export async function auditMotionHead(
           for (const size of SIZES) {
             if (cam.kind === 'move' && !acceptsShot(size.id, cam.id)) continue;
             const context = makeContext(cam, stand.id, standX, size.id);
-            if (cam.kind === 'move') context.rig.playFramedShot(size.id, cam.id);
+            if (cam.kind === 'move') context.rig.playFramedShot(size.id, cam.id, !!regions);
             contexts.push(context);
           }
         }
       }
       const sampled = await stage.sampleMotionHead(url, standX, (points, dt, time, duration) => {
         if (shouldCancel()) throw new Error('auto-review-cancelled');
-        const limbs = dance ? stage.framingLimbPoints() : [];
+        regions?.update();
+        const limbs = dance && (!regions || cams.some(c => c.kind === 'vmd')) ? stage.framingLimbPoints() : [];
         for (const context of contexts) {
           if (!context.loaded) continue;
           context.duration = duration;
           context.rig.update(dt);
           context.camera.updateMatrixWorld(true);
           const checkLimbs = dance && (context.size === 'full' || context.size === 'long' || context.cam.kind === 'vmd');
-          const clippedHead = outsideSafeFrame(context.camera, points, context.projected);
-          const clippedLimbs = checkLimbs && outsideSafeFrame(context.camera, limbs, context.projected);
+          const clippedHead = regions && context.size
+            ? outOfPicture(context.camera, regions.face, context.projected)
+            : outsideSafeFrame(context.camera, points, context.projected);
+          const clippedLimbs = regions && context.size
+            ? outOfPicture(context.camera, regions.body(context.size), context.projected)
+            : checkLimbs && outsideSafeFrame(context.camera, limbs, context.projected);
           if (clippedHead) context.headOutside = (context.headOutside ?? 0) + dt;
           if (clippedLimbs) context.limbsOutside = (context.limbsOutside ?? 0) + dt;
           if (clippedHead || clippedLimbs) {
@@ -164,7 +172,11 @@ export async function auditMotionHead(
         }
       });
       if (!sampled) return { ok: false, verdicts: {}, samples: [], remove: [], skipped: skipped + 1 };
-      for (const context of contexts) context.failed = ratioOf(context) > 1 / 8 + 1e-6;
+      for (const context of contexts) {
+        context.failed = regions && context.size
+          ? !danceShotPasses(context.outside, context.duration)
+          : ratioOf(context) > 1 / 8 + 1e-6;
+      }
       for (const cam of cams) {
         const owned = contexts.filter((c) => c.cam === cam);
         if (owned.some((c) => !c.loaded)) {

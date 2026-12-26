@@ -35,3 +35,23 @@ def test_full_scale_tearing_is_not_a_normal_vowel():
     torn[1::2] = -0.98
     assert not _float_torn(vowel)
     assert _float_torn(torn)
+
+def test_chinese_word_crossing_local_limits_stays_whole():
+    from app.services.speech_split import SentenceSplitter
+
+    for prefix in ("今天下班以后我想去附近超市买些", "今天下班以后我想去附近超市给你买一些"):
+        line = prefix + "巧克力蛋糕一起吃吧。"
+        splitter = SentenceSplitter()
+        streamed = [part for char in line for part in splitter.feed(char)] + splitter.flush()
+        for parts in (streamed, _utterances(line)):
+            assert "".join(parts) == line
+            assert any("巧克力" in part for part in parts)
+        assert all(len(part) <= 16 for part in _utterances(line))
+
+
+def test_stream_does_not_repeat_an_unfinished_long_word():
+    from app.services.speech_split import SentenceSplitter
+
+    line = "abcdefghijklmnopqrstuvwxyz1234567890"
+    splitter = SentenceSplitter()
+    assert [part for char in line for part in splitter.feed(char)] + splitter.flush() == [line]

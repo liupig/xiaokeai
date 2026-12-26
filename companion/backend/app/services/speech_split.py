@@ -21,7 +21,7 @@ STICKY = set("的了着过呢吗吧啊呀哦噢嘛啦喽呵哈")
 CLOSE_END = re.compile(r"[）\)」』】]")
 
 TARGET_MAX = 20
-HARD_MAX = 22
+LOOKAHEAD = 6
 MIN_SOFT = 8
 # 未完成的逗号从句不要单独送 TTS：Qwen 会把半句话接着含糊往下编。
 SENTENCE_MAX = 36
@@ -95,33 +95,60 @@ def _words(text: str) -> List[str]:
 def pack_words(words: List[str], max_len: int = TARGET_MAX) -> List[str]:
     chunks: List[str] = []
     cur = ""
-    for w in words:
-        if not cur:
-            if len(w) <= max_len:
-                cur = w
-                continue
-            for i in range(0, len(w), max_len):
-                piece = w[i:i + max_len]
-                if i + max_len < len(w):
-                    chunks.append(piece)
-                else:
-                    cur = piece
-            continue
-        if len(cur) + len(w) <= max_len:
-            cur += w
-        else:
+    for word in words:
+        if cur and len(cur) + len(word) > max_len:
             chunks.append(cur)
-            if len(w) <= max_len:
-                cur = w
-            else:
-                for i in range(0, len(w), max_len):
-                    piece = w[i:i + max_len]
-                    if i + max_len < len(w):
-                        chunks.append(piece)
-                    else:
-                        cur = piece
+            cur = ""
+        cur += word
     if cur:
         chunks.append(cur)
+    return chunks
+
+
+# 归一化后的战绩、日期、时间、电话等应尽量在同一个解码窗口内。
+_NUM = r"[零幺一二两三四五六七八九十百千万亿]+"
+_SPOKEN_NUMBER = re.compile(
+    rf"{_NUM}年{_NUM}月{_NUM}[日号]|{_NUM}点{_NUM}分(?:{_NUM}秒)?|"
+    rf"{_NUM}(?:(?:杠|比|点|分之){_NUM})+|[零幺一二三四五六七八九]{{4,}}"
+)
+
+
+def _spoken_words(text: str, limit: int) -> List[str]:
+    words = []
+    start = 0
+    for match in _SPOKEN_NUMBER.finditer(text):
+        if len(match[0]) > limit:
+            continue
+        words.extend(_words(text[start:match.start()]))
+        words.append(match[0])
+        start = match.end()
+    for word in _words(text[start:]):
+        if words and PUNCT_ONLY.fullmatch(word) and len(words[-1] + word) <= limit:
+            words[-1] += word
+        else:
+            words.append(word)
+    return words
+
+
+def pack_chinese(text: str, limit: int) -> List[str]:
+    """按词装入合成窗口，尽量避免末段只剩一两个字。"""
+    if len(text) <= limit:
+        return [text] if text else []
+    words = _spoken_words(text, limit)
+    chunks = pack_words(words, limit)
+    if len(chunks) >= 2 and len(chunks[-1]) < 5:
+        left, right = chunks[-2:]
+        skip = len(right)
+        for word in reversed(words):
+            if skip:
+                skip -= len(word)
+                continue
+            if len(left) - len(word) < 5 or len(right) + len(word) > limit:
+                break
+            left, right = left[:-len(word)], word + right
+            if len(right) >= 5:
+                break
+        chunks[-2:] = left, right
     return chunks
 
 
@@ -156,38 +183,60 @@ def glue_parts(parts: List[str]) -> List[str]:
     return out
 
 
+def _numeric_parts(text: str) -> List[str]:
+    """给合成端保留数字前后的语境。超长句仅在数字表达式外切开。"""
+    parts = []
+    while len(text) > 64:
+        cut = offset = 0
+        for word in _words(text[:64]):
+            offset += len(word)
+            if offset > 48:
+                break
+            if not re.search(r"[0-9０-９]", text[max(0, offset - 8):offset + 8]):
+                cut = offset
+        if not cut:
+            break
+        parts.append(text[:cut])
+        text = text[cut:]
+    return parts + [text]
+
+
 def pack_complete(text: str) -> List[str]:
     """按标点切开再并回约 20 字。有句号也不整段放行。"""
     s = (text or "").strip()
     if not s:
         return []
+    if re.search(r"[0-9０-９]", s):
+        return _numeric_parts(s)
     glued = glue_parts(split_punct(s))
     out: List[str] = []
     for part in glued:
         if len(part) <= TARGET_MAX:
             out.append(part)
         else:
-            out.extend(c for c in pack_words(_words(part)) if c.strip())
+            out.extend(c for c in pack_chinese(part, TARGET_MAX) if c.strip())
     return [c for c in out if c.strip()]
 
 
 def pack_stream(text: str) -> Tuple[List[str], str]:
-    """无标点的长段才结巴；最后一个词先留着，避免截半截。"""
+    """多等几个字确认词尾，只发出已装满的段，保留原文后缀。"""
     s = text or ""
-    if len(s) < TARGET_MAX or PUNCT_ANY.search(s):
+    if len(s) < TARGET_MAX + LOOKAHEAD or PUNCT_ANY.search(s) or not _ensure_jieba():
         return [], s
-    words = _words(s)
-    if len(words) <= 1:
-        if len(s) >= HARD_MAX:
-            return pack_words(words) or [s[:TARGET_MAX]], s[TARGET_MAX:] if len(s) > TARGET_MAX else ""
+    if re.search(r"[0-9０-９]", s):
+        parts = _numeric_parts(s)
+        return parts[:-1], parts[-1]
+    chunks = pack_words(_words(s))
+    if len(chunks) < 2 or len(chunks[0]) > len(s) - LOOKAHEAD:
         return [], s
-    tail = words.pop()
-    chunks = [c for c in pack_words(words) if c.strip()]
-    return chunks, tail
+    return chunks[:1], s[len(chunks[0]):]
 
 
 class SentenceSplitter:
-    def __init__(self, lang: str = "zh-CN", *, quick_first: bool = False) -> None:
+    def __init__(self, lang: str = "zh-CN", *, quick_first: bool = False, preserve_text: bool = False) -> None:
+        # 聊天分句同时用于字幕；读法和标点清洗推迟到合成入口。
+        self._sanitize = str.strip if preserve_text else sanitize_tts_text
+        self._hard_end = re.compile(r"[。！？!?；;\n]") if preserve_text else HARD_END
         self.buf = ""
         self.lang = (lang or "zh-CN").split("-")[0]
         self.quick_first = quick_first and self.lang == "zh"
@@ -204,7 +253,7 @@ class SentenceSplitter:
         if self.quick_first:
             first = re.search(r"[，、。！？!?\n]", self.buf)
             if first and first.group() in "，、" and 8 <= first.end() <= SENTENCE_MAX:
-                phrase = sanitize_tts_text(self.buf[:first.end()])
+                phrase = self._sanitize(self.buf[:first.end()])
                 if phrase:
                     self.buf = self.buf[first.end():]
                     self.quick_first = False
@@ -212,7 +261,7 @@ class SentenceSplitter:
         out.extend(self._drain_hard())
         out.extend(self._drain_soft())
         out.extend(self._drain_jieba())
-        cleaned = [sanitize_tts_text(s) for s in out]
+        cleaned = [self._sanitize(s) for s in out]
         if any(cleaned):
             self.quick_first = False
         return [s for s in cleaned if s]
@@ -224,7 +273,7 @@ class SentenceSplitter:
             return self._drain_mark(flush=True)
         left = self.buf
         self.buf = ""
-        cleaned = [sanitize_tts_text(s) for s in pack_complete(left)]
+        cleaned = [self._sanitize(s) for s in pack_complete(left)]
         return [s for s in cleaned if s]
 
     def _pack_words(self, text: str, limit: int) -> List[str]:
@@ -287,7 +336,7 @@ class SentenceSplitter:
     def _drain_hard(self) -> List[str]:
         out: List[str] = []
         while self.buf:
-            m = HARD_END.search(self.buf)
+            m = self._hard_end.search(self.buf)
             if not m:
                 break
             piece = self.buf[: m.end()]
@@ -305,6 +354,8 @@ class SentenceSplitter:
                 break
             end = m.end()
             piece = self.buf[:end]
+            if m.group() in ":：" and re.search(r"[0-9０-９]", piece):
+                break
             is_close = bool(CLOSE_END.match(m.group()))
             if not is_close and len(piece) < SENTENCE_MAX:
                 break
@@ -324,10 +375,6 @@ class SentenceSplitter:
             before = self.buf
             chunks, rest = pack_stream(self.buf)
             if not chunks:
-                if len(self.buf) >= HARD_MAX:
-                    out.append(self.buf[:TARGET_MAX])
-                    self.buf = self.buf[TARGET_MAX:]
-                    continue
                 break
             out.extend(chunks)
             self.buf = rest

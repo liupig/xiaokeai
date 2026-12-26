@@ -17,6 +17,16 @@ TAG_RE = re.compile(
 TAG_NAMES = {"duplex", "emo", "act", "dance", "cam", "expr", "intent", "motion", "outfit", "param", "preset", "stand", "draw", "lookup", "glance", "play", "watch"}
 
 
+# 给绕过流式解析的朗读请求兜底。仅识别协议名，保留普通方括号文本。
+_SPEECH_TAG = re.compile(
+    r"\[(?:" + "|".join(sorted(TAG_NAMES)) + r")(?::[^\[\]]*(?:\]|$)|$)", re.I
+)
+
+
+def strip_speech_tags(text: str) -> str:
+    return _SPEECH_TAG.sub("", text)
+
+
 def _could_be_tag(text: str) -> bool:
     if not text.startswith("[") or "]" in text:
         return False
@@ -127,7 +137,7 @@ class TagStreamParser:
         s = self.buf
         self.buf = ""
         if s.startswith("["):
-            if s.startswith(("[duplex:", "[emo:", "[expr:")) and _could_be_tag(s):
+            if _could_be_tag(s) and (":" in s or s[1:] in TAG_NAMES):
                 return []
             return [{"type": "text", "delta": s}]
         if s[:1] in ("（", "(", "【"):

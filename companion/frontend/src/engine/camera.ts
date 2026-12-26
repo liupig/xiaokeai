@@ -110,6 +110,12 @@ export class CameraRig {
     return this.vmdPlaying || this.anim !== null;
   }
 
+  /** Transfer a preset transition to the live dance camera without snapping to its endpoint. */
+  releasePreset() {
+    this.anim = null;
+    this.sideProfile = false;
+  }
+
   /** 镜头始终围着角色转，人保持在画面里。theta=0 正面。 */
   private sph(id: CamShotId, varyAngle = true): ShotSpherical {
     const h = this.headY;

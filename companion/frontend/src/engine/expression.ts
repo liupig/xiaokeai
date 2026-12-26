@@ -68,6 +68,12 @@ export class ExpressionController {
     return [...this.manualTargets.entries()].filter(([, v]) => v > 0).map(([k]) => k);
   }
 
+  get allowsGestureFace() {
+    if (this.emotion !== 'neutral' || this.wink || this.cues.size) return false;
+    for (const value of this.manualCurrent.values()) if (value > .001) return false;
+    return true;
+  }
+
   resetMorphs() {
     this.wink = null;
     for (const name of this.manualTargets.keys()) this.manualTargets.set(name, 0);

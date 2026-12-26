@@ -2,6 +2,60 @@
 
 import { api, encodeAssetPath, type AssetItem } from '../../api/client';
 import { stage } from '../../engine/stage';
+import originals from '../../../../assets/motions/xiaokeai-original/manifest.json';
+import dances from '../../../../assets/motions/xiaokeai-dance/manifest.json';
+import legacy from '../../../../motionlab/originals/legacy.json';
+
+// Match the bundled pack by its full relative path. Imported clips can
+// also have “原创” in their title, or even the exact same filename.
+const originalByPath = new Map(originals.motions.map(row => [
+  `motions/${originals.pack}/${row.file}`, row,
+]));
+
+export function originalMotion(asset: Pick<AssetItem, 'path'>) {
+  return originalByPath.get(asset.path);
+}
+
+const danceByPath = new Map(dances.motions.map(row => [
+  `motions/${dances.pack}/${row.file}`, row,
+]));
+export function refinedDance(asset: Pick<AssetItem, 'path'>) {
+  return danceByPath.get(asset.path);
+}
+
+const legacyByPath = new Map(legacy.map(row => [row.path, row]));
+export const originalCollections = new Map(Object.entries(originals.collections)
+  .map(([name, ids]) => [name, new Set(ids)] as const));
+const aliases = new Map<number, string[]>();
+for (const row of legacy) {
+  if (!row.original) continue;
+  const names = aliases.get(row.original) ?? [];
+  names.push(row.label, row.path.split('/').pop()!);
+  aliases.set(row.original, names);
+}
+
+export function legacyMotion(asset: Pick<AssetItem, 'path'>) {
+  return legacyByPath.get(asset.path);
+}
+
+export function motionSearchText(asset: Pick<AssetItem, 'path' | 'name' | 'label'>) {
+  const dance = refinedDance(asset);
+  if (dance) return [asset.name, asset.label, dance.group, dance.title, dance.note].join(' ').toLowerCase();
+  const row = originalMotion(asset);
+  const old = legacyMotion(asset);
+  return [asset.name, asset.label, row?.title, row?.group, row?.family, row?.cue, row?.props.join(' '),
+    old?.group, old?.mode, ...(row ? aliases.get(row.id) ?? [] : [])].join(' ').toLowerCase();
+}
+
+export function motionHint(asset: Pick<AssetItem, 'path' | 'label'>) {
+  const dance = refinedDance(asset);
+  if (dance) return [dance.group, dance.title, 'V' + dance.edition, dance.note].join(' · ');
+  const row = originalMotion(asset);
+  if (row) return [row.usage === 'chat' ? '对话互动' : '闲置待机', row.family, row.cue,
+    ...row.props.map(p => '舞台道具 ' + p)].join(' · ');
+  const old = legacyMotion(asset);
+  return old ? [old.group, old.label, old.mode].join(' · ') : asset.label;
+}
 
 export type MotionCat = 'idle' | 'greet' | 'interact' | 'dance';
 export type MotionReviewStatus = 'pending' | 'approved' | 'rejected';
@@ -33,7 +87,8 @@ export function stripCatPrefix(label: string) {
   return (label || '').replace(PREFIX, '').trim();
 }
 
-export function parseMotionCat(m: { label: string; name: string; meta?: string }): MotionCat {
+export function parseMotionCat(m: { label: string; name: string; meta?: string; path?: string }): MotionCat {
+  if (m.path && legacyByPath.get(m.path)?.mode === '排除舞蹈') return 'dance';
   try {
     const cat = JSON.parse(m.meta || '{}').category;
     if (CAT_SET.has(cat)) return cat as MotionCat;
@@ -56,11 +111,12 @@ export function catLabel(cat: MotionCat) {
 }
 
 /** 从资产 meta.bgm 拼出可播放的 /assets/... 地址。只有舞蹈才带音乐。 */
-export function motionBgmUrl(asset: { label?: string; name?: string; meta?: string }): string | undefined {
+export function motionBgmUrl(asset: { label?: string; name?: string; meta?: string; path?: string }): string | undefined {
   if (parseMotionCat({
     label: asset.label || '',
     name: asset.name || '',
     meta: asset.meta,
+    path: asset.path,
   }) !== 'dance') return undefined;
   try {
     const bgm = JSON.parse(asset.meta || '{}').bgm;
@@ -109,20 +165,24 @@ export function playAssetMotion(
 ) {
   if (isMotionRejected(asset)) return Promise.resolve(false);
   const dance = parseMotionCat(asset) === 'dance';
+  const followBones = dance && !!refinedDance(asset) && !motionCameraUrl(asset);
   const reservation = dance ? stage.holdDance() : undefined;
   const bound = dance ? motionBgmUrl(asset) : undefined;
   const play = (bgm?: string) => {
     if (reservation !== undefined && reservation !== stage.danceReservation) return Promise.resolve(false);
     return stage.playMotion(api.assetUrl(asset), {
-      once: opts?.once ?? (dance ? true : undefined),
+      once: opts?.once ?? (dance || originalMotion(asset)?.loop === false ? true : undefined),
       holdLast: opts?.holdLast,
       dance,
+      followBones,
       bgm,
       camera: opts?.skipCamera ? undefined : motionCameraUrl(asset),
       onEnded: opts?.onEnded,
     });
   };
-  if (dance && !bound) {
+  // The review takes have an authored duration. Random tracks would loop or
+  // cut them off at an unrelated song's end. Keep explicit user bindings.
+  if (dance && !bound && !refinedDance(asset)) {
     return ensureDanceMusicLibrary().then(() => play(pickDanceLibraryBgm()));
   }
   return play(bound);

@@ -104,18 +104,24 @@ function updateEvolution(state: CharacterAutonomy) {
 
 watch(() => [props.show, characters.currentId, autonomyRevision.value] as const,
   ([visible, id], previous, cleanup) => {
-    if (id !== previous?.[1]) autonomy.value = undefined;
+    if (id !== previous?.[1]) {
+      autonomy.value = undefined;
+      autonomyError.value = false;
+    }
     if (!visible || !id) return;
     const controller = new AbortController();
+    let requestNumber = 0;
     async function refresh() {
+      const request = ++requestNumber;
       const revision = autonomyWrite;
       try {
         const result = await api.characterAutonomy(id!, controller.signal);
-        if (controller.signal.aborted || savingAutonomy.value || revision !== autonomyWrite) return;
+        if (controller.signal.aborted || request !== requestNumber || savingAutonomy.value || revision !== autonomyWrite) return;
         autonomy.value = result;
         autonomyError.value = false;
       } catch {
-        if (!controller.signal.aborted && !savingAutonomy.value) autonomyError.value = true;
+        if (!controller.signal.aborted && request === requestNumber
+            && !savingAutonomy.value && revision === autonomyWrite) autonomyError.value = true;
       }
     }
     void refresh();

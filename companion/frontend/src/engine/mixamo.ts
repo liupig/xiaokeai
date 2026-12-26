@@ -69,6 +69,7 @@ for (const [side] of [['Left'], ['Right']] as const) {
 }
 
 const PMX_FINGERS: Record<string, string> = {};
+const PMX_FINGERTIPS: Record<string, string> = {};
 const REST_CHILDREN: Record<string, string> = {};
 for (const [side, jp] of [['Left', '左'], ['Right', '右']] as const) {
   REST_CHILDREN[`mixamorig${side}Shoulder`] = `mixamorig${side}Arm`;
@@ -81,9 +82,12 @@ for (const [side, jp] of [['Left', '左'], ['Right', '右']] as const) {
   for (const [mixamo, , mmd] of FINGERS) {
     for (let i = 1; i <= 3; i++) {
       const joint = mixamo === 'Thumb' ? i - 1 : i;
-      PMX_FINGERS[`mixamorig${side}Hand${mixamo}${i}`] = `${jp}${mmd}${['０', '１', '２'][joint]}`;
+      PMX_FINGERS[`mixamorig${side}Hand${mixamo}${i}`] = `${jp}${mmd}${['０', '１', '２', '３'][joint]}`;
       if (i < 3) {
         REST_CHILDREN[`mixamorig${side}Hand${mixamo}${i}`] = `mixamorig${side}Hand${mixamo}${i + 1}`;
+      } else {
+        // The tip defines the distal phalanx direction, but needs no animation track.
+        PMX_FINGERTIPS[`mixamorig${side}Hand${mixamo}3`] = `${jp}${mmd}先`;
       }
     }
   }
@@ -224,15 +228,24 @@ export async function retargetMixamoClip(source: THREE.Group, rig: MixamoRig): P
     const pairBySource = new Map(rig.pairs.map((pair) => [pair.source, pair]));
     const restAlignments = new Map<BonePair, THREE.Quaternion>();
     for (const pair of rig.pairs) {
-      const childName = REST_CHILDREN[pair.source];
-      const childPair = childName ? pairBySource.get(childName) : null;
+      const tipName = rig.format === 'pmx' ? PMX_FINGERTIPS[pair.source] : undefined;
+      const childName = tipName ? pair.source.slice(0, -1) + '4' : REST_CHILDREN[pair.source];
+      const tip = tipName ? pair.target.children.find(bone => bone.name === tipName) : undefined;
+      const targetChildRest = tip ? rig.rest.get(tip) : pairBySource.get(childName)?.rest;
       const sourceBone = source.getObjectByName(pair.source);
       const sourceChild = childName ? source.getObjectByName(childName) : null;
       const sourceBoneRest = sourceBone ? sourceRest.get(sourceBone) : null;
       const sourceChildRest = sourceChild ? sourceRest.get(sourceChild) : null;
-      if (!childPair || !sourceBoneRest || !sourceChildRest) continue;
+      // Incomplete finger chains inherit the previous segment's bind correction.
+      // Dropping it abruptly adds the A/T-pose offset to a single knuckle.
+      if (rig.format === 'pmx' && PMX_FINGERS[pair.source]) {
+        const previous = pairBySource.get(pair.source.replace(/[123]$/, n => String(Number(n) - 1)));
+        const inherited = previous && restAlignments.get(previous);
+        if (inherited) restAlignments.set(pair, inherited);
+      }
+      if (!targetChildRest || !sourceBoneRest || !sourceChildRest) continue;
       const sourceDirection = sourceChildRest.worldPos.clone().sub(sourceBoneRest.worldPos).normalize();
-      const targetDirection = childPair.rest.worldPos.clone().sub(pair.rest.worldPos).normalize();
+      const targetDirection = targetChildRest.worldPos.clone().sub(pair.rest.worldPos).normalize();
       if (sourceDirection.lengthSq() < 0.5 || targetDirection.lengthSq() < 0.5) continue;
       restAlignments.set(pair, new THREE.Quaternion().setFromUnitVectors(targetDirection, sourceDirection));
     }
@@ -288,8 +301,7 @@ export async function retargetMixamoClip(source: THREE.Group, rig: MixamoRig): P
       ));
     }
     // VMD uses the MMD grant solver during playback. FBX and xkmotion use a
-    // plain mixer, so also sample the PMX leg rotation grants for the deform
-    // bones and any garment guides that follow those same joints.
+    // plain mixer. Bake the PMX leg grants and explicitly named scapula helpers.
     if (rig.format === 'pmx') {
       const legTracks = new Map(rig.pairs
         .filter(p => /^mixamorig(Left|Right)(UpLeg|Leg|Foot)$/.test(p.source) && source.getObjectByName(p.source))
@@ -303,7 +315,9 @@ export async function retargetMixamoClip(source: THREE.Group, rig: MixamoRig): P
         for (const grant of grants) {
           if (!grant.affectRotation || grant.isLocal) continue;
           const bone = mesh.skeleton.bones[grant.index];
-          const parent = legTracks.get(mesh.skeleton.bones[grant.parentIndex]);
+          const driver = mesh.skeleton.bones[grant.parentIndex];
+          const scapula = /^DajiScapula\.[LR]$/.test(bone?.name ?? '');
+          const parent = scapula ? rotations.get(driver) : legTracks.get(driver);
           if (!parent || !bone || rotations.has(bone) || legTracks.has(bone)) continue;
           const values = new Float32Array(parent.length);
           const bind = rig.rest.get(bone)!.quat;
@@ -312,7 +326,7 @@ export async function retargetMixamoClip(source: THREE.Group, rig: MixamoRig): P
             inherited.identity().slerp(rotation, grant.ratio).premultiply(bind).toArray(values, i);
           }
           tracks.push(new THREE.QuaternionKeyframeTrack(`${bone.name}.quaternion`, times, values));
-          legTracks.set(bone, values);
+          if (!scapula) legTracks.set(bone, values);
         }
       });
     }

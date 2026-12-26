@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { attachStrandGroom } from './strandGroom';
 import { attachSkirtFit } from './skirtFit';
+import { attachGarmentContact } from './garmentContact';
 import { createTailMotion } from './tailMotion';
 import { createCowlickMotion } from './cowlickMotion';
 
@@ -24,6 +25,8 @@ interface Finish {
   opacity?: number;
   transmission?: number;
   volumeCrystal?: boolean;
+  layeredGauze?: boolean;
+  singleSided?: boolean;
   skinScatter?: boolean;
   thickness?: number;
   studioResponse?: boolean;
@@ -31,7 +34,15 @@ interface Finish {
   lacquerBase?: [number,number,number];
 }
 
+export interface FittingPart {
+  label: string;
+  visible: boolean;
+}
+
 export interface MagnoliaMaterials {
+  garmentContact?: ReturnType<typeof attachGarmentContact>;
+  fittingParts: FittingPart[];
+  setPartVisible(label: string, visible: boolean): boolean;
   tail?: ReturnType<typeof createTailMotion>;
   cowlick?: ReturnType<typeof createCowlickMotion>;
   enable(on: boolean): void;
@@ -39,10 +50,17 @@ export interface MagnoliaMaterials {
   dispose(): void;
 }
 
+function isStandaloneFittingBody(materials: THREE.Material[]) {
+  const names = new Set(materials.map(material => material.name));
+  return ['Face_', 'Up_Skin', 'Down_Skin', 'QingyiTorso', 'QingyiScalp'].every(name => names.has(name)) &&
+    materials.every(material => /^(Face|Eye|Up_|Down_|Qingyi)/.test(material.name));
+}
+
 /** The PMX uses textured cards for expression symbols and a fitted cheek overlay. */
 export function configureXiaokeaiFaceOverlays(mesh: THREE.SkinnedMesh) {
   const materials = mesh.material;
-  if (!Array.isArray(materials) || !materials.some(m => m.name === 'Moon_MagnoliaSatin' || m.name === 'Moon_Brocade')) return;
+  if (!Array.isArray(materials) || !(isStandaloneFittingBody(materials) ||
+    materials.some(m => m.name === 'Moon_MagnoliaSatin' || m.name === 'Moon_Brocade'))) return;
   for (const material of materials) {
     if (material.name !== 'Facial' && material.name !== 'Face+') continue;
     // The atlas alpha describes coverage even in older PMX files with diffuse alpha 1.
@@ -130,12 +148,12 @@ function clothOrJewel(base: THREE.MeshToonMaterial, r: Finish, detail: THREE.Tex
     sheen: r.sheen, sheenColor: r.sheenTint, sheenRoughness: r.sheenRough,
     clearcoat: r.coat, clearcoatRoughness: r.coatRough, specularIntensity: r.specular,
     iridescence: r.film, iridescenceIOR: 1.28, iridescenceThicknessRange: [110,210],
-    envMap: environment, envMapIntensity: r.env, side: THREE.DoubleSide,
+    envMap: environment, envMapIntensity: r.env, side: r.singleSided ? THREE.FrontSide : THREE.DoubleSide,
     // PMX vertex morphs carry positions only. Close-tessellated membranes
     // can derive their normals from the posed surface under extreme bends.
     flatShading: r.deformedSurfaceNormals ?? false,
     ior: 1.49, transparent: !card && (transmission > 0 || gauze || name === 'Moon_Petal' || opacity < 1),
-    opacity, depthWrite: !transmission && !gauze && name !== 'MoonHair_Filament',
+    opacity, depthWrite: !transmission && !gauze && !r.layeredGauze && name !== 'MoonHair_Filament',
     alphaTest: card ? .34 : name.endsWith('_Nail') ? Math.max(base.alphaTest,.01) : 0,
   });
   if (r.volumeCrystal && detail) {
@@ -201,16 +219,21 @@ function clothOrJewel(base: THREE.MeshToonMaterial, r: Finish, detail: THREE.Tex
  * remain available for material comparisons and for older model imports. */
 export async function loadMagnoliaMaterials(mesh: THREE.SkinnedMesh, modelUrl: string,
     environment: THREE.Texture | null): Promise<MagnoliaMaterials | null> {
-  if (!Array.isArray(mesh.material) || !mesh.material.some(m => m.name === 'Moon_MagnoliaSatin')) return null;
+  const modelPath = new URL(modelUrl, location.href);
+  const wardrobePiece = modelPath.pathname.toLowerCase().endsWith('.wardrobe.pmx');
+  if (!Array.isArray(mesh.material) ||
+    !(wardrobePiece || mesh.material.some(m => m.name === 'Moon_MagnoliaSatin') || isStandaloneFittingBody(mesh.material))) return null;
   const original = mesh.material;
-  const folder = new URL('.', new URL(modelUrl, location.href));
+  const folder = new URL('.', modelPath);
   const maps = new Map<string, THREE.Texture>();
   const made: THREE.Material[] = [];
   let groom: Awaited<ReturnType<typeof attachStrandGroom>> | undefined;
   const cards = original.filter(isHairCard);
   const visibility = cards.map(m => m.visible);
   let removeSkirtFit: (() => void) | undefined;
+  let garmentContact: ReturnType<typeof attachGarmentContact>;
   const dispose = () => {
+    garmentContact?.dispose();
     removeSkirtFit?.();
     groom?.dispose();
     cards.forEach((m,i) => {m.visible = visibility[i];});
@@ -224,6 +247,7 @@ export async function loadMagnoliaMaterials(mesh: THREE.SkinnedMesh, modelUrl: s
     if (!response.ok) throw Error(String(response.status));
     const profile = await response.json();
     if (profile.version !== 1 || !Array.isArray(profile.finishes)) throw Error('Unknown PBR profile');
+    if (profile.vmdArmBasis) mesh.userData.vmdArmBasis = profile.vmdArmBasis;
     const names = new Set(original.map(m => m.name));
     const recipes = new Map<string,Finish>();
     for (const r of profile.finishes as Finish[]) {
@@ -261,11 +285,42 @@ export async function loadMagnoliaMaterials(mesh: THREE.SkinnedMesh, modelUrl: s
       .map(material => ({ material, intensity: material.envMapIntensity }));
     if (profile.strandGroom) {
       if (!/^hair-[a-f0-9]{16}\.bin$/.test(profile.strandGroom)) throw Error('Invalid strand groom path');
-      groom = await attachStrandGroom(mesh, new URL(profile.strandGroom,folder),profile.strandTints,profile.strandPhysics);
-      for (const card of [...cards, ...enhanced.filter(isHairCard)]) card.visible=false;
+      groom = await attachStrandGroom(mesh, new URL(profile.strandGroom,folder),profile.strandTints,profile.strandPhysics,profile.solidStrandCores === true);
+      const additional = new Set(Array.isArray(profile.strandFallbackMaterials) ? profile.strandFallbackMaterials : []);
+      for (const mat of original) {
+        if (additional.has(mat.name) && !cards.includes(mat)) {
+          cards.push(mat);
+          visibility.push(mat.visible);
+        }
+      }
+      for (const card of [...cards, ...enhanced.filter(m => isHairCard(m) || additional.has(m.name))]) card.visible=false;
     }
     if (profile.skirtFit) removeSkirtFit = attachSkirtFit(mesh,[original,enhanced],profile.skirtFit);
+    if (profile.garmentContact) garmentContact = attachGarmentContact(mesh,[original,enhanced],profile.garmentContact);
+    const fittingParts: FittingPart[] = [];
+    const slotsByPart = new Map<string, THREE.Material[]>();
+    const initialVisibility = new Map<THREE.Material, boolean>();
+    function setPartVisible(label: string, visible: boolean) {
+      const slots = slotsByPart.get(label);
+      if (!slots) return false;
+      for (const slot of slots) slot.visible = visible && initialVisibility.get(slot) === true;
+      return true;
+    }
+    for (const part of Array.isArray(profile.fittingParts) ? profile.fittingParts : []) {
+      if (!part || typeof part.label !== 'string' || !Array.isArray(part.materials) || slotsByPart.has(part.label)) continue;
+      const names = new Set(part.materials);
+      const slots = [...new Set([...original, ...enhanced].filter(slot => names.has(slot.name)))];
+      if (!slots.length || slots.some(slot => initialVisibility.has(slot))) continue;
+      for (const slot of slots) initialVisibility.set(slot, slot.visible);
+      slotsByPart.set(part.label, slots);
+      const visible = part.visible !== false;
+      fittingParts.push({ label: part.label, visible });
+      setPartVisible(part.label, visible);
+    }
     return {
+      fittingParts,
+      garmentContact,
+      setPartVisible,
       tail: createTailMotion(mesh, profile.tailMotion?.bones),
       cowlick: createCowlickMotion(mesh, profile.cowlickMotion?.bones),
       enable: on => { mesh.material = on ? enhanced : original; },

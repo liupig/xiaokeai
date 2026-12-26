@@ -3,6 +3,9 @@ import { MMDAnimationHelper, MMDLoader } from 'three-stdlib';
 import type { VRM } from '@pixiv/three-vrm';
 import { createMixamoRig, loadMixamoClip, type MixamoRig } from './mixamo';
 import { loadXkMotion } from './xkMotion';
+import { alignVmdArms } from './vmdArmBasis';
+import { fitHandContact, originalVmdRequest } from './vmdContact';
+import { interpolateBakedKeys } from './vmdSampling';
 
 type PoseMap = Map<THREE.Object3D, { pos: THREE.Vector3; quat: THREE.Quaternion }>;
 export type MotionOutcome = 'completed' | 'interrupted' | 'failed';
@@ -18,6 +21,9 @@ function blendDuration(from: PoseMap, to: PoseMap, returning: boolean) {
 }
 /** 已解析动作很占堆内存，只留最近几条；当前正在播的不踢 */
 const CLIP_CACHE_MAX = 6;
+// The original gesture pack leaves the lower body in its idle pose.
+const UPPER_BODY_VMD = 'Xiaokeai UpperBody';
+const LOWER_FK_VMD = 'Xiaokeai LowerFK';
 
 function rememberClip(
   map: Map<string, THREE.AnimationClip>,
@@ -138,7 +144,7 @@ export class MotionPlayer {
       } else if (this.mesh) {
         const mesh = this.mesh;
         const vmd = await new Promise<object>((resolve, reject) => {
-          this.loader.loadVMD(url, resolve, undefined, reject);
+          this.loader.loadVMD(originalVmdRequest(url), resolve, undefined, reject);
         });
         if (root !== this.root) return null;
         // VMD 位移以骨骼当前位置为基准。构建时临时复位，避免把上一段位移烘进缓存。
@@ -146,7 +152,23 @@ export class MotionPlayer {
         try {
           this.applyPose(this.initPose);
           const builder = this.loader.animationBuilder as { build(data: object, target: THREE.SkinnedMesh): THREE.AnimationClip };
+          const target = (vmd as { metadata?: { name?: string } }).metadata?.name;
+          if (target === LOWER_FK_VMD) {
+            // Match the authored hip drop and step length to this PMX's leg length.
+            const knee = mesh.skeleton.getBoneByName('右ひざ');
+            const ankle = mesh.skeleton.getBoneByName('右足首');
+            if (knee && ankle) {
+              const scale = (knee.position.length() + ankle.position.length()) / 11.91;
+              for (const key of (vmd as { motions: { boneName: string; position: number[] }[] }).motions) {
+                if (key.boneName === 'センター') key.position = key.position.map(n => n * scale);
+              }
+            }
+          }
           clip = builder.build(vmd, mesh);
+          if (target === UPPER_BODY_VMD || target === LOWER_FK_VMD) clip.name = target;
+          alignVmdArms(clip, mesh.userData.vmdArmBasis);
+          if (target === UPPER_BODY_VMD || target === LOWER_FK_VMD) fitHandContact(clip, mesh.skeleton, url);
+          if (target === LOWER_FK_VMD) interpolateBakedKeys(clip, url);
         } finally {
           this.applyPose(current);
         }
@@ -302,6 +324,9 @@ export class MotionPlayer {
       this.mixer.update(0);
     } else {
       this.helper = new MMDAnimationHelper();
+      // With no keyed legs or IK targets, solving the feet against the
+      // bind pose moves the ankles when a gesture blends back to idle.
+      if (clip.name === UPPER_BODY_VMD || clip.name === LOWER_FK_VMD) this.helper.enable('ik', false);
       // physics: false —— 物理由 Stage 主循环自己管理（修复高刷屏加速问题）
       this.helper.add(this.mesh!, { animation: clip, physics: false });
       this.helper.update(0.0001);
@@ -378,6 +403,10 @@ export class MotionPlayer {
   get reframePlayback() {
     if (!this.active || this.blend || this.holding || !this.playbackMixer) return null;
     return { ...this.previewTime, url: this.currentUrl, revision: this.playSeq };
+  }
+
+  get framingClip() {
+    return this.clipCache.get(this.currentUrl);
   }
 
   get previewTime() {
@@ -508,6 +537,7 @@ export class MotionPlayer {
       } else {
         if (!this.mesh) return false;
         helper = new MMDAnimationHelper();
+        if (clip.name === UPPER_BODY_VMD || clip.name === LOWER_FK_VMD) helper.enable('ik', false);
         helper.add(this.mesh, { animation: clip, physics: false });
       }
       const frames = Math.max(1, Math.ceil(clip.duration * 30));

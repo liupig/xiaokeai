@@ -34,6 +34,7 @@ def test_goal_replans_and_finishes_only_on_committed_evidence(api_client, monkey
         write,
         {**write, "content": "The second version"},
         {"action": "publish", "reflection": "The new ending holds up."},
+        {"action": "wait", "reflection": "Consider the finished story before starting another."},
     ])
     seen = []
 
@@ -77,6 +78,9 @@ def test_goal_replans_and_finishes_only_on_committed_evidence(api_client, monkey
     memory = api_client.get(root).json()["biography"][0]
     assert memory["source"] == "creative" and memory["id"] == done["works"][0]["id"]
     assert seen[-1]["goal"]["status"] == "active"
+    clock += 24 * 3600
+    turn()
+    assert seen[-1]["last_completed_goal"] == done["goal"]
 
 
 def test_model_stage_tool_advances_goal_only_on_successful_playback(api_client, monkeypatch):

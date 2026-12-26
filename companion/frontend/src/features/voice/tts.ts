@@ -1,3 +1,4 @@
+import { stripSpeechTags } from './speechTags';
 import { api } from '../../api/client';
 import { stage } from '../../engine/stage';
 import { bcp } from '../../i18n';
@@ -41,7 +42,7 @@ function isSidecarClip(clip: { duplexCmd?: DuplexCmd; kind?: string } | null): b
 
 /** 口语不许带 emoji。单独一个表情不能去占一次合成。 */
 function stripEmoji(text: string): string {
-  return (text || '').replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, '');
+  return (text || '').replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+/gu, ' ');
 }
 
 /** 花括号、action、topic_id 一律不进合成。能取出 text 字段就只说那句。 */
@@ -66,11 +67,8 @@ function estimateSpeechSec(text: string): number {
   return Math.max(0.6, n * 0.22);
 }
 
-const PERF_TAG = /\[(emo|act|dance|cam|expr|intent|stand):[^\[\]]{1,80}\]/g;
-
 function stripCaption(text: string) {
-  return stripEmoji(text || '')
-    .replace(PERF_TAG, '')
+  return stripSpeechTags(text || '')
     .replace(/[（(【][^）)】]{1,48}[）)】]/g, '')
     .replace(/[（(【][^）)】]{0,48}$/g, '')
     .replace(/\s+/g, ' ')
@@ -92,6 +90,7 @@ const LOCAL_TTS_ENGINES = new Set<TtsEngine>(['qwen', 'tera']);
 
 type PendingClip = {
   text: string;
+  ttsText: string;
   job: Promise<AudioBuffer | Response | null>;
   ac: AbortController;
   duplexCmd: DuplexCmd;
@@ -434,8 +433,10 @@ export class SpeechPlayer {
   }
 
   private makeClip(text: string, unit: PlayableUnit): PendingClip | null {
-    const cleaned = stripCaption(text.trim());
+    const caption = stripCaption(text.trim());
+    const cleaned = stripCaption(speakable(unit.ttsText ?? text));
     if (!cleaned || this.engine === 'off') return null;
+    if (this.engine === 'qwen' && !/[\p{L}\p{N}]/u.test(cleaned)) return null;
     if (VOICE_ENGINES.has(this.engine) && !this.voice) return null;
     const instruct = this.engine === 'mimo'
       ? (mimoCue(text) || this.qwenInstruct)
@@ -459,7 +460,7 @@ export class SpeechPlayer {
       job = Promise.resolve(null);
     } else if (STREAM_ENGINES.has(this.engine)) {
       job = withTimeout(api.ttsResponse(
-        speakForEngine(cleaned), this.voice, this.engine, ac.signal,
+        this.engine === 'qwen' ? cleaned : speakForEngine(cleaned), this.voice, this.engine, ac.signal,
         this.qwenSize, this.qwenStyle, instruct,
       ));
     } else {
@@ -472,7 +473,7 @@ export class SpeechPlayer {
     });
     void job.catch(() => {});
     return {
-      text: cleaned, job, ac,
+      text: caption, ttsText: cleaned, job, ac,
       duplexCmd: unit.duplexCmd,
       sentenceType: unit.sentenceType,
       inputGen: unit.inputGen ?? this.inputGen,
@@ -493,7 +494,7 @@ export class SpeechPlayer {
 
   /** Pool 入口。同轮 A1/A2/A3 只排队；新一轮 QA 才按剩余音频 3 秒决定切不切。 */
   pushUnit(unit: PlayableUnit) {
-    const cleaned = speakable(unit.text || '');
+    const cleaned = speakable(unit.ttsText ?? unit.text);
     if (!cleaned) return;
     const turn = unit.inputGen ?? this.inputGen;
     if (turn !== this.inputGen) return;
@@ -694,10 +695,10 @@ export class SpeechPlayer {
       this.maybePrefetch();
       try {
         if (this.engine === 'browser') {
-          await this.playBrowser(item.text, gen, token);
+          await this.playBrowser(item, gen, token);
         } else if (STREAM_ENGINES.has(this.engine)) {
           const resp = await item.job;
-          if (!(resp instanceof Response) || gen !== this.generation || token !== this.playToken) continue;
+          if (!(resp instanceof Response) || resp.status === 204 || gen !== this.generation || token !== this.playToken) continue;
           const fmt = (resp.headers.get('X-Audio-Format') || '').toLowerCase();
           if (fmt.startsWith('pcm')) await this.playPcmStream(resp, gen, token);
           else await this.playMpegStream(resp, gen, token);
@@ -1050,9 +1051,9 @@ export class SpeechPlayer {
     });
   }
 
-  private playBrowser(text: string, gen: number, token: number) {
+  private playBrowser(clip: PendingClip, gen: number, token: number) {
     return new Promise<void>((resolve) => {
-      const utter = new SpeechSynthesisUtterance(text);
+      const utter = new SpeechSynthesisUtterance(clip.ttsText);
       utter.lang = bcp();
       const voices = window.speechSynthesis?.getVoices?.() || [];
       const want = bcp().toLowerCase();
@@ -1069,7 +1070,7 @@ export class SpeechPlayer {
         this.beginAudible();
         this.clipStartTime = this.ctx!.currentTime;
         this.clipReceiving = false;
-        this.noteCaption(text, this.clipStartTime, this.clipStartTime + estimateSpeechSec(text));
+        this.noteCaption(clip.text, this.clipStartTime, this.clipStartTime + estimateSpeechSec(clip.ttsText));
         stage.lipsync.setTalking(true);
         this.maybeCutForPending();
       };

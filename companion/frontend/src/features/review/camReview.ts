@@ -335,28 +335,74 @@ export function comboAt(index: number, cams: CamPick[], actions: ActionPick[]): 
   };
 }
 
-const STORE_KEY = 'companion-cam-review-v3';
-const LEGACY_KEYS = ['companion-cam-review', 'companion-cam-review-v2'];
+const STORE_KEY = 'companion-cam-review-v4';
+const LEGACY_KEYS = ['companion-cam-review', 'companion-cam-review-v2', 'companion-cam-review-v3'];
 
-function readLocal(key: string): Record<string, Verdict> {
+// A long, URI-encoded motion name otherwise repeats for every camera, stand and size.
+// Cache a sparse grid, never infer a verdict for a cell that was left unmarked.
+type LocalGrid = { shots: string[]; rows: Record<string, string> };
+const CELL = { ok: '+', bad: '-', unset: '?' } as const;
+
+function toGrid(map: Record<string, Verdict>): LocalGrid {
+  const shots = new Map<string, number>();
+  const rows = new Map<string, string[]>();
+  for (const [id, verdict] of Object.entries(map)) {
+    const split = id.lastIndexOf('|');
+    if (split < 0) continue;
+    const shot = id.slice(0, split);
+    const action = id.slice(split + 1);
+    if (!shots.has(shot)) shots.set(shot, shots.size);
+    const row = rows.get(action) ?? [];
+    const index = shots.get(shot)!;
+    while (row.length < index) row.push('.');
+    row[index] = CELL[verdict];
+    rows.set(action, row);
+  }
+  return {
+    shots: [...shots.keys()],
+    rows: Object.fromEntries([...rows].map(([action, row]) => [action, row.join('')])),
+  };
+}
+
+function readLocal(key: string): Record<string, Verdict> | null {
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, Verdict>;
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (key !== STORE_KEY) return parsed && typeof parsed === 'object' ? parsed : null;
+    const { shots, rows } = parsed as LocalGrid;
+    if (!Array.isArray(shots) || !rows || typeof rows !== 'object') return null;
+    const map: Record<string, Verdict> = {};
+    for (const [action, cells] of Object.entries(rows)) {
+      if (typeof cells !== 'string' || cells.length > shots.length) return null;
+      for (let i = 0; i < cells.length; i++) {
+        const cell = cells[i];
+        if (cell === '.') continue;
+        if (cell !== '+' && cell !== '-' && cell !== '?') return null;
+        map[shots[i] + '|' + action] = cell === '+' ? 'ok' : cell === '-' ? 'bad' : 'unset';
+      }
+    }
+    return map;
   } catch {
-    return {};
+    return null;
   }
 }
 
 export function loadLocalVerdicts(): Record<string, Verdict> {
+  const cached = readLocal(STORE_KEY);
+  if (cached) return dropRetiredCams(cached);
   const merged: Record<string, Verdict> = {};
-  for (const key of [...LEGACY_KEYS, STORE_KEY]) Object.assign(merged, readLocal(key));
+  for (const key of LEGACY_KEYS) Object.assign(merged, readLocal(key));
   return dropRetiredCams(merged);
 }
 
 export function saveLocalVerdicts(map: Record<string, Verdict>) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(map));
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(toGrid(map)));
+    for (const key of LEGACY_KEYS) localStorage.removeItem(key);
+  } catch {
+    // Browser storage can be disabled or full. The SQLite save must still run.
+  }
 }
 
 /** 后端磁盘为准；若后端还是空的，把浏览器里旧标记迁过去。 */

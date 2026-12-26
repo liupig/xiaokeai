@@ -1,3 +1,9 @@
+# First-draft Blender and comparison scripts.
+/assemble.py
+/compare.py
+/reconstruct.py
+/verify.py
+
 # Local modeling inputs, packaged runtime assets and render comparisons.
 /work/
 /web/model/

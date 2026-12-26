@@ -124,15 +124,22 @@ companion/frontend/public/aec3/
 companion/assets/turnaround/
 
 # 用户导入的 3D / 动作 / 音频 / 镜头（第三方版权，体积大，请本地导入）
-# 目录本身和说明进仓库，模型/动作文件不进
+# 仅下方列出的项目定稿随代码发布
 companion/assets/models/*
 !companion/assets/models/.gitkeep
 !companion/assets/models/README.txt
 companion/assets/motions/*
 !companion/assets/motions/.gitkeep
 !companion/assets/motions/README.txt
+# 项目动作清单。对应定稿文件的例外放在通用扩展名规则之后。
+!companion/assets/motions/xiaokeai-original/
+companion/assets/motions/xiaokeai-original/*
+!companion/assets/motions/xiaokeai-original/manifest.json
+!companion/assets/motions/xiaokeai-dance/
+companion/assets/motions/xiaokeai-dance/*
+!companion/assets/motions/xiaokeai-dance/manifest.json
 
-# 本地动作试验（系数预览），不进仓库；Blender 转换管线源码除外
+# 本地试验和审片目录不入库。只保留正式库工具及独立的 Blender 转换管线。
 companion/motionlab/*
 !companion/motionlab/blender_pipeline/
 !companion/motionlab/blender_convert.py
@@ -143,6 +150,12 @@ companion/motionlab/*
 !companion/motionlab/test_blender_pipeline.py
 !companion/motionlab/validate_mixamo_pack.mjs
 !companion/motionlab/README.md
+!companion/motionlab/originals/
+companion/motionlab/originals/*
+!companion/motionlab/originals/README.md
+!companion/motionlab/originals/final_pack.py
+!companion/motionlab/originals/reviewed_dances.py
+!companion/motionlab/originals/legacy.json
 companion/tools/
 companion/assets/audio/*
 !companion/assets/audio/.gitkeep
@@ -197,9 +210,16 @@ companion/package-lock.json
 *.pmx
 *.pmd
 *.vmd
+!companion/assets/motions/xiaokeai-original/原创·*.vmd
+!companion/assets/motions/xiaokeai-dance/精修·*·V26.vmd
+!companion/assets/motions/xiaokeai-dance/精修·22·科目三·V27.vmd
 *.vpd
 *.vrm
 *.glb
+!companion/assets/props/chair.glb
+!companion/assets/props/cup.glb
+!companion/assets/props/phone.glb
+!companion/assets/props/watch.glb
 *.gltf
 *.onnx
 *.safetensors
@@ -240,3 +260,8 @@ companion/package-lock.json
 
 # Project installation of the canonical skill in companion/character-design/skill-kit.
 /companion/.agents/skills/xiaokeai-character-studio/
+
+# 苏貔貅建模脚本入库，Blender 工程、备份及验收对照图留在本地。
+/companion/character-design/su-pixiu*/**/*.blend
+/companion/character-design/su-pixiu*/**/*.blend[0-9]*
+/companion/character-design/su-pixiu*/**/*.jpg

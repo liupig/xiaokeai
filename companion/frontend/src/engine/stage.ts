@@ -12,11 +12,15 @@ import { makeMeshAvatar } from './avatar/mesh';
 import { configureXiaokeaiFaceOverlays, loadMagnoliaMaterials, type MagnoliaMaterials } from './magnoliaMaterials';
 import { BgmPlayer } from './bgm';
 import { CameraRig, type IdleMoveKind } from './camera';
+import { createDanceCamera } from './danceCamera';
 import { PerformanceDirector } from './director';
 import { ExpressionController } from './expression';
 import { IdleAnimator } from './idle';
 import { Lipsync } from './lipsync';
 import { GLB_BONES, GLB_MORPHS, MMD_BONES, MMD_MORPHS } from './mappings';
+import { StageContact } from './stageContact';
+import { GestureProps } from './gestureProps';
+import { GestureFace } from './gestureFace';
 import { MotionPlayer, type MotionOutcome } from './motion';
 import { isSmallPhysicsPart, PhysicsMotion } from './physicsMotion';
 import { isMotionRejected } from '../features/assets/motionMeta';
@@ -281,6 +285,7 @@ export interface ModelInfo {
   morphNames: string[];
   supportsVmd: boolean;
   supportsPbr?: boolean;
+  fittingParts?: { label: string; visible: boolean }[];
 }
 
 export interface ExternalStageController {
@@ -357,6 +362,9 @@ export class Stage {
   private rimLight!: THREE.DirectionalLight;
   private ambient!: THREE.AmbientLight;
   private ground!: THREE.Mesh<THREE.CircleGeometry, THREE.MeshStandardMaterial>;
+  private contact?: StageContact;
+  private gestureProps?: GestureProps;
+  private gestureFace?: GestureFace;
   private platform: THREE.Group | null = null;
   private platformSpin: { obj: THREE.Object3D; speed: number }[] = [];
   private platformOpts = {
@@ -387,7 +395,13 @@ export class Stage {
   private framingSpeed = 0;
   private lastAutomaticCutAt = 0;
   private framingBones: { root: THREE.Object3D; limbs: THREE.Object3D[] } | null = null;
-  private automaticFrame: { size: CamShotId; move?: CamShotId; onChange?: (move?: CamShotId) => void; recovered: boolean } | null = null;
+  private automaticFrame: { size: CamShotId; move?: CamShotId; onChange?: (move?: CamShotId, size?: CamShotId) => void; recovered: boolean } | null = null;
+  private danceCamera: ReturnType<typeof createDanceCamera> = null;
+  private danceCameraOwned = false;
+
+  get danceCameraActive() {
+    return this._danceLive && this.danceCameraOwned;
+  }
   private phyAcc = 0;
   private physicsBones: PhysicsBone[] = [];
   private physicsRenderRotation = new THREE.Quaternion();
@@ -459,6 +473,10 @@ export class Stage {
 
   set camSizeLock(value: CamShotId[] | null) {
     this._camSizeLock = value;
+    if (value?.length && this.danceCamera) {
+      this.danceCamera = null;
+      this.automaticFrame = null;
+    }
   }
 
   use(plugin: StagePlugin) {
@@ -557,6 +575,11 @@ export class Stage {
     this.camera.position.set(0, 1.3, 3.6);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.addEventListener('start', () => {
+      if (!this.danceCameraActive) return;
+      this.danceCamera = null;
+      this.automaticFrame = null;
+    });
     this.controls.enableDamping = true;
     this.controls.target.set(0, 0.95, 0);
     this.controls.minDistance = 0.35;
@@ -774,6 +797,7 @@ export class Stage {
     const g = new THREE.Group();
     this.platform = g;
     g.visible = this.petMode ? false : this.platformOpts.show;
+    this.ground.position.y = g.visible ? -.08 : 0;
 
     const base = new THREE.Color(this.platformOpts.color);
     const glow = new THREE.Color(this.platformOpts.glow);
@@ -1005,7 +1029,8 @@ export class Stage {
     this.scene.add(g);
     g.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
-      if (mesh.isMesh && mesh.material instanceof THREE.MeshStandardMaterial) {
+      if (mesh.isMesh && (Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+          .some(material => material instanceof THREE.MeshStandardMaterial)) {
         mesh.receiveShadow = true;
       }
     });
@@ -1307,6 +1332,10 @@ export class Stage {
     this.unloadModel();
   }
 
+  setPartVisible(label: string, visible: boolean) {
+    return this.magnoliaMaterials?.setPartVisible(label, visible) ?? false;
+  }
+
   private setupMMD(mmd: THREE.SkinnedMesh, url: string): ModelInfo {
     // MMD 单位约 8cm，缩放到米制
     mmd.scale.setScalar(MMD_MODEL_SCALE);
@@ -1574,6 +1603,13 @@ export class Stage {
     root.position.y = this.petMode ? this.stand.y : 0;
     if (this.petMode) root.position.z = 0;
     this.camRig.focusX = this.stand.x;
+    if (format === 'pmx' && !this.petMode && (root as THREE.SkinnedMesh).isSkinnedMesh) {
+      this.contact = new StageContact(root as THREE.SkinnedMesh);
+      this.scene.add(this.contact.surface);
+      this.gestureProps = new GestureProps(root as THREE.SkinnedMesh);
+      this.gestureFace = new GestureFace(root as THREE.SkinnedMesh);
+      this.scene.add(this.gestureProps.root);
+    }
     if (this.avatar) this.emit('onAvatarReady', root, this.avatar, this.vrm);
     this.refreshCharacterLighting();
 
@@ -1595,6 +1631,7 @@ export class Stage {
       morphNames: this.avatar!.morphNames(),
       supportsVmd,
       supportsPbr: !!this.magnoliaMaterials,
+      fittingParts: this.magnoliaMaterials?.fittingParts,
     };
     this.onModelReady?.(info);
     return info;
@@ -1610,6 +1647,8 @@ export class Stage {
     this.danceRequest += 1;
     this.bgmGen += 1;
     this._danceLive = false;
+    this.danceCamera = null;
+    this.danceCameraOwned = false;
     this.bgm.stop();
     this.emit('onAvatarUnload');
     this.motion?.detach();
@@ -1625,6 +1664,11 @@ export class Stage {
     this.expr.reset();
     this.director.reset();
     this.lipsync.setTalking(false);
+    this.contact?.dispose();
+    this.contact = undefined;
+    this.gestureProps?.dispose();
+    this.gestureProps = undefined;
+    this.gestureFace = undefined;
     if (this.modelRoot) {
       this.scene.remove(this.modelRoot);
       disposeGpu(this.modelRoot);
@@ -1645,6 +1689,7 @@ export class Stage {
     onOutcome?: (outcome: MotionOutcome) => void;
     /** 只有舞蹈才出配乐；其它动作即使传了 bgm 也不播。 */
     dance?: boolean;
+    followBones?: boolean;
   }) {
     // 用户主动播别的动作时，取消「到位停走路」的所有权
     if (url !== this.walkLocUrl) this.walkLocActive = false;
@@ -1653,6 +1698,8 @@ export class Stage {
       return Promise.resolve(false);
     }
     this.emit('onMotionWillPlay');
+    this.danceCamera = null;
+    this.danceCameraOwned = false;
     const gen = ++this.bgmGen;
     this.bgm.onEnded = null;
     const finish = () => {
@@ -1660,6 +1707,8 @@ export class Stage {
       this.bgm.onEnded = null;
       this.bgm.stop();
       this._danceLive = false;
+      this.danceCamera = null;
+      this.danceCameraOwned = false;
       if (opts?.camera && !this.reviewCameraActive) this.camRig.stopVmd();
       opts?.onEnded?.();
     };
@@ -1687,11 +1736,24 @@ export class Stage {
       releaseAvatarAction: this.avatar?.actionActive ? this.avatar.stopAction : undefined,
     }).then((ok) => {
       if (!ok) finish();
+      // Start while the rig blends into the first pose, not after a possibly
+      // low or travelling opening pose has already left the previous shot.
+      if (ok && gen === this.bgmGen && isDance && opts?.followBones && !opts.camera
+          && this.automaticFrame && !this.automaticFrame.move && !this.camSizeLock?.length
+          && !this.reviewCameraActive && !this.camRig.vmdPlaying && this.modelRoot && this.avatar
+          && this.motion.framingClip) {
+        this.danceCamera = createDanceCamera(this.modelRoot, this.avatar, this.camRig.headY,
+          this.motion.framingClip, this.automaticFrame.size, this.camera);
+        this.danceCameraOwned = !!this.danceCamera;
+        if (this.danceCamera) this.camRig.releasePreset();
+      }
       return ok;
     });
   }
 
   stopMotion(opts?: { keepCamera?: boolean }) {
+    this.danceCamera = null;
+    this.danceCameraOwned = false;
     this.danceRequest += 1;
     this.bgmGen += 1;
     this._danceLive = false;
@@ -2134,12 +2196,14 @@ export class Stage {
       return;
     }
     if (this.reviewCameraActive) return;
+    this.danceCamera = null;
     this.automaticFrame = null;
     this.camRig.playShot(this.clampCamSize(safeAutomaticShot(id)), instant, duration);
   }
 
   setReviewCameraActive(active: boolean) {
     this.reviewCameraActive = active;
+    if (active) this.danceCamera = null;
     this.automaticFrame = null;
     if (!active) {
       this.setReviewPosePaused(false);
@@ -2228,7 +2292,7 @@ export class Stage {
     return this.automaticFrame?.size;
   }
 
-  playAutomaticFraming(size: CamShotId, move?: CamShotId, idleMove?: IdleMoveKind, onChange?: (move?: CamShotId) => void, recovery = false, sameMotion = false) {
+  playAutomaticFraming(size: CamShotId, move?: CamShotId, idleMove?: IdleMoveKind, onChange?: (move?: CamShotId, size?: CamShotId) => void, recovery = false, sameMotion = false) {
     if (this.petMode || !this.camRig || this.reviewCameraActive) return;
     const now = Date.now();
     if (sameMotion && (!this.motion.reframePlayback || this.stand.isMoving)) return;
@@ -2256,6 +2320,19 @@ export class Stage {
   }
 
   private monitorAutomaticFraming(dt: number) {
+    const follow = this.danceCamera;
+    if (follow && this.automaticFrame && this._danceLive) {
+      if (this.reviewCameraActive || this.camSizeLock?.length || this.headAuditActive || this.camRig.driving) return;
+      follow.update(this.motion.previewTime.time, dt);
+      this.camera.position.copy(follow.position);
+      this.controls.target.copy(follow.target);
+      this.camera.lookAt(this.controls.target);
+      if (this.automaticFrame.size !== follow.size) {
+        this.automaticFrame.size = follow.size;
+        this.automaticFrame.onChange?.(undefined, follow.size);
+      }
+      return;
+    }
     this.framingElapsed += dt;
     if (this.framingElapsed < 0.1 || !this.modelRoot || this.petMode || this.reviewCameraActive || this.headAuditActive) return;
     const elapsed = this.framingElapsed;
@@ -2298,6 +2375,7 @@ export class Stage {
 
   playCameraVmd(url: string, opts?: { once?: boolean; review?: boolean; adapt?: boolean }) {
     if (this.petMode || this.camSizeLock?.length || (this.reviewCameraActive && !opts?.review)) return Promise.resolve();
+    this.danceCamera = null;
     this.automaticFrame = null;
     this.stand.placeXY(this.stand.x, this.stand.y);
     return this.camRig.playVmd(url, opts);
@@ -2320,6 +2398,7 @@ export class Stage {
   }
 
   stopCamera() {
+    this.danceCamera = null;
     this.automaticFrame = null;
     this.camRig.stopVmd();
     this.camRig.playShot('full');
@@ -2707,17 +2786,29 @@ export class Stage {
   }
 
   private renderScene() {
+    const seconds = this.motion.currentUrl ? this.motion.previewTime.time : 0;
+    this.contact?.update(this.keyLight, this.platform?.visible ? this.stand.radius : 4.5,
+      this.platform?.visible ? this.platformOpts.opacity : this.ground.visible ? 1 : 0);
     const tail = this.magnoliaMaterials?.tail;
     const cowlick = this.magnoliaMaterials?.cowlick;
     tail?.apply();
     cowlick?.apply();
+    let restoreContact: void | (()=>void)=undefined;
     try {
+      this.gestureProps?.update(this.motion.currentUrl, seconds);
+      if (this.gestureProps?.motion && this.expr.allowsGestureFace) {
+        this.gestureFace?.apply(this.gestureProps.motion, seconds * 30);
+      }
+      restoreContact=this.magnoliaMaterials?.garmentContact?.update(this.renderer);
       if (this.composer) this.composer.render();
       else {
         this.renderer.render(this.scene, this.camera);
         this.characterLighting.renderOutline(this.renderer, this.scene, this.camera);
       }
     } finally {
+      this.gestureProps?.restore();
+      if(typeof restoreContact === "function")restoreContact();
+      this.gestureFace?.restore();
       cowlick?.restore();
       tail?.restore();
     }
