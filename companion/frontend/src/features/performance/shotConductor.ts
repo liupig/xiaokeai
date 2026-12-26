@@ -80,6 +80,7 @@ export class ShotConductor {
 
   /** 保持当前动作，只从同资产和当前站位的过审镜头换景别。 */
   reframePlayingMotion() {
+    if (stage.danceCameraActive) return;
     const now = Date.now();
     if (now < this.nextMotionFramingCheck) return;
     this.nextMotionFramingCheck = now + 180;
@@ -182,7 +183,8 @@ export class ShotConductor {
     if (stage.director.state === 'thinking') return;
 
     const listening = stage.director.state === 'listening';
-    if (this.pendingAlone && stage.director.state === 'idle') {
+    if ((this.pendingAlone || (this.idleKind === 'chat' && stage.director.idleSeconds >= IDLE_CADENCE.aloneAfter))
+        && stage.director.state === 'idle') {
       this.setIdleMode('alone');
     }
     const kind = this.idleKind;
@@ -216,7 +218,8 @@ export class ShotConductor {
     this.holdUntil = now + (kind === 'alone' ? 3600 : 2000);
     const playMotionNow = wantMotion && !stage.motion.active && beat.actionKind !== 'none';
     // 普通动作末帧经常是素材烘焙的初始站姿，不能把它作为独处待机钉住。
-    const holdLast = playMotionNow && kind === 'alone' && beat.intents.includes('sit') && beat.actionKind === 'asset';
+    const holdLast = playMotionNow && kind === 'alone' && !beat.original
+      && beat.intents.includes('sit') && beat.actionKind === 'asset';
     if (playMotionNow && beat.assetName) this.lastIdleAsset = beat.assetName;
     if (playMotionNow) {
       this.lastIdleSat = beat.intents.includes('sit');
@@ -270,8 +273,9 @@ export class ShotConductor {
     const withIntent = intent
       ? repertoire.pick({ ...idle, intent, needAction: true })
       : null;
-    return withIntent
-      ?? repertoire.pick({ ...idle, needAction: true })
+    if (withIntent && withIntent.assetName !== this.lastIdleAsset) return withIntent;
+    return repertoire.pick({ ...idle, needAction: true })
+      ?? withIntent
       ?? repertoire.pick(idle);
   }
 
@@ -343,6 +347,7 @@ export class ShotConductor {
   /** 同一支舞内部自由切景别/运镜，不跳出这支舞支持的格子 */
   danceCut() {
     if (this.reviewLock || !this.danceAsset) return;
+    if (stage.danceCameraActive) return;
     if (!stage.motion.active) {
       if (stage.danceLive) return;
       this.endDance();

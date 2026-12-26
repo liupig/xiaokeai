@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import StagePanel from './StagePanel.vue';
 import { computed, ref, watch } from 'vue';
-import { NButton, NInput, NTabPane, NTabs } from 'naive-ui';
+import { NButton, NInput, NSelect, NTabPane, NTabs } from 'naive-ui';
 import { CAM_SHOTS } from '../../engine/camera';
 import { isAdvancedShot } from '../../engine/shotRules';
 import { stage, type StandSlot } from '../../engine/stage';
@@ -9,10 +9,12 @@ import type { ActionKey, CamShotId, EmotionKey } from '../../engine/types';
 import Live2DPanel from '../live2d/Live2DPanel.vue';
 import { applyEmotion, parseEmotionMap } from '../performance/emotionMap';
 import { isFramingCam } from '../performance/camLexicon';
+import { repertoire } from '../performance/repertoire';
 import { useAssetsStore } from '../../stores/assets';
 import { useCharacterStore } from '../../stores/character';
 import {
-  MOTION_CATS, isMotionRejected, motionReviewStatus, parseMotionCat, playAssetMotion, stripCatPrefix, type MotionCat,
+  MOTION_CATS, isMotionRejected, legacyMotion, motionCameraUrl, motionHint, motionReviewStatus, motionSearchText,
+  originalCollections, originalMotion, parseMotionCat, playAssetMotion, refinedDance, stripCatPrefix, type MotionCat,
 } from '../assets/motionMeta';
 import { api } from '../../api/client';
 import { motionTitle, t } from '../../i18n';
@@ -50,7 +52,18 @@ const currentEmotion = ref<EmotionKey>('neutral');
 const standSlot = ref<StandSlot>(stage.standSlot);
 const morphSearch = ref('');
 const motionSearch = ref('');
-const motionCat = ref<MotionCat>('idle');
+const motionCat = ref<MotionCat | 'original' | 'legacy' | 'refined'>('idle');
+const motionGroup = ref('');
+const usage = ref<'chat' | 'idle' | ''>('');
+function showOriginals(mode: typeof usage.value = '') {
+  motionCat.value = 'original';
+  usage.value = mode;
+  motionGroup.value = '';
+  motionSearch.value = '';
+}
+watch(motionCat, (next, prev) => {
+  if ((prev === 'original' || prev === 'refined') && next !== prev && /^#\d+$/.test(motionSearch.value)) motionSearch.value = '';
+});
 const activeMorphs = ref(new Set<string>());
 const currentMotion = ref('');
 
@@ -67,14 +80,68 @@ watch([isLive2D, supportsMotions], ([live2d, motions]) => {
   activeTab.value = live2d ? 'live2d' : motions ? 'motions' : 'morphs';
 }, { immediate: true });
 
+const originals = computed(() => assets.motions.filter(m => originalMotion(m))
+  .sort((a, b) => originalMotion(a)!.id - originalMotion(b)!.id));
+const legacy = computed(() => assets.motions.filter(m => legacyMotion(m))
+  .sort((a, b) => legacyMotion(a)!.index - legacyMotion(b)!.index));
+const refined = computed(() => assets.motions.filter(m => refinedDance(m))
+  .sort((a, b) => refinedDance(a)!.id - refinedDance(b)!.id));
+const originalGroups = computed(() => (['chat', 'idle'] as const).map(key => ({
+  key, label: t(key === 'chat' ? 'quick.chatMotions' : 'quick.idleMotions'),
+  rows: originals.value.filter(m => originalMotion(m)?.usage === key),
+})));
+const packRows = computed(() => motionCat.value === 'original'
+  ? originalGroups.value.find(g => g.key === usage.value)?.rows ?? originals.value
+  : motionCat.value === 'refined' ? refined.value
+  : motionCat.value === 'legacy' ? legacy.value : null);
+const groupOf = (m: { path: string }) => (originalMotion(m) ?? legacyMotion(m) ?? refinedDance(m))?.group;
+const groupOptions = computed(() => {
+  const counts = new Map<string, number>();
+  if (motionCat.value === 'original') {
+    for (const [name, ids] of originalCollections) {
+      const count = packRows.value?.filter(m => ids.has(originalMotion(m)!.id)).length;
+      if (count) counts.set(name, count);
+    }
+  }
+  for (const m of packRows.value ?? []) {
+    const key = groupOf(m);
+    if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [{ label: t('quick.allGroups'), value: '' },
+    ...Array.from(counts, ([value, count]) => ({ label: value + ' · ' + count, value }))];
+});
+watch(groupOptions, options => {
+  if (!options.some(o => o.value === motionGroup.value)) motionGroup.value = '';
+});
+watch(legacy, list => {
+  if (!list.length && motionCat.value === 'legacy') motionCat.value = 'idle';
+});
+watch(originals, list => {
+  if (!list.length && motionCat.value === 'original') motionCat.value = 'idle';
+});
+watch(refined, list => {
+  if (!list.length && motionCat.value === 'refined') motionCat.value = 'dance';
+});
+
 const groupedMotions = computed(() => {
-  const q = motionSearch.value.trim();
-  return assets.motions.filter((m) => {
-    if (parseMotionCat(m) !== motionCat.value) return false;
-    if (!q) return true;
-    return m.label.includes(q) || m.name.includes(q) || stripCatPrefix(m.label).includes(q);
+  const q = motionSearch.value.trim().toLowerCase();
+  return (packRows.value ?? assets.motions).filter((m) => {
+    if (!packRows.value && parseMotionCat(m) !== motionCat.value) return false;
+    if (packRows.value && motionGroup.value) {
+      const collection = motionCat.value === 'original' && originalCollections.get(motionGroup.value);
+      if (collection ? !collection.has(originalMotion(m)!.id) : groupOf(m) !== motionGroup.value) return false;
+    }
+    if (motionCat.value === 'original' && /^#\d+$/.test(q)) return originalMotion(m)?.id === Number(q.slice(1));
+    if (motionCat.value === 'refined' && /^#\d+$/.test(q)) return refinedDance(m)?.id === Number(q.slice(1));
+    return !q || motionSearchText(m).includes(q);
   });
 });
+
+function findOriginal(id: number | null | undefined) {
+  if (!id) return;
+  showOriginals();
+  motionSearch.value = '#' + id;
+}
 
 const catCounts = computed(() => {
   const c: Record<MotionCat, number> = { idle: 0, greet: 0, interact: 0, dance: 0 };
@@ -140,8 +207,14 @@ function togglePart(part: { label: string; visible: boolean }) {
 
 async function playMotion(name: string) {
   const motion = assets.motionByName(name);
-  if (!motion) return;
+  if (!motion || isMotionRejected(motion)) return;
   currentMotion.value = name;
+  if (refinedDance(motion) && !currentCamera.value && !motionCameraUrl(motion)) {
+    const size = repertoire.frameDancePreview(name, next => {
+      if (currentMotion.value === name) currentShot.value = next;
+    });
+    if (size) currentShot.value = size;
+  }
   await playAssetMotion(motion);
 }
 
@@ -230,6 +303,34 @@ async function removeMotion(m: { id: number; name: string; label: string }) {
               {{ t('cat.' + c.key) }} {{ catCounts[c.key] }}
             </n-button>
           </div>
+          <div v-if="originals.length || legacy.length || refined.length" class="morph-tools">
+            <n-button v-if="legacy.length" size="small" secondary
+                      :type="motionCat === 'legacy' ? 'primary' : 'default'"
+                      :aria-pressed="motionCat === 'legacy'" @click="motionCat = 'legacy'">
+              {{ t('quick.legacyMotions') }} {{ legacy.length }}
+            </n-button>
+            <n-button v-if="originals.length" size="small" secondary
+                      :type="motionCat === 'original' ? 'primary' : 'default'"
+                      :aria-pressed="motionCat === 'original'" @click="showOriginals()">
+              {{ t('quick.originalMotions') }} {{ originals.length }}
+            </n-button>
+            <n-select v-if="packRows" v-model:value="motionGroup" size="small"
+                      :options="groupOptions" :consistent-menu-width="false" />
+          </div>
+          <div v-if="originals.length || refined.length" class="cat-row original-usage">
+            <n-button v-for="g in originalGroups" :key="g.key" size="small" secondary
+                      :aria-pressed="motionCat === 'original' && usage === g.key"
+                      :type="motionCat === 'original' && usage === g.key ? 'primary' : 'default'"
+                      @click="showOriginals(g.key)">
+              {{ g.label }} {{ g.rows.length }}
+            </n-button>
+            <n-button v-if="refined.length" size="small" secondary
+                      :aria-pressed="motionCat === 'refined'"
+                      :type="motionCat === 'refined' ? 'primary' : 'default'"
+                      @click="motionCat = 'refined'; motionGroup = ''; motionSearch = ''">
+              {{ t('quick.refinedDances') }} {{ refined.length }}
+            </n-button>
+          </div>
           <div class="morph-tools">
             <n-input v-model:value="motionSearch" size="small" :placeholder="t('quick.searchMotion')" clearable />
             <n-button size="small" type="warning" secondary @click="stopMotion">{{ t('quick.stop') }}</n-button>
@@ -242,11 +343,15 @@ async function removeMotion(m: { id: number; name: string; label: string }) {
           <div v-if="!groupedMotions.length" class="empty">{{ t('quick.emptyMotion') }}</div>
           <div v-else class="motion-list">
             <div v-for="m in groupedMotions" :key="m.id" class="motion-item" :class="{ rejected: isMotionRejected(m) }">
-              <n-button class="motion-name" size="small" :title="m.label" :disabled="isMotionRejected(m)"
+              <n-button class="motion-name" size="small" :title="motionHint(m)" :disabled="isMotionRejected(m)"
                         :type="currentMotion === m.name ? 'primary' : 'default'"
                         :quaternary="currentMotion !== m.name"
                         @click="playMotion(m.name)">{{ settings.locale.reply === 'zh-CN' ? stripCatPrefix(m.label) : motionTitle(m.name, m.label) }}</n-button>
               <div class="motion-actions">
+                <n-button v-if="motionCat === 'legacy' && legacyMotion(m)?.original && originals.length"
+                          size="tiny" secondary @click="findOriginal(legacyMotion(m)?.original)">
+                  → #{{ legacyMotion(m)?.original }}
+                </n-button>
                 <n-button size="tiny" quaternary :type="motionReviewStatus(m) === 'approved' ? 'success' : 'default'"
                           @click="setReview(m, 'approved')">可用</n-button>
                 <n-button size="tiny" quaternary :type="isMotionRejected(m) ? 'error' : 'default'"
@@ -346,6 +451,7 @@ async function removeMotion(m: { id: number; name: string; label: string }) {
   background: var(--panel-card);
 }
 .motion-name { min-width: 0; justify-content: flex-start; }
+.motion-name.n-button--primary-type { background: var(--panel-accent); color: #292131; }
 .motion-actions { display: flex; align-items: center; }
 .motion-actions :deep(.n-button) { padding-inline: 4px; }
 
@@ -380,6 +486,7 @@ async function removeMotion(m: { id: number; name: string; label: string }) {
   gap: 4px;
   padding-top: 8px;
 }
+.original-usage { grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); }
 
 .hint-inline {
   font-size: 11px;

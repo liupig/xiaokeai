@@ -131,6 +131,13 @@ companion/assets/models/*
 companion/assets/motions/*
 !companion/assets/motions/.gitkeep
 !companion/assets/motions/README.txt
+# 项目自编的陪伴动作，外部导入的模型和动作仍在本地。
+!companion/assets/motions/xiaokeai-original/
+companion/assets/motions/xiaokeai-original/*
+!companion/assets/motions/xiaokeai-original/manifest.json
+!companion/assets/motions/xiaokeai-dance/
+companion/assets/motions/xiaokeai-dance/*
+!companion/assets/motions/xiaokeai-dance/manifest.json
 
 # 本地动作试验（系数预览），不进仓库；Blender 转换管线源码除外
 companion/motionlab/*
@@ -143,6 +150,33 @@ companion/motionlab/*
 !companion/motionlab/test_blender_pipeline.py
 !companion/motionlab/validate_mixamo_pack.mjs
 !companion/motionlab/README.md
+!companion/motionlab/originals/
+!companion/motionlab/review06/
+!companion/motionlab/review07/
+!companion/motionlab/review08/
+!companion/motionlab/review09/
+!companion/motionlab/review10/
+!companion/motionlab/review11/
+!companion/motionlab/review12/
+!companion/motionlab/review13/
+!companion/motionlab/review14/
+!companion/motionlab/review15/
+!companion/motionlab/review16/
+!companion/motionlab/review17/
+!companion/motionlab/review18/
+!companion/motionlab/review19/
+!companion/motionlab/review20/
+!companion/motionlab/review21/
+!companion/motionlab/review22/
+!companion/motionlab/review23/
+!companion/motionlab/review24/
+!companion/motionlab/review25/
+!companion/motionlab/review26/
+!companion/motionlab/review27/
+!companion/motionlab/review28/
+!companion/motionlab/review29/
+!companion/motionlab/review30/
+!companion/motionlab/review31/
 companion/tools/
 companion/assets/audio/*
 !companion/assets/audio/.gitkeep

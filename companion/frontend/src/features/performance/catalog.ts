@@ -4,6 +4,7 @@
 import type { CamShotId, EmotionKey } from '../../engine/types';
 import type { ExprKind, Intent } from './lexicon';
 import { compatibleExpr } from './lexicon';
+import { gestureCue } from './gestureChoice';
 
 export type { ExprKind, Intent };
 export { INTENTS } from './lexicon';
@@ -17,15 +18,15 @@ export function inferIntents(user: string, assistant: string): Intent[] {
   const t = `${user}\n${assistant}`;
   const hit: Intent[] = [];
   const add = (i: Intent) => { if (!hit.includes(i)) hit.push(i); };
+  const cue = gestureCue(t);
+  if (cue) add(cue.intent);
 
   if (/你好|您好|早上好|晚上好|嗨|哈喽|hello|hi\b|在吗|见面/i.test(t)) add('greet');
-  if (/谢谢|感谢|好棒|厉害|优秀/.test(t)) add('bow');
-  if (/比心|爱你|喜欢你|心动/.test(t)) add('heart');
-  if (/亲|飞吻|mua/i.test(t)) add('kiss');
+  if (/谢谢|感谢/.test(t)) add('bow');
   if (/害羞|不好意思|脸红|耳尖/.test(t)) add('shy');
   if (/俏皮|坏笑|逗你|调皮|偷笑/.test(t)) add('tease');
   if (/难过|伤心|不开心|哭|委屈|安慰/.test(t)) add('comfort');
-  if (/坐|坐下|休息一下/.test(t)) add('sit');
+  if (/坐下|坐着|坐一会|请坐/.test(t)) add('sit');
   if (/为什么|怎么|吗[？?]|呢[？?]|想一想|让我想/.test(t)) add('think');
   if (/歪头|脑袋一歪|侧头|蹭了蹭|凑近|掌心|贴过来/.test(t)) add('cute');
   if (/点头|对的|嗯嗯|好的|可以/.test(assistant) && hit.length === 0) add('nod');
@@ -74,7 +75,7 @@ export function exprKindsFor(mood: EmotionKey, intensity: number, intents: Inten
 
 /** 说话中允许的手势：幅度小、不换站位，才不会和口型打架 */
 export const SPEAK_SAFE: Intent[] = [
-  'nod', 'shake', 'think', 'look', 'talk', 'tease', 'shy', 'cute', 'greet',
+  'nod', 'shake', 'think', 'look', 'talk', 'tease', 'shy', 'cute', 'greet', 'heart', 'clap', 'comfort',
 ];
 
 export function isSpeakSafeMotion(m: { name: string; label: string }) {
@@ -112,7 +113,6 @@ export function isNarrative(text: string, lines: string[]): boolean {
   return /笑话|故事|说是有个|有个书生|结果|然后呢|路过|没想到|谁知/.test(text);
 }
 
-const SPECIAL_LINE = /小声|悄悄话|飞吻|mua|比心|亲一个|亲亲/i;
 const TWIST_LINE = /结果|没想到|居然|谁知|哪知|原来是|脸都黑/;
 
 /** 单句选角：根据这一句的语气，而不是整段心情乱叠 */
@@ -124,13 +124,17 @@ export function analyzeLine(text: string, mood: EmotionKey): LineCast {
   let motion: Intent | null = null;
   let lineMood: EmotionKey | undefined;
   let intensity = bang ? 0.82 : 0.62;
+  const cue = gestureCue(t);
+  if (cue?.intent === 'heart' || cue?.intent === 'kiss') {
+    const kiss = cue.intent === 'kiss';
+    return { kinds: compatibleExpr(['blush', kiss ? 'wink' : 'heartEye']), motion: cue.intent,
+      intensity: .8, mood: 'happy', special: true };
+  }
 
   if (/哈哈|呵呵|嘿嘿|咯咯/.test(t)) {
     add('smile'); add('sparkle'); motion = 'cute'; lineMood = 'happy'; intensity = 0.88;
   } else if (/害羞|不好意思|脸红|讨厌啦|才不告诉/.test(t)) {
     add('blush'); add('wink'); motion = 'shy'; lineMood = 'happy'; intensity = 0.78;
-  } else   if (/喜欢你|爱你|想你|心动|比心/.test(t)) {
-    add('blush'); add('heartEye'); motion = 'heart'; lineMood = 'happy';
   } else if (/别难过|没事|我陪|心疼|委屈/.test(t)) {
     add('sadEye'); motion = 'comfort'; lineMood = 'sad'; intensity = 0.7;
   } else if (/唉|可惜|难过|伤心/.test(t)) {
@@ -160,17 +164,8 @@ export function analyzeLine(text: string, mood: EmotionKey): LineCast {
     intensity = bang ? 0.7 : 0.58;
   }
 
-  const special = SPECIAL_LINE.test(t);
-  if (/小声|悄悄/.test(t)) {
-    add('blush');
-    return { kinds: compatibleExpr(kinds), motion: 'shy', intensity: 0.7, mood: lineMood, special: true, cam: 'close' };
-  }
-  if (/飞吻|mua|亲一个/.test(t)) {
-    add('blush'); add('wink');
-    return { kinds: compatibleExpr(kinds), motion: 'kiss', intensity: 0.8, mood: 'happy', special: true, cam: 'close' };
-  }
-
-  return { kinds: compatibleExpr(kinds), motion, intensity, mood: lineMood, special };
+  if (cue) motion = cue.intent;
+  return { kinds: compatibleExpr(kinds), motion, intensity, mood: lineMood, special: !!cue };
 }
 
 /** 整段回复编排：长叙述只铺一条主情绪，节拍句才加动作 */
@@ -200,7 +195,7 @@ export function planTurn(full: string, mood: EmotionKey): TurnPlan {
       continue;
     }
 
-    if (narrative && (twist || last)) {
+    if (narrative && !cast.special && (twist || last)) {
       if (last && i > 0 && TWIST_LINE.test(lines[i - 1]) && !/哈哈|嘿嘿/.test(text)) {
         beats.push({ text, kinds: ['smile'], motion: null, intensity: 0.72, mood: 'happy' });
         continue;

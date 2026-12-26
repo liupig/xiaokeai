@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="file">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>动作审片室 · 小可爱 06</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%236454e7'/%3E%3Cpath d='M15 10L31 20L15 30Z' fill='white'/%3E%3C/svg%3E">
+<style>/*APP_STYLE*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="brand" x2="1" y2="1"><stop stop-color="#8676ff"/><stop offset="1" stop-color="#4a3dd0"/></linearGradient></defs>
+      <rect width="40" height="40" rx="12" fill="url(#brand)"/>
+      <path d="M9 13Q9 10 12 11L25 19Q27 20 25 22L12 30Q9 31 9 28Z" fill="white" opacity=".45"/>
+      <path d="M15 12Q15 9 18 10.5L31 18.5Q33 20 31 21.5L18 29.5Q15 31 15 28Z" fill="white"/>
+      <path d="m28 6 .9 2.9L32 10l-3.1 1.1L28 14l-1.1-2.9L24 10l2.9-1.1Z" fill="#e8e4ff"/>
+    </svg>
+    <h1>动作审片室</h1><span class="edition">小可爱 06</span>
+  </div>
+  <div class="progress-block" title="完整播完一段后计入已看，标记和观看进度分开保存">
+    <div class="overall"><span>已看</span> <b id="seenCount">0</b><span id="grandTotal"></span></div>
+    <progress id="overallProgress" max="283" value="0" aria-label="已看进度"></progress>
+  </div>
+  <div class="tools">
+    <button id="help" class="icon-btn" title="快捷键与保存说明" aria-label="快捷键与保存说明"><i data-i="keyboard"></i></button>
+    <div class="export-box">
+      <button id="export" class="main-export" title="导出带时间点和备注的标记清单"><i data-i="download"></i>导出标记</button>
+      <button id="more" class="more" title="更多操作" aria-label="更多操作" aria-controls="menu" aria-expanded="false"><i data-i="chevron"></i></button>
+      <div id="menu" class="menu" hidden>
+        <button id="txtExport"><i data-i="text"></i>导出文字清单</button>
+        <button id="backup"><i data-i="download"></i>备份全部进度</button>
+        <button id="import"><i data-i="upload"></i>导入标记或进度</button>
+        <button id="instructions"><i data-i="help"></i>查看使用说明</button>
+      </div>
+      <input id="importFile" type="file" hidden accept="application/json,.json">
+    </div>
+  </div>
+</header>
+<main>
+  <section class="work">
+    <div class="viewer" id="viewer">
+      <div class="stage" id="stage">
+        <video id="screen" playsinline muted preload="auto" disablepictureinpicture aria-label="动作视频，点击播放或暂停"></video>
+        <div class="heading">
+          <div class="eyebrow"><span id="clipId"></span><span id="clipType"></span></div>
+          <h2 id="clipTitle"></h2>
+          <span class="trial" id="trial" hidden>支撑试验</span>
+        </div>
+        <button id="expand" class="icon-btn" title="切换全屏" aria-label="切换全屏"><i data-i="expand"></i></button>
+        <div class="details">
+          <button id="about" aria-expanded="false" aria-controls="direction"><i data-i="info"></i>编排说明</button>
+          <div id="direction" hidden></div>
+        </div>
+        <button class="flag-overlay" id="fullscreenFlag" title="标记问题"><i data-i="flag"></i><span>标记问题</span></button>
+        <div id="statusPanel" class="stage-alert" hidden>
+          <strong id="statusTitle"></strong><span id="statusText"></span><button id="statusAction"></button>
+        </div>
+      </div>
+      <div class="deck">
+        <div class="scrub">
+          <input type="range" aria-label="播放进度" id="seek" min="0" max="1" step="0.001" value="0">
+          <button hidden id="marker" aria-label="跳到标记时间"></button>
+        </div>
+        <div class="controls">
+          <div class="transport">
+            <button id="prev" class="icon-btn" title="上一个（←）" aria-label="上一个"><i data-i="prev"></i></button>
+            <button id="play" class="play" title="播放（空格）" aria-label="播放"><i data-i="play"></i></button>
+            <button id="next" class="icon-btn" title="下一个（→）" aria-label="下一个"><i data-i="next"></i></button>
+          </div>
+          <div class="time"><b id="elapsed">0:00.0</b><span>/</span><span id="duration">0:00.0</span></div>
+          <div class="play-options">
+            <button id="restart" class="icon-btn" title="从头重播（R）" aria-label="从头重播"><i data-i="restart"></i></button>
+            <label class="select speed"><select aria-label="播放速度" id="speed">
+              <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1.0×</option>
+              <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option>
+            </select><i data-i="chevron"></i></label>
+            <label class="select mode"><i data-i="queue" id="modeIcon"></i><select id="mode" aria-label="播放方式">
+              <option value="auto">顺序连播</option><option value="repeat">单段循环</option><option value="one">播完暂停</option>
+            </select><i data-i="chevron"></i></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="feedback" aria-label="标记和备注">
+      <div class="feedback-main">
+        <button id="flag" class="flag-main" aria-pressed="false" title="标记后自动暂停，再点可撤销（F）"><i data-i="flag"></i><span id="flagLabel">标记问题</span><kbd>F</kbd></button>
+        <label class="note-box"><i data-i="pen"></i><input type="text" id="note" aria-label="修改意见" maxlength="500" placeholder="写下修改意见，输入后自动标记…"></label>
+      </div>
+      <div id="tags" class="tags" aria-label="快捷问题标签"></div>
+    </section>
+    <footer><span id="saveState" role="status"></span><span><i data-i="shield"></i>独立审片，不影响系统默认动作</span></footer>
+  </section>
+  <aside aria-label="动作列表">
+    <nav id="tabs" aria-label="审片状态">
+      <button data-filter="all" aria-pressed="true">全部 <span id="nAll">283</span></button>
+      <button data-filter="unseen" aria-pressed="false">未看 <span id="nUnseen">283</span></button>
+      <button data-filter="flagged" aria-pressed="false"><i data-i="flag"></i>已标记 <span id="nFlagged">0</span></button>
+    </nav>
+    <div class="filters">
+      <label class="search-box"><i data-i="search"></i><input type="search" id="search" placeholder="搜索动作名称、编号或备注" aria-label="搜索动作名称、编号或备注" autocomplete="off"></label>
+      <div id="groups" aria-label="动作类别">
+        <button data-group="全部" aria-pressed="true">全部</button>
+        <button data-group="对话" aria-pressed="false">对话</button>
+        <button data-group="闲置" aria-pressed="false">闲置</button>
+        <button data-group="比心" aria-pressed="false">比心</button>
+        <button data-group="坐姿备选" aria-pressed="false">坐姿备选</button>
+      </div>
+    </div>
+    <div id="list" role="list" aria-label="播放列表"></div>
+    <div id="endList"><span id="listCount"></span><button id="fromStart" title="按当前列表从头播一遍"><i data-i="play"></i>从头连播</button><button id="locate" title="显示当前动作"><i data-i="locate"></i>定位当前</button></div>
+  </aside>
+</main>
+<div id="toast" role="status" hidden><span></span><button id="undo" hidden>撤销</button></div>
+<dialog id="guide">
+  <div class="dialog-title"><h2>审片说明</h2><button class="icon-btn" id="closeGuide" aria-label="关闭说明"><i data-i="close"></i></button></div>
+  <p>点击播放可按列表顺序看完一轮。列表包含 264 个主动作和 19 个坐姿备选。S 开头的编号是备选，标记单独保存。</p>
+  <div class="keys"><span><kbd>空格</kbd>播放或暂停</span><span><kbd>F</kbd>标记或取消</span><span><kbd>←</kbd><kbd>→</kbd>切换动作</span><span><kbd>R</kbd>从头重播</span></div>
+  <p>点击问题标签或填写备注也能标记当前时刻。点击进度条上的小旗可回到该时刻。列表右侧的小旗可以补标刚刚播过的动作。</p>
+  <p id="storageInfo"></p>
+  <p>仅播放第六版预览视频。这里的操作不会更改小可爱的默认动作、随机播放设置或动作文件。</p>
+</dialog>
+<script type="application/json" id="clips">__CLIPS__</script>
+<script>/*APP_SCRIPT*/</script>
+</body>
+</html>

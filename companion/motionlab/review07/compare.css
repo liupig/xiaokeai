@@ -1,0 +1,34 @@
+.takebar,.compare-tools,.take-title,.view-switch{display:flex;align-items:center}
+.takebar{gap:12px;padding:14px 20px;background:#fff;justify-content:space-between;border-bottom:1px solid #d7ddea}
+.take-title{gap:10px;min-width:0}
+.take-title h2{font-size:clamp(16px,1.4vw,22px);line-height:1.5;font-weight:680;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.take-title #clipId{background:var(--pale);font-weight:700;flex:none}
+.compare-tools{gap:5px;flex:none}
+.compare-tools button{font-size:.845rem;padding:8px 12px;color:#566077;border-radius:9px;font-weight:550}
+.compare-tools button:hover{color:var(--blue);background:var(--pale)}
+.view-switch{margin-left:6px;padding:3px;background:#eff1f7;border-radius:11px}
+.view-switch button{padding:6px 14px}
+.view-switch button[aria-pressed=true]{color:var(--blue-2);background:#fff;box-shadow:0 1px 5px #2836551f;font-weight:650}
+.stage{display:grid;place-items:center;container-type:size;isolation:isolate;background:#e5e9ef}
+.stage::after{display:none}
+.pair{width:min(100cqw,200cqh);aspect-ratio:2;position:relative;overflow:hidden}
+.pair video{height:200%;width:100%;object-fit:fill;top:0;left:0;bottom:auto;right:auto}
+.pair.detail video{top:calc(-100% - 1px);height:calc(200% + 1px)}
+.stage::before{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:#ffffffd9;z-index:1;pointer-events:none}
+.take-label{position:absolute;left:16px;top:16px;padding:5px 10px;line-height:1.45;letter-spacing:.03em;border-radius:8px;background:#ffffffed;color:#525e74;pointer-events:none;font-weight:600;font-size:.82rem;z-index:1}
+.take-label.new{left:calc(50% + 16px);color:#493dc3;background:#f6f4ff}
+#groups button{padding-inline:7px}
+#expand{top:12px;right:14px}
+.details{bottom:12px;left:15px}
+#clipType{display:none}
+.viewer:fullscreen .stage{height:auto;flex:1}
+@media(max-width:1140px){.compare-tools button{font-size:.8rem;padding:6px 8px}.takebar{padding:12px}}
+@media(max-width:720px){
+ .takebar{gap:7px;align-items:stretch;flex-direction:column;padding:10px 13px}
+ .take-title h2{font-size:17px}.view-switch{margin-left:auto}
+ .compare-tools button{font-size:13px;padding:6px 9px}
+ .stage{min-height:0;height:calc(46vw + 86px)}
+ .take-label{left:9px;top:9px;font-size:12px;padding:4px 7px}.take-label.new{left:calc(50% + 9px)}
+ .stage #expand{top:6px;right:7px}.details{left:10px;bottom:6px}
+ #groups button{white-space:nowrap;font-size:12px;padding-inline:4px}
+}

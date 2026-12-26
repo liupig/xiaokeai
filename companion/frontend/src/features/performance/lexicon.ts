@@ -5,7 +5,7 @@
 import type { AssetItem } from '../../api/client';
 import { WINK_MORPH } from '../../engine/expression';
 import type { EmotionKey } from '../../engine/types';
-import { parseMotionCat } from '../assets/motionMeta';
+import { originalMotion, parseMotionCat } from '../assets/motionMeta';
 
 export type Intent =
   | 'greet' | 'nod' | 'shake' | 'think' | 'shy' | 'heart'
@@ -154,6 +154,20 @@ export function classifyMotion(m: AssetItem): MotionCard {
     };
   };
 
+  const original = originalMotion(m);
+  if (original) {
+    // A nod and a head shake must never be interchangeable during dialogue.
+    const intent = INTENTS.find(key => key === original.intent);
+    if (intent && original.minDist in DIST_RANK) {
+      return base({
+        meaning: original.title, tags: [intent], when: original.cue,
+        stance: intent === 'sit' ? 'sit' : original.posture ? 'locomote' : 'stand',
+        speakSafe: original.speakSafe, chainable: !original.loop && !original.posture && !original.props.length,
+        loop: original.loop, switchRule: original.posture ? 'cut' : 'blend',
+        minDist: original.minDist as Distance, maxDist: original.posture ? 'long' : 'full',
+      });
+    }
+  }
   if (/走路|walk.*\.(?:vmd|fbx|xkmotion)/i.test(t) && !/挥手|wave/i.test(t)) {
     return base({
       meaning: '走路循环', tags: ['walk'], when: '走位、展示走路',

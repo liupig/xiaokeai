@@ -392,7 +392,7 @@ export class Orchestrator {
     else if (title) motion = tagged && matches.includes(tagged) ? tagged : undefined;
     else motion = sampleDance(dances, m => m.name, 'open');
     if (!motion) return false;
-    const beat = repertoire.allowsAsset(motion.name)
+    const beat = repertoire.closestDanceShot(motion.name) ?? (repertoire.allowsAsset(motion.name)
       ? repertoire.pick({
           dancing: true,
           assetName: motion.name,
@@ -400,7 +400,7 @@ export class Orchestrator {
           preferStand: stage.standSlot,
           varyCam: true,
         }) ?? repertoire.pick({ assetName: motion.name, allowWalk: true, varyCam: true })
-      : null;
+      : null);
     if (this.launchDance(beat)) return true;
     return this.launchDanceAsset(motion);
   }

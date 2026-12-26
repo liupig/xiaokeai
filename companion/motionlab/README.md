@@ -1,4 +1,12 @@
-# 无头 Blender Mixamo → VMD 转换管线
+# 小可爱动作制作
+
+正式动作放在项目的 [assets/motions](../assets/motions/) 下。两套库各自保留一份清单，每个编号只对应一个定稿文件。
+
+- [日常动作记录表](../docs/motions/小可爱原创动作记录表.md) 收录 197 个对话互动和 67 个闲置待机动作，文件在 [xiaokeai-original](../assets/motions/xiaokeai-original/)。
+- [舞蹈记录表](../docs/motions/小可爱舞蹈动作记录表.md) 收录 3 支原创短舞和 31 支翻跳改编，文件在 [xiaokeai-dance](../assets/motions/xiaokeai-dance/)。表内另列原库舞蹈供查阅。
+- [校验、迁移和编排说明](originals/README.md) 介绍两套库的校验和导出方法。保留本机的 `annotations/` 目录可追溯审片意见与选舞记录。旧审片网页依赖当时的临时素材，已停止使用。
+
+## 无头 Blender Mixamo → VMD 转换管线
 
 独立的 Python 模块，不依赖 `frontend/src/engine/mixamo.ts` 或 `.xkmotion`。Blender 和插件只安装在项目 `tools/` 下，不写系统目录、不需要管理员权限，也不会打开 Blender 界面。
 

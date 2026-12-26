@@ -1,0 +1,3721 @@
+{
+ "version": 18,
+ "checked": "2026-12-24",
+ "list": [
+  {
+   "key": "BV1KJ411K7KT",
+   "name": "芒种",
+   "cat": "国风",
+   "form": "镜面练习",
+   "prime": 1,
+   "tips": "对照编舞者镜面版与分段教学，重点看翻腕接移步和肩颈的余韵。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1KJ411K7KT/",
+     "platform": "哔哩哔哩",
+     "author": "Ticki白小白",
+     "date": "2019-09-10",
+     "sec": 182,
+     "part": null,
+     "label": "编舞者 · 镜面加长版",
+     "views": 493484
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1zE411T75b/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "安宁子儿",
+     "date": "2020-03-10",
+     "sec": 177,
+     "part": 1,
+     "label": "翻跳示范",
+     "views": 427450
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1zE411T75b/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "安宁子儿",
+     "date": "2020-03-10",
+     "sec": 2133,
+     "part": 2,
+     "label": "动作分解 · 第一部分",
+     "views": 427450
+    }
+   ]
+  },
+  {
+   "key": "BV19h411E7m7",
+   "name": "FLOWER",
+   "cat": "女团与独舞",
+   "form": "固定机位",
+   "prime": 2,
+   "tips": "先按单人固定机位看完整动线，再核双手开花的指缝、腕距和停顿。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV19h411E7m7/",
+     "platform": "哔哩哔哩",
+     "author": "一只小熊猫Panda",
+     "date": "2023-04-21",
+     "sec": 142,
+     "part": null,
+     "label": "单人固定机位 · 一镜到底",
+     "views": 58698
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=4XZz3WXRw0A",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2023-04-05",
+     "sec": null,
+     "part": null,
+     "label": "原版舞蹈表演",
+     "views": 224107465
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=gDPgwoKLW-Y",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "Lisa Rhee · 分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV12x411a7Z7",
+   "name": "桃源恋歌",
+   "cat": "日系舞",
+   "form": "全段示范",
+   "prime": 3,
+   "tips": "第一段常速、第四段慢速。用同一套编排比对绕腕、换脚和转身收势。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV12x411a7Z7/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "紫嘉儿",
+     "date": "2017-06-10",
+     "sec": 225,
+     "part": 1,
+     "label": "常速完整示范",
+     "views": 790820
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV12x411a7Z7/?p=4",
+     "platform": "哔哩哔哩",
+     "author": "紫嘉儿",
+     "date": "2017-06-10",
+     "sec": 335,
+     "part": 4,
+     "label": "慢速完整示范",
+     "views": 790820
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV12x411a7Z7/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "紫嘉儿",
+     "date": "2017-06-10",
+     "sec": 1771,
+     "part": 2,
+     "label": "动作分解 · 第一部分",
+     "views": 790820
+    }
+   ]
+  },
+  {
+   "key": "BV13N411m7nT",
+   "name": "Super Shy",
+   "cat": "女团与独舞",
+   "form": "全段示范",
+   "prime": 4,
+   "tips": "单人全曲配组合固定机位，第四段专讲甩手。小碎步要稳住脚跟。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV13N411m7nT/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "雪蕾豆",
+     "date": "2023-07-08",
+     "sec": 157,
+     "part": 1,
+     "label": "全曲翻跳 · 横屏",
+     "views": 1120260
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=qsHvdRA0a6o",
+     "platform": "YouTube",
+     "author": "NewJeans",
+     "date": "2023-07-10",
+     "sec": null,
+     "part": null,
+     "label": "NewJeans · 固定机位",
+     "views": 8270527
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV13N411m7nT/?p=4",
+     "platform": "哔哩哔哩",
+     "author": "雪蕾豆",
+     "date": "2023-07-08",
+     "sec": 821,
+     "part": 4,
+     "label": "甩手部分详解",
+     "views": 1120260
+    }
+   ]
+  },
+  {
+   "key": "BV1bz4y1y7LL",
+   "name": "燕无歇",
+   "cat": "国风",
+   "form": "镜面练习",
+   "prime": 5,
+   "tips": "用编舞者版本核对方向，注意手肘带腕的弧线和手靠近脸时的距离。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1bz4y1y7LL/",
+     "platform": "哔哩哔哩",
+     "author": "Ticki白小白",
+     "date": "2020-11-24",
+     "sec": 173,
+     "part": null,
+     "label": "编舞者 · 镜面练习室",
+     "views": 588651
+    },
+    {
+     "url": "https://www.douyin.com/video/6902716747099540751",
+     "platform": "抖音",
+     "author": "杨豆豆SmiLe",
+     "date": "2020-12-05",
+     "sec": null,
+     "part": null,
+     "label": "中国风爵士完整版",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/6899793220968910095",
+     "platform": "抖音",
+     "author": "✨白小白✨",
+     "date": "2020-11-27",
+     "sec": null,
+     "part": null,
+     "label": "镜面分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV1feS4YME8o",
+   "name": "Whiplash",
+   "cat": "女团与独舞",
+   "form": "全段示范",
+   "prime": 6,
+   "tips": "宁宁位全曲原速和数拍版可对齐。另一条为柳智敏位，避免中途换人。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1feS4YME8o/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "年糕LLx",
+     "date": "2024-10-29",
+     "sec": 183,
+     "part": 1,
+     "label": "宁宁位 · 全曲原速",
+     "views": 548034
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=4hAdcenQWqU",
+     "platform": "YouTube",
+     "author": "aespa",
+     "date": "2024-10-23",
+     "sec": null,
+     "part": null,
+     "label": "aespa · 原团练习室",
+     "views": 14382521
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1feS4YME8o/?p=7",
+     "platform": "哔哩哔哩",
+     "author": "年糕LLx",
+     "date": "2024-10-29",
+     "sec": 265,
+     "part": 7,
+     "label": "宁宁位 · 全曲数拍",
+     "views": 548034
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV18eykYdEfv/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "Dee镝镝",
+     "date": "2024-10-24",
+     "sec": 182,
+     "part": 2,
+     "label": "柳智敏位 · 原速同屏",
+     "views": 74939
+    }
+   ],
+   "trend": {
+    "label": "2024 · 年度热舞盘点",
+    "url": "https://www.youtube.com/watch?v=-8J8Q1ue60Y"
+   }
+  },
+  {
+   "key": "BV1mC4y1H77B",
+   "name": "有点甜",
+   "cat": "华语甜舞",
+   "form": "示范加教学",
+   "prime": 7,
+   "tips": "两条都是安崎位。先核对主舞手势，再用镜面教学看换重心。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1mC4y1H77B/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "酒酿CC",
+     "date": "2020-05-15",
+     "sec": 167,
+     "part": 1,
+     "label": "安崎位翻跳",
+     "views": 4967
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1mC4y1H77B/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "酒酿CC",
+     "date": "2020-05-15",
+     "sec": 1346,
+     "part": 2,
+     "label": "镜面教学",
+     "views": 4967
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1et4y1y7C5",
+     "platform": "哔哩哔哩",
+     "author": "Cc莓莓",
+     "date": "2020-06-07",
+     "sec": 118,
+     "part": null,
+     "label": "安崎位 · 另一版翻跳",
+     "views": 7807
+    }
+   ]
+  },
+  {
+   "key": "7243014470698552611",
+   "name": "寄明月",
+   "cat": "国风",
+   "form": "镜面翻跳",
+   "prime": 8,
+   "tips": "SING 有练习室和动作教程。转扇要单独绑定道具，先验握柄和袖口。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7243014470698552611",
+     "platform": "抖音",
+     "author": "小石小石",
+     "date": "2023-06-10",
+     "sec": null,
+     "part": null,
+     "label": "SING 版 · 镜面完整翻跳",
+     "views": null
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1rx411u759/",
+     "platform": "哔哩哔哩",
+     "author": "SING女团",
+     "date": "2017-10-09",
+     "sec": 232,
+     "part": null,
+     "label": "原团双色扇练习室",
+     "views": 4515016
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1Ax411576w/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "SING女团",
+     "date": "2017-11-24",
+     "sec": 592,
+     "part": 1,
+     "label": "原团主要动作教学",
+     "views": 759836
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1R7zUYAE5s/",
+     "platform": "哔哩哔哩",
+     "author": "-盖盖吖",
+     "date": "2024-12-03",
+     "sec": 156,
+     "part": null,
+     "label": "转扇子专项教学",
+     "views": 1177129
+    }
+   ],
+   "trend": {
+    "label": "2017 · 流行舞回顾",
+    "url": "https://www.sohu.com/a/217930431_561887"
+   }
+  },
+  {
+   "key": "BV1qk4y1d7Kt",
+   "name": "WANNABE",
+   "cat": "女团与独舞",
+   "form": "全段示范",
+   "prime": 9,
+   "tips": "用单人全曲确定动线，再看原团肩部节奏，检查肩线和颈部是否互相牵扯。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1qk4y1d7Kt",
+     "platform": "哔哩哔哩",
+     "author": "李跳跳没油楽",
+     "date": "2020-03-27",
+     "sec": 192,
+     "part": null,
+     "label": "单人全曲翻跳",
+     "views": 21530
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=G_Lhkhxl8BU",
+     "platform": "YouTube",
+     "author": "ITZY",
+     "date": "2020-03-11",
+     "sec": null,
+     "part": null,
+     "label": "ITZY · 原团练习室",
+     "views": 103178274
+    }
+   ]
+  },
+  {
+   "key": "BV1kTM9zdEtT",
+   "name": "青花瓷",
+   "cat": "国风",
+   "form": "全段示范",
+   "prime": 10,
+   "tips": "主参考与口令教学均为金晨舞台版，另有两套改编。重点看腰身和指尖。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1kTM9zdEtT/",
+     "platform": "哔哩哔哩",
+     "author": "一丝甜啾啾",
+     "date": "2025-07-12",
+     "sec": 199,
+     "part": null,
+     "label": "金晨舞台版翻跳",
+     "views": 15566
+    },
+    {
+     "url": "https://www.douyin.com/video/7454168185374346496",
+     "platform": "抖音",
+     "author": "艺禾中国舞（婷婷老师）",
+     "date": "2024-12-30",
+     "sec": null,
+     "part": null,
+     "label": "金晨版 · 口令教学",
+     "views": null
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV13qeHeoEC3/",
+     "platform": "哔哩哔哩",
+     "author": "Kim金閃閃",
+     "date": "2024-08-15",
+     "sec": 144,
+     "part": null,
+     "label": "古典舞 · 完整版",
+     "views": 112981
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1rs411h7ix/",
+     "platform": "哔哩哔哩",
+     "author": "TranScend全盛舞蹈工作室",
+     "date": "2017-01-17",
+     "sec": 1310,
+     "part": null,
+     "label": "白小白编舞 · 镜面分解",
+     "views": 108816
+    }
+   ]
+  },
+  {
+   "key": "BV1HV4y1Y79G",
+   "name": "这么可爱真是抱歉",
+   "cat": "日系舞",
+   "form": "单人翻跳",
+   "prime": 11,
+   "tips": "第一段为竖屏单人。核对手指靠脸的距离和手势结束后的回弹。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1HV4y1Y79G/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "蓝色系同学",
+     "date": "2023-08-12",
+     "sec": 148,
+     "part": 1,
+     "label": "竖屏单人版",
+     "views": 616
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=_UGhg0m10xA",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "みこ · 原编舞展示",
+     "views": null
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1XY411y7HN/",
+     "platform": "哔哩哔哩",
+     "author": "=咬人猫=",
+     "date": "2023-01-13",
+     "sec": 91,
+     "part": null,
+     "label": "咬人猫 · 另一版翻跳",
+     "views": 3524581
+    }
+   ]
+  },
+  {
+   "key": "BV1v7411M76w",
+   "name": "睫毛弯弯",
+   "cat": "华语甜舞",
+   "form": "全段示范",
+   "prime": 12,
+   "tips": "首段是时代少年团的全曲版本，另附原版教学，选定一套再拆动作。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1v7411M76w/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "羽轶梓喵XD",
+     "date": "2020-02-24",
+     "sec": 229,
+     "part": 1,
+     "label": "时代少年团版 · 原速全曲",
+     "views": 1963222
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1v7411M76w/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "羽轶梓喵XD",
+     "date": "2020-02-24",
+     "sec": 201,
+     "part": 2,
+     "label": "前奏分解",
+     "views": 1963222
+    },
+    {
+     "url": "https://jingxuan.douyin.com/m/video/7203620641675709757",
+     "platform": "抖音",
+     "author": "克里斯不关门",
+     "date": "2023-02-24",
+     "sec": null,
+     "part": null,
+     "label": "王心凌版 · 镜面分解",
+     "views": null
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1Fo4y1e73j/",
+     "platform": "哔哩哔哩",
+     "author": "克里斯不关门_",
+     "date": "2023-02-24",
+     "sec": 827,
+     "part": null,
+     "label": "王心凌版 · 原版教学",
+     "views": 10427
+    }
+   ]
+  },
+  {
+   "key": "BV1EB4y1U7jD",
+   "name": "探窗",
+   "cat": "国风",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "参考说明提到后半段有即兴表演。先划分固定编舞和即兴段，再核对水袖遮挡。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1EB4y1U7jD/",
+     "platform": "哔哩哔哩",
+     "author": "如烟_-__",
+     "date": "2022-04-13",
+     "sec": 177,
+     "part": null,
+     "label": "「探窗完整版」「如烟古典舞」「古典舞水袖」「舞房版」这一版后面又是即兴然鹅发现我…",
+     "views": 693294
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1rY41157EU/",
+     "platform": "哔哩哔哩",
+     "author": "青雀易小木",
+     "date": "2022-02-03",
+     "sec": 641,
+     "part": null,
+     "label": "全网热门古典舞《探窗》完整版镜面分解教学，超详细舞蹈教程。",
+     "views": 177857
+    }
+   ]
+  },
+  {
+   "key": "BV16D4y127LK",
+   "name": "牵丝戏",
+   "cat": "国风",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "古典舞与爵士改编分开看。建议优先做手腕牵引、上身跟随的动势。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV16D4y127LK/",
+     "platform": "哔哩哔哩",
+     "author": "深舞舞蹈工作室",
+     "date": "2020-08-22",
+     "sec": 119,
+     "part": null,
+     "label": "原创古典舞《牵丝戏》完整版",
+     "views": 8660
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1xp4y1p7E3/",
+     "platform": "哔哩哔哩",
+     "author": "TranScend全盛舞蹈工作室",
+     "date": "2021-02-20",
+     "sec": 150,
+     "part": null,
+     "label": "兰花指捻红尘似水《牵丝戏》中国风爵士编舞4K完整版MV 2021翻新版",
+     "views": 139973
+    }
+   ]
+  },
+  {
+   "key": "BV1q4411z7mc",
+   "name": "广寒宫",
+   "cat": "国风",
+   "form": "镜面练习",
+   "prime": 0,
+   "tips": "编舞者的镜面练习室版本，适合研究小幅度换重心和翻掌。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1q4411z7mc/",
+     "platform": "哔哩哔哩",
+     "author": "Ticki白小白",
+     "date": "2019-08-29",
+     "sec": 107,
+     "part": null,
+     "label": "〖白小白〗《广寒宫》中国风爵士编舞镜面练习室",
+     "views": 310086
+    }
+   ]
+  },
+  {
+   "key": "BV1s642137Lh",
+   "name": "红昭愿",
+   "cat": "国风",
+   "form": "镜面练习",
+   "prime": 0,
+   "tips": "镜面课堂版，先看指尖到肘部的连续线条，再验转体。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1s642137Lh/",
+     "platform": "哔哩哔哩",
+     "author": "Ticki白小白",
+     "date": "2024-02-04",
+     "sec": 79,
+     "part": null,
+     "label": "〖白小白〗《红昭愿》中国风爵士编舞镜面课堂版_Bilibili",
+     "views": 225757
+    }
+   ]
+  },
+  {
+   "key": "BV1X4411Q7yT",
+   "name": "桃花笑",
+   "cat": "国风",
+   "form": "单人翻跳",
+   "prime": 0,
+   "tips": "横竖画面可对看，先取横屏检查步幅，再看脸旁的手型。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1X4411Q7yT/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "一只小仙若",
+     "date": "2019-08-09",
+     "sec": 79,
+     "part": 1,
+     "label": "〖小仙若〗桃花笑✿御姐卖萌最为致命",
+     "views": 3704052
+    },
+    {
+     "url": "https://www.douyin.com/video/7611861262930989691",
+     "platform": "抖音",
+     "author": "小冉舞房（教学版）",
+     "date": "2026-02-28",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7394013357403049243",
+     "platform": "抖音",
+     "author": "旦小怡🌱",
+     "date": "2024-07-21",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV1WE411u7EE",
+   "name": "惊鸿一面",
+   "cat": "国风",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "团扇练习室和爵士分解为两种编排。前者需处理扇面与头发的距离。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1WE411u7EE/",
+     "platform": "哔哩哔哩",
+     "author": "舞蹈小端木",
+     "date": "2020-03-10",
+     "sec": 129,
+     "part": null,
+     "label": "〖翻跳〗古典团扇舞《惊鸿一面》练习室版",
+     "views": 2326
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1sJ411G7Ud/",
+     "platform": "哔哩哔哩",
+     "author": "TranScend全盛舞蹈工作室",
+     "date": "2020-01-12",
+     "sec": 1269,
+     "part": null,
+     "label": "〖全盛舞蹈工作室〗超美《惊鸿一面》中国风爵士编舞镜面分解教学",
+     "views": 328057
+    }
+   ]
+  },
+  {
+   "key": "BV1d3411T7RQ",
+   "name": "兰亭序",
+   "cat": "国风",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "优先看柔缓移步和欲停未停的上身，慢动作要防止脚底漂移。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1d3411T7RQ/",
+     "platform": "哔哩哔哩",
+     "author": "单色舞蹈官方",
+     "date": "2022-04-21",
+     "sec": 113,
+     "part": null,
+     "label": "优雅气质！成人零基础可学的古典舞，周杰伦《兰亭序》编舞〖单色舞蹈〗",
+     "views": 146084
+    }
+   ]
+  },
+  {
+   "key": "BV1RJ411m7Sb",
+   "name": "赤伶",
+   "cat": "国风",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "横版看走位，竖版看手臂。水袖遮挡多，放到道具批次。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1RJ411m7Sb/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "单色舞蹈官方",
+     "date": "2019-11-21",
+     "sec": 149,
+     "part": 1,
+     "label": "水袖舞 · 横屏",
+     "views": 46098
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1RJ411m7Sb/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "单色舞蹈官方",
+     "date": "2019-11-21",
+     "sec": 140,
+     "part": 2,
+     "label": "水袖舞 · 竖屏",
+     "views": 46098
+    }
+   ]
+  },
+  {
+   "key": "7540222945931562267",
+   "name": "半壶纱",
+   "cat": "国风",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "重点看肩颈松弛、臂弧延伸和落脚，另附动作拆解。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7540222945931562267",
+     "platform": "抖音",
+     "author": "",
+     "date": "2025-08-19",
+     "sec": null,
+     "part": null,
+     "label": "马茉莉编舞 · 古典舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7721695708655063225",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-21",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 五月热舞盘点",
+    "url": "https://www.bilibili.com/video/BV1X5Vg6SEvA/"
+   }
+  },
+  {
+   "key": "7614462141018452069",
+   "name": "万物生",
+   "cat": "国风",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "保留躯干带动的大幅开合，先确定教程中连贯示范的起止。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7614462141018452069",
+     "platform": "抖音",
+     "author": "梦妍跳舞啦💃（主播舞教学版）",
+     "date": "2026-03-07",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7712767063915272118",
+   "name": "鸳鸯戏",
+   "cat": "国风",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "古典镜背版、DJ 舞和手势版分开选。慢转身时核对支撑脚。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7712767063915272118",
+     "platform": "抖音",
+     "author": "春和景明舞蹈艺术空间",
+     "date": "2026-11-27",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7717326605480647346",
+     "platform": "抖音",
+     "author": "橘子",
+     "date": "2026-12-09",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://jingxuan.douyin.com/m/video/7534684563650907428",
+     "platform": "抖音",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "DJ 版分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7533604811297213747",
+     "platform": "抖音",
+     "author": "更新超慢慢慢",
+     "date": "2025-08-01",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 抖音舞蹈年终盘点",
+    "url": "https://www.douyin.com/video/7585143188566838565"
+   }
+  },
+  {
+   "key": "7308965736355990823",
+   "name": "外婆桥",
+   "cat": "国风",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "看慢拍伸展和收势，复核衣袖下的手腕方向。",
+   "sources": [
+    {
+     "url": "https://jingxuan.douyin.com/m/video/7308965736355990823",
+     "platform": "抖音",
+     "author": "",
+     "date": "2023-12-05",
+     "sec": null,
+     "part": null,
+     "label": "全段示范",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7721334154936727434",
+   "name": "游山恋",
+   "cat": "国风",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "镜面口令版，按口令核对重心换边和转腕方向。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7721334154936727434",
+     "platform": "抖音",
+     "author": "冰城的金紫",
+     "date": "2026-12-20",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7719836504550697434",
+   "name": "咏春",
+   "cat": "国风",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "慢速拆清掌、肘的方向，防止两臂交叉时互穿。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7719836504550697434",
+     "platform": "抖音",
+     "author": "紫色的海芋🌷",
+     "date": "2026-12-16",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7428430752041209122",
+   "name": "壁上观",
+   "cat": "国风",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "镜面拆解用于研究肩、腕、指尖的传递顺序。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7428430752041209122",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-10-22",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7680510234221629862",
+   "name": "恋人心",
+   "cat": "国风",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "古典舞和 DJ 版分开对照，优先看手势与身体的起伏关系。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7680510234221629862",
+     "platform": "抖音",
+     "author": "甜舞小童",
+     "date": "2026-09-01",
+     "sec": null,
+     "part": null,
+     "label": "古典舞版",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7710223931181377124",
+     "platform": "抖音",
+     "author": "Qq",
+     "date": "2026-11-20",
+     "sec": null,
+     "part": null,
+     "label": "恋人心 DJ 版",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV1jVC8YZEB5",
+   "name": "上春山",
+   "cat": "国风",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "示范只有 54 秒，适合做短舞。起势和收势要留完整。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1jVC8YZEB5/",
+     "platform": "哔哩哔哩",
+     "author": "无眠三点半",
+     "date": "2024-12-28",
+     "sec": 54,
+     "part": null,
+     "label": "《上春山》年会热门舞蹈完整版来了",
+     "views": 6647
+    }
+   ]
+  },
+  {
+   "key": "7413629614527974671",
+   "name": "苹果香",
+   "cat": "国风",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "正反面演示可补脚步方向，注意几个版本的编舞不同。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7413629614527974671",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-09-12",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7414126782711942415",
+     "platform": "抖音",
+     "author": "爱跳舞的盼雨老师",
+     "date": "2024-09-13",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7431115968266374410",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-10-29",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV1tx411j7Ga",
+   "name": "C哩C哩 · Panama",
+   "cat": "抖音经典",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "主参考标为完整版，另附教学。看侧向弹动和每次停顿时的重心。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1tx411j7Ga/",
+     "platform": "哔哩哔哩",
+     "author": "Giovanny19",
+     "date": "2017-11-06",
+     "sec": 73,
+     "part": null,
+     "label": "〖Phoebe豹豹〗Panama完整版",
+     "views": 1282
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1db411u7oV/",
+     "platform": "哔哩哔哩",
+     "author": "最中间最外层最表面",
+     "date": "2019-04-09",
+     "sec": 77,
+     "part": null,
+     "label": "「c哩c哩舞蹈」原创编舞《Panama》舞蹈教学",
+     "views": 21986
+    }
+   ],
+   "trend": {
+    "label": "2017 · 流行舞回顾",
+    "url": "https://www.sohu.com/a/217930431_561887"
+   }
+  },
+  {
+   "key": "BV1Sx411n7Aa",
+   "name": "Seve · 鬼步舞",
+   "cat": "律动脚步",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "优先用一镜到底的单人版本，分清主动滑步和支撑脚滑动。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1Sx411n7Aa/",
+     "platform": "哔哩哔哩",
+     "author": "嘻哈地带",
+     "date": "2017-08-12",
+     "sec": 89,
+     "part": null,
+     "label": "sevev 鬼步舞 阿杰solo 一镜到底  面具男重出江湖  似魔鬼的步伐",
+     "views": 1500
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1ps41147yL/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "超级爆米花",
+     "date": "2016-10-13",
+     "sec": 59,
+     "part": 1,
+     "label": "Shuffle Dance Cover · P1",
+     "views": 2832049
+    }
+   ],
+   "trend": {
+    "label": "2017 · 流行舞回顾",
+    "url": "https://www.sohu.com/a/217930431_561887"
+   }
+  },
+  {
+   "key": "BV1Rs411578v",
+   "name": "学猫叫",
+   "cat": "抖音经典",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "舞团版看全身，手势版补猫爪。与现有《做我的猫》分开。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1Rs411578v/",
+     "platform": "哔哩哔哩",
+     "author": "MIN舞团",
+     "date": "2018-07-01",
+     "sec": 119,
+     "part": null,
+     "label": "〖MI-N〗学猫叫！我们一起学猫叫！一起喵！(•̀ᴗ•́)",
+     "views": 130201
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1Ep411o7C8/",
+     "platform": "哔哩哔哩",
+     "author": "SP_GameNews",
+     "date": "2018-05-22",
+     "sec": 232,
+     "part": null,
+     "label": "〖抖音〗学猫叫手势舞，我们一起喵喵猫~〖女生版〗",
+     "views": 3672
+    }
+   ]
+  },
+  {
+   "key": "BV1ps411c7PF",
+   "name": "隔壁泰山",
+   "cat": "抖音经典",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "全段翻跳和南舞团短版可对照，重点看大开臂之后怎样回收。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1ps411c7PF/",
+     "platform": "哔哩哔哩",
+     "author": "熊肚兜",
+     "date": "2018-08-29",
+     "sec": 200,
+     "part": null,
+     "label": "阿里郎 隔壁泰山 DANCE COVER FULL VER_ (1080p)",
+     "views": 6086
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1vW4111774/",
+     "platform": "哔哩哔哩",
+     "author": "南舞团官方账号",
+     "date": "2018-10-10",
+     "sec": 57,
+     "part": null,
+     "label": "〖南舞团〗隔壁泰山 舞蹈模仿 翻跳",
+     "views": 25035
+    }
+   ]
+  },
+  {
+   "key": "BV1664y1j7Ys",
+   "name": "小苹果",
+   "cat": "抖音经典",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "示范教学用作换步和手臂摆动参考，先剔除口令重复。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1664y1j7Ys/",
+     "platform": "哔哩哔哩",
+     "author": "杰克船长爸爸爱学习",
+     "date": "2023-12-05",
+     "sec": 724,
+     "part": null,
+     "label": "小苹果 筷子兄弟 健身舞蹈 王广成 演示教学版_高清",
+     "views": 84305
+    }
+   ]
+  },
+  {
+   "key": "BV1nZ4y1S7Mh",
+   "name": "卡路里",
+   "cat": "抖音经典",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "此处为燃脂舞改编，适合连续踏步和有弹性的伸臂。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1nZ4y1S7Mh/",
+     "platform": "哔哩哔哩",
+     "author": "Mr彦Alex",
+     "date": "2022-01-04",
+     "sec": 246,
+     "part": null,
+     "label": "3分钟暴汗燃烧你的《卡路里》火箭少女101卡路里欢乐燃脂舞减脂尊巴健身操年会舞蹈",
+     "views": 234204
+    }
+   ]
+  },
+  {
+   "key": "BV1aZVAz7Ep8",
+   "name": "风吹一夏",
+   "cat": "华语甜舞",
+   "form": "示范加教学",
+   "prime": 0,
+   "tips": "第一段含原速和讲解，第二段是短慢速跟练。不要按视频总长排舞。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1aZVAz7Ep8/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "跳舞的白米饭",
+     "date": "2025-05-04",
+     "sec": 167,
+     "part": 1,
+     "label": "原速与讲解",
+     "views": 5294
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1aZVAz7Ep8/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "跳舞的白米饭",
+     "date": "2025-05-04",
+     "sec": 30,
+     "part": 2,
+     "label": "0.6 倍速分解",
+     "views": 5294
+    },
+    {
+     "url": "https://www.douyin.com/video/7500598545641180426",
+     "platform": "抖音",
+     "author": "黑米饭",
+     "date": "2025-05-04",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7327998535679380763",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-01-25",
+     "sec": null,
+     "part": null,
+     "label": "慢速跟练",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2017–2025 · 抖音跨年回顾",
+    "url": "https://www.douyin.com/video/7579251214236257574"
+   }
+  },
+  {
+   "key": "7125765408304549123",
+   "name": "小城夏天",
+   "cat": "华语甜舞",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "群舞、慢速和纯手势都有，先看领舞有没有被同伴遮住。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7125765408304549123",
+     "platform": "抖音",
+     "author": "永安市红舞鞋舞海艺术",
+     "date": "2022-07-29",
+     "sec": null,
+     "part": null,
+     "label": "全段示范",
+     "views": null
+    },
+    {
+     "url": "https://jingxuan.douyin.com/m/video/7505006867266145596",
+     "platform": "抖音",
+     "author": "AS丹丹（零基础舞蹈教学）",
+     "date": "2025-05-16",
+     "sec": null,
+     "part": null,
+     "label": "慢速跟练",
+     "views": null
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1mT411c77r/",
+     "platform": "哔哩哔哩",
+     "author": "罗哈哈210",
+     "date": "2022-08-19",
+     "sec": 133,
+     "part": null,
+     "label": "《小城夏天》手势舞完整版",
+     "views": 406399
+    }
+   ]
+  },
+  {
+   "key": "BV1LY4y1x7bb",
+   "name": "Honey",
+   "cat": "华语甜舞",
+   "form": "示范加教学",
+   "prime": 0,
+   "tips": "南舞团全曲翻跳带教学，先分出示范，留意手臂收回的弹性。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1LY4y1x7bb/",
+     "platform": "哔哩哔哩",
+     "author": "南舞团官方账号",
+     "date": "2022-06-04",
+     "sec": 731,
+     "part": null,
+     "label": "〖南舞团〗王心凌经典歌曲《honey》全曲翻跳+保姆级舞蹈教学（上）",
+     "views": 117809
+    }
+   ]
+  },
+  {
+   "key": "BV1W44y1B7Nc",
+   "name": "日不落",
+   "cat": "华语甜舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "两个参考都是短版，适合看轻快踏步与肩部律动。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1W44y1B7Nc/",
+     "platform": "哔哩哔哩",
+     "author": "最强练习生_",
+     "date": "2021-06-17",
+     "sec": 71,
+     "part": null,
+     "label": "〖练习生〗蔡依林《日不落》，舞蹈练习室版！",
+     "views": 20064
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1cYmjYGEHW/",
+     "platform": "哔哩哔哩",
+     "author": "舞蹈佳薇wudao466",
+     "date": "2024-10-14",
+     "sec": 61,
+     "part": null,
+     "label": "适合年会周年庆节日都可以跳的零基础舞蹈《日不落》完整版有，超级超级简单好学。适合…",
+     "views": 2345
+    }
+   ]
+  },
+  {
+   "key": "BV1kJ411h71Q",
+   "name": "大艺术家",
+   "cat": "华语甜舞",
+   "form": "镜面练习",
+   "prime": 0,
+   "tips": "镜面翻跳，核对力量收放、髋部停点和高位手势。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1kJ411h71Q/",
+     "platform": "哔哩哔哩",
+     "author": "猪擦",
+     "date": "2019-12-31",
+     "sec": 198,
+     "part": null,
+     "label": "蔡依林Jolin 大艺术家 原版舞蹈镜面翻跳",
+     "views": 12134
+    }
+   ]
+  },
+  {
+   "key": "BV1He4XeyER7",
+   "name": "舞娘",
+   "cat": "华语甜舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "先用整套教学确定转身方向，爵士短版单独作风格参考。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1He4XeyER7/",
+     "platform": "哔哩哔哩",
+     "author": "克里斯不关门_",
+     "date": "2024-09-16",
+     "sec": 899,
+     "part": null,
+     "label": "连许光汉都会的“旋转跳跃”你还不会？蔡依林《舞娘》原版舞蹈全网唯一保姆级镜面分解教学",
+     "views": 44649
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1UV411d7FL/",
+     "platform": "哔哩哔哩",
+     "author": "妍仔Yanni",
+     "date": "2020-05-03",
+     "sec": 46,
+     "part": null,
+     "label": "蔡依林《舞娘》翻跳｜沐浴圣光｜神童童编舞性感爵士舞JAZZ街舞",
+     "views": 15660
+    }
+   ]
+  },
+  {
+   "key": "BV1bS4y1j7eN",
+   "name": "彩虹的微笑",
+   "cat": "华语甜舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "有氧改编，适合看连续小跳时膝踝如何缓冲。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1bS4y1j7eN/",
+     "platform": "哔哩哔哩",
+     "author": "小橘子爱蹦跶",
+     "date": "2022-01-10",
+     "sec": 172,
+     "part": null,
+     "label": "〖减脂舞〗王心凌-彩虹的微笑（Mr彦Alex版翻跳）有氧舞蹈/健身操/燃脂",
+     "views": 283
+    }
+   ]
+  },
+  {
+   "key": "7352850300782333195",
+   "name": "若月亮没来",
+   "cat": "华语甜舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "看轻拍挥手的停留和小幅换重心，适合做舒缓版。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7352850300782333195",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-04-01",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7689390005064951131",
+   "name": "摇太阳",
+   "cat": "华语甜舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "主参考为小舞段，另附背面跟练，可核对步伐和绕臂。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7689390005064951131",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-09-25",
+     "sec": null,
+     "part": null,
+     "label": "舞段展示",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7667137485999529907",
+     "platform": "抖音",
+     "author": "丛林学跳舞",
+     "date": "2026-07-27",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7714256539289681833",
+   "name": "勇气大爆发",
+   "cat": "华语甜舞",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "完整舞和手势版各一条，适合轻跳、挥手和鼓劲手势。",
+   "sources": [
+    {
+     "url": "https://jingxuan.douyin.com/m/video/7714256539289681833",
+     "platform": "抖音",
+     "author": "蓝风铃少儿舞蹈",
+     "date": "2026-12-01",
+     "sec": null,
+     "part": null,
+     "label": "全段示范",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7720816005887396456",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-19",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2023 · 年度热舞串烧",
+    "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+   }
+  },
+  {
+   "key": "7198821583991885108",
+   "name": "爱如火",
+   "cat": "抖音经典",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "舞团翻跳与手势版分开看，重拍用肩和胸带动。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7198821583991885108",
+     "platform": "抖音",
+     "author": "猛男舞团IconX",
+     "date": "2023-02-11",
+     "sec": null,
+     "part": null,
+     "label": "猛男舞团 · 翻跳",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7717101870447292147",
+     "platform": "抖音",
+     "author": "🍁野就那样（大排档版）",
+     "date": "2026-12-09",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2023 · 年度热舞串烧",
+    "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+   }
+  },
+  {
+   "key": "7505334968575905034",
+   "name": "奢香夫人",
+   "cat": "抖音经典",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "主参考为镜面健身操改编，适合看连续换步。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7505334968575905034",
+     "platform": "抖音",
+     "author": "",
+     "date": "2025-05-17",
+     "sec": null,
+     "part": null,
+     "label": "全段示范",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7373617365713423667?source=OAI-SearchBot-sdc",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-05-27",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2023 · 年度热舞串烧",
+    "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+   }
+  },
+  {
+   "key": "7441071664764292379",
+   "name": "大貔貅",
+   "cat": "抖音经典",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "先抽出完整八拍，核对双脚换向时手臂是否跟上。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7441071664764292379",
+     "platform": "抖音",
+     "author": "小冉老师",
+     "date": "2024-11-25",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2023 · 年度热舞串烧",
+    "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+   }
+  },
+  {
+   "key": "7088657255578488071",
+   "name": "本草纲目 · 毽子操",
+   "cat": "律动脚步",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "重点看交替提膝和脚掌落点，碰脚时避免手脚互穿。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7088657255578488071",
+     "platform": "抖音",
+     "author": "",
+     "date": "2022-04-20",
+     "sec": null,
+     "part": null,
+     "label": "全段示范",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7276240828803190053",
+     "platform": "抖音",
+     "author": "畊练团💗皮皮",
+     "date": "2023-09-08",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7705297097054753353",
+   "name": "爱的就是你",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "先看手势版，镜面教学供扩展全身动作参考。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7705297097054753353",
+     "platform": "抖音",
+     "author": "菇凉",
+     "date": "2026-11-07",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7712782351219317119",
+     "platform": "抖音",
+     "author": "曲靖印玛舞蹈_王0儿",
+     "date": "2026-11-27",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2017 · 流行舞回顾",
+    "url": "https://www.sohu.com/a/217930431_561887"
+   }
+  },
+  {
+   "key": "7343532174487948582",
+   "name": "听我说谢谢你",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "保留掌心方向和递出手势，适合抽成感谢互动。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7343532174487948582",
+     "platform": "抖音",
+     "author": "糖果儿手势舞✨",
+     "date": "2024-03-07",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7711210159896385459",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-11-23",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7132433284994321702",
+   "name": "爱 · 小虎队手势舞",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "分开处理两手轮流指向和合手，手指闭合时要有停顿。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7132433284994321702",
+     "platform": "抖音",
+     "author": "罗哈哈",
+     "date": "2022-08-16",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7686772144704867620",
+   "name": "闪身步",
+   "cat": "律动脚步",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "先看基础闪身和支撑侧转换，去掉运镜也要读得出重拍。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7686772144704867620",
+     "platform": "抖音",
+     "author": "南波小兔",
+     "date": "2026-09-19",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7686951468297638315",
+     "platform": "抖音",
+     "author": "冰冷薯条",
+     "date": "2026-09-19",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7615977301892772002",
+   "name": "Left Right Go",
+   "cat": "律动脚步",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "慢速脚步教学，适合核验左右换重心和脚底贴地。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7615977301892772002",
+     "platform": "抖音",
+     "author": "D.ONE_啊木",
+     "date": "2026-03-11",
+     "sec": null,
+     "part": null,
+     "label": "慢速脚步教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 一季度热舞回顾",
+    "url": "https://www.bilibili.com/list/43547199?bvid=BV1XD9uBmEMV&oid=116342023855538"
+   }
+  },
+  {
+   "key": "7720122872120039525",
+   "name": "10count",
+   "cat": "律动脚步",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "观察肩部松弛和小幅重心变化，避免每拍都做同样的弹跳。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7720122872120039525",
+     "platform": "抖音",
+     "author": "十里拾光记♥️",
+     "date": "2026-12-17",
+     "sec": null,
+     "part": null,
+     "label": "anser 编舞 · 律动翻跳",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 五月热舞盘点",
+    "url": "https://www.bilibili.com/video/BV1X5Vg6SEvA/"
+   }
+  },
+  {
+   "key": "7621510483774826417",
+   "name": "复仇摇",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "完整教学和慢速喊拍分开用，先核落点再看回弹。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7621510483774826417",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-03-26",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7616256986532279481",
+     "platform": "抖音",
+     "author": "Susu-魔菇舞蹈 线下集训10.23",
+     "date": "2026-03-12",
+     "sec": null,
+     "part": null,
+     "label": "慢速跟练",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 一季度热舞回顾",
+    "url": "https://www.bilibili.com/list/43547199?bvid=BV1XD9uBmEMV&oid=116342023855538"
+   }
+  },
+  {
+   "key": "7719111863837974948",
+   "name": "小枝摇",
+   "cat": "抖音热舞",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "看连续慢摇的过渡和手臂延迟，不增加机械循环。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7719111863837974948",
+     "platform": "抖音",
+     "author": "风呼呼",
+     "date": "2026-12-14",
+     "sec": null,
+     "part": null,
+     "label": "短挑战",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7720482496706856394",
+     "platform": "抖音",
+     "author": "或乖柠.🍎",
+     "date": "2026-12-18",
+     "sec": null,
+     "part": null,
+     "label": "小枝摇 · 另一版本",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 十一月热舞盘点",
+    "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+   }
+  },
+  {
+   "key": "7713889153663421426",
+   "name": "程鑫摇",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "0.8 倍速教程只用来拆动作，原速需要另核。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7713889153663421426",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-11-30",
+     "sec": null,
+     "part": null,
+     "label": "0.8 倍速跟练",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7618996399707561913",
+   "name": "周楷恒进行曲",
+   "cat": "抖音热舞",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "看硬拍瞬停时的膝部缓冲，选有连续步伐的一段。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7618996399707561913",
+     "platform": "抖音",
+     "author": "爱跳舞的保罗",
+     "date": "2026-03-20",
+     "sec": null,
+     "part": null,
+     "label": "进行曲挑战",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7672278624271577076",
+   "name": "梦的翅膀受了伤",
+   "cat": "抖音热舞",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "两个卡点版本对看，先排除镜头晃动造成的假位移。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7672278624271577076",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-08-10",
+     "sec": null,
+     "part": null,
+     "label": "卡点舞 · 第二版",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7671650000984826033",
+     "platform": "抖音",
+     "author": "邓寓君（等什么君）",
+     "date": "2026-08-08",
+     "sec": null,
+     "part": null,
+     "label": "卡点舞 · 另一版本",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 第三季度热舞回顾",
+    "url": "https://www.youtube.com/watch?v=DsJiyXqU4es"
+   }
+  },
+  {
+   "key": "7717134152130198114",
+   "name": "来财",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "先拆出领舞动作，双人呼应用转头和视线代替。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7717134152130198114",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-09",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7721977444337942656",
+   "name": "大雪落满天",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "按慢速分解核对动作方向，选取能独立完成的一句。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7721977444337942656",
+     "platform": "抖音",
+     "author": "嘉婷舞蹈〖零基础教学〗",
+     "date": "2026-12-22",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7721683151944501667",
+   "name": "I Need You",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "飘飘编舞镜面教学，按八拍划分起点和收势。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7721683151944501667",
+     "platform": "抖音",
+     "author": "孟孟老丝儿",
+     "date": "2026-12-21",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7498611348260490496",
+   "name": "第 57 次取消发送",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "适合作为对话插入动作，注意指向镜头时的手部透视。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7498611348260490496",
+     "platform": "抖音",
+     "author": "LiLi小糊涂",
+     "date": "2025-04-29",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7676809891004381298",
+     "platform": "抖音",
+     "author": "^犯困💤小池·",
+     "date": "2026-08-22",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 第三季度热舞回顾",
+    "url": "https://www.youtube.com/watch?v=DsJiyXqU4es"
+   }
+  },
+  {
+   "key": "7711378654085398243",
+   "name": "北极星",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "先核双手高低和指尖朝向，抬手时检查是否挡眼。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7711378654085398243",
+     "platform": "抖音",
+     "author": "我是小如",
+     "date": "2026-11-23",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7715381518403835750",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-04",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 十一月热舞盘点",
+    "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+   }
+  },
+  {
+   "key": "7718668889973906597",
+   "name": "天气预报",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "分屏版本只看一个人的手型，再找完整单人视角。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7718668889973906597",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-13",
+     "sec": null,
+     "part": null,
+     "label": "天气预报 · 分屏手势",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7718461872165213354",
+     "platform": "抖音",
+     "author": "_时光是记忆dē橡皮擦_💜💙",
+     "date": "2026-12-13",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 十一月热舞盘点",
+    "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+   }
+  },
+  {
+   "key": "7712049690266850026",
+   "name": "试试看",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "适合看手势和表情交替，保留每个手型的辨认时间。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7712049690266850026",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-11-25",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7720638575113609370",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-18",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 十一月热舞盘点",
+    "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+   }
+  },
+  {
+   "key": "7720913086852855881",
+   "name": "茉茉手势舞",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "从多人示范里固定选一个位置，保留手掌翻转的轻重。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7720913086852855881",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-12-19",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7709820506795953555",
+     "platform": "抖音",
+     "author": "小辰～aa",
+     "date": "2026-11-19",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 十一月热舞盘点",
+    "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+   }
+  },
+  {
+   "key": "7698299647206940072",
+   "name": "饭撒摇",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "适合做回应式小动作，只参考真人手势。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7698299647206940072",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-10-19",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 十一月热舞盘点",
+    "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+   }
+  },
+  {
+   "key": "7719677091810567268",
+   "name": "娃娃脸",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "脸旁的手指是主要检查点，避免发丝遮住指尖。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7719677091810567268",
+     "platform": "抖音",
+     "author": "可爱的于小佳",
+     "date": "2026-12-16",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7719516335223450010",
+     "platform": "抖音",
+     "author": "·鱼粥",
+     "date": "2026-12-15",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2026 · 一季度热舞回顾",
+    "url": "https://www.bilibili.com/list/43547199?bvid=BV1XD9uBmEMV&oid=116342023855538"
+   }
+  },
+  {
+   "key": "7640813202452135667",
+   "name": "误闯天家",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "保留手势里的顿点，先区分鼓点动作和剪辑效果。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7640813202452135667",
+     "platform": "抖音",
+     "author": "",
+     "date": "2026-05-17",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7475735500339350847",
+   "name": "胜利之舞",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "有专讲进拍和技巧的版本，适合比较动作起点和落点。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7475735500339350847",
+     "platform": "抖音",
+     "author": "晴气球（舞蹈教程）",
+     "date": "2025-02-26",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7477518642054286649",
+     "platform": "抖音",
+     "author": "AS丹丹（零基础舞蹈教学）",
+     "date": "2025-03-03",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7515716942348078396",
+   "name": "大展鸿图",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "教学与编舞展示对看，收臂时检查手和胸前衣物。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7515716942348078396",
+     "platform": "抖音",
+     "author": "",
+     "date": "2025-06-14",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7505675182128909602",
+     "platform": "抖音",
+     "author": "不齐舞团",
+     "date": "2025-05-18",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7471971411423186230",
+   "name": "火力全开 DJ",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "快拍的发力点要清楚，避免整段都做成等速摇摆。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7471971411423186230",
+     "platform": "抖音",
+     "author": "魔菇舞蹈",
+     "date": "2025-02-16",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7477153385448213820",
+     "platform": "抖音",
+     "author": "猛男舞团IconX",
+     "date": "2025-03-02",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 抖音舞蹈年终盘点",
+    "url": "https://www.douyin.com/video/7585143188566838565"
+   }
+  },
+  {
+   "key": "7488261743941127464",
+   "name": "星奇摇",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "1.0 和 2.0 是不同走法，先按一套整理。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7488261743941127464",
+     "platform": "抖音",
+     "author": "魔菇舞蹈",
+     "date": "2025-04-01",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7486071542917467392",
+     "platform": "抖音",
+     "author": "轩橙多（自我升级版）",
+     "date": "2025-03-26",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 抖音舞蹈年终盘点",
+    "url": "https://www.douyin.com/video/7585143188566838565"
+   }
+  },
+  {
+   "key": "7472036763100351803",
+   "name": "李羲承进行曲",
+   "cat": "抖音热舞",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "翻跳与动作出处对看，先排齐走步和摆臂。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7472036763100351803",
+     "platform": "抖音",
+     "author": "大辫子酱酱",
+     "date": "2025-02-16",
+     "sec": null,
+     "part": null,
+     "label": "多人同步挑战",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7478619990975892773",
+     "platform": "抖音",
+     "author": "大头小猪",
+     "date": "2025-03-06",
+     "sec": null,
+     "part": null,
+     "label": "原舞参考",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7465751971018886458",
+   "name": "上海之恋",
+   "cat": "抖音热舞",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "保留短挑战的起落，若要编整舞需要另找全曲。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7465751971018886458",
+     "platform": "抖音",
+     "author": "",
+     "date": "2025-01-31",
+     "sec": null,
+     "part": null,
+     "label": "上海之恋挑战",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7529105378379189540",
+   "name": "美美桑内 · One Spot",
+   "cat": "抖音热舞",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "全身编舞与手势版分开参考，先核上身弹性。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7529105378379189540",
+     "platform": "抖音",
+     "author": "一只眠羊",
+     "date": "2025-07-20",
+     "sec": null,
+     "part": null,
+     "label": "短挑战",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7532470138143182138",
+     "platform": "抖音",
+     "author": "果果手势舞呀👋🏻",
+     "date": "2025-07-29",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7562134776271310134",
+   "name": "一点点",
+   "cat": "华语甜舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "甜舞分解，注意收臂停点和肩膀放松。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7562134776271310134",
+     "platform": "抖音",
+     "author": "",
+     "date": "2025-10-17",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7569256073565449209",
+   "name": "我想要占据你 · 占心摇",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "慢速镜面分解，先检查双手交叠的位置。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7569256073565449209",
+     "platform": "抖音",
+     "author": "",
+     "date": "2025-11-05",
+     "sec": null,
+     "part": null,
+     "label": "占心摇 · 慢速镜面",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 抖音舞蹈年终盘点",
+    "url": "https://www.douyin.com/video/7585143188566838565"
+   }
+  },
+  {
+   "key": "7548756084580814126",
+   "name": "卡拉永远 OK",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "主歌和挑战参考都保留，按同一改编版本对齐。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7548756084580814126",
+     "platform": "抖音",
+     "author": "跟着元元练舞啦！",
+     "date": "2025-09-12",
+     "sec": null,
+     "part": null,
+     "label": "舞蹈教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7443682342222318883?source=OAI-SearchBot-sdc",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-12-02",
+     "sec": null,
+     "part": null,
+     "label": "主歌教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7550339273552907583",
+     "platform": "抖音",
+     "author": "Cnbbby",
+     "date": "2025-09-15",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2017–2025 · 抖音跨年回顾",
+    "url": "https://www.douyin.com/video/7579251214236257574"
+   }
+  },
+  {
+   "key": "7569177800435977487",
+   "name": "企鹅舞",
+   "cat": "律动脚步",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "只取小步换边和手臂的趣味对比，脚踝不做极端外翻。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7569177800435977487",
+     "platform": "抖音",
+     "author": "跟着元元练舞啦！",
+     "date": "2025-11-05",
+     "sec": null,
+     "part": null,
+     "label": "企鹅舞 · 多种跳法",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7571052301767978926",
+     "platform": "抖音",
+     "author": "LT街舞—小助理💃",
+     "date": "2025-11-10",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 抖音舞蹈年终盘点",
+    "url": "https://www.douyin.com/video/7585143188566838565"
+   }
+  },
+  {
+   "key": "7500505532185234739",
+   "name": "Heart111",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "重点看指尖相接时的心形轮廓，适合作为比心变体。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7500505532185234739",
+     "platform": "抖音",
+     "author": "童禹坤",
+     "date": "2025-05-04",
+     "sec": null,
+     "part": null,
+     "label": "Heart111 手势舞",
+     "views": null
+    },
+    {
+     "url": "https://jingxuan.douyin.com/m/video/7539783201146506515",
+     "platform": "抖音",
+     "author": "黑羽幻",
+     "date": "2025-08-18",
+     "sec": null,
+     "part": null,
+     "label": "手势舞 · 另一版本",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7555072327228624187",
+   "name": "Sugar On My Tongue",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "手势教程只作上半身参考，下肢没有可靠依据。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7555072327228624187",
+     "platform": "抖音",
+     "author": "游鱼汤",
+     "date": "2025-09-28",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "7449449615826488611",
+   "name": "初雪 · The First Snow",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "舞步版和手势版分别保留，适合做冬季短舞。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7449449615826488611",
+     "platform": "抖音",
+     "author": "YU-I",
+     "date": "2024-12-18",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7719403157612782563",
+     "platform": "抖音",
+     "author": "哟哈",
+     "date": "2026-12-15",
+     "sec": null,
+     "part": null,
+     "label": "手势版",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7717617607272341994",
+     "platform": "抖音",
+     "author": "浅伊",
+     "date": "2026-12-10",
+     "sec": null,
+     "part": null,
+     "label": "另一版演示",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2024 · 年度热舞盘点",
+    "url": "https://www.youtube.com/watch?v=-8J8Q1ue60Y"
+   }
+  },
+  {
+   "key": "7439721003862805820",
+   "name": "APT.",
+   "cat": "抖音热舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "简化跟跳版。先核双手叠放和拍点，不把教程时长当舞长。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7439721003862805820",
+     "platform": "抖音",
+     "author": "AS丹丹（零基础舞蹈教学）",
+     "date": "2024-11-21",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    },
+    {
+     "url": "https://www.douyin.com/video/7433229381734075707",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-11-04",
+     "sec": null,
+     "part": null,
+     "label": "分解教学",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2024 · 年度热舞盘点",
+    "url": "https://www.youtube.com/watch?v=-8J8Q1ue60Y"
+   }
+  },
+  {
+   "key": "7435998092278631734",
+   "name": "大摆锤",
+   "cat": "律动脚步",
+   "form": "短挑战",
+   "prime": 0,
+   "tips": "左右摆动先区分髋与肩的相位，避免上身整体平移。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7435998092278631734",
+     "platform": "抖音",
+     "author": "",
+     "date": "2024-11-11",
+     "sec": null,
+     "part": null,
+     "label": "短挑战",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7441262110421634364",
+   "name": "秋去冬来",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "分解版适合看掌心朝向、指尖展开和双腕距离。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7441262110421634364",
+     "platform": "抖音",
+     "author": "糖生舞蹈·简单版",
+     "date": "2024-11-26",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "7545811198512565513",
+   "name": "麒麟",
+   "cat": "手势互动",
+   "form": "手势舞",
+   "prime": 0,
+   "tips": "慢速教程适合核对手势切换，原速需要另核。",
+   "sources": [
+    {
+     "url": "https://www.douyin.com/video/7545811198512565513",
+     "platform": "抖音",
+     "author": "奶熊嘟du",
+     "date": "2025-09-03",
+     "sec": null,
+     "part": null,
+     "label": "手势舞",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "ahmCFPVLK4k",
+   "name": "Bling-Bang-Bang-Born",
+   "cat": "日系舞",
+   "form": "全段示范",
+   "prime": 0,
+   "tips": "选择真人简化整段练习，重点看侧摆的脊柱和髋部配合。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=ahmCFPVLK4k",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "【フル】マッシュル｜Bling‐Bang‐Bang‐Born / Creepy …",
+     "views": null
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=KvXuUeXcR0o",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "【踊ってみた】Creepy Nuts - Bling‐Bang‐Bang‐Born",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV1ps411e7nQ",
+   "name": "极乐净土",
+   "cat": "日系舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "两条真人翻跳可对照蝴蝶步与手部层次，重点检查足踝。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1ps411e7nQ/",
+     "platform": "哔哩哔哩",
+     "author": "漠☆漠",
+     "date": "2016-12-15",
+     "sec": 247,
+     "part": null,
+     "label": "真人翻跳 · 漠漠",
+     "views": 2039049
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1HP411179h/",
+     "platform": "哔哩哔哩",
+     "author": "=咬人猫=",
+     "date": "2023-05-06",
+     "sec": 158,
+     "part": null,
+     "label": "咬人猫 · 竖屏翻跳",
+     "views": 2016050
+    }
+   ],
+   "trend": {
+    "label": "2023 · 年度热舞串烧",
+    "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+   }
+  },
+  {
+   "key": "BV1yM4m117Pc",
+   "name": "恋爱循环",
+   "cat": "日系舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "适合看前后小跳和手臂呼应，确认教程里连跳的范围。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1yM4m117Pc",
+     "platform": "哔哩哔哩",
+     "author": "干物柚子酱",
+     "date": "2024-07-13",
+     "sec": 1066,
+     "part": null,
+     "label": "〖柚子酱〗宅舞人必会的《恋爱循环》零基础教程来了 | 镜面分解 | 第一节",
+     "views": 984601
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1qx411L7X6/",
+     "platform": "哔哩哔哩",
+     "author": "",
+     "date": "2017-11-18",
+     "sec": null,
+     "part": null,
+     "label": "〖少女娜爱吃mango〗〖恋爱循环〗宅舞的动作分解舞蹈教程〖镜面教程〗超详细而且…",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "BV1ms411Q7bK",
+   "name": "千本樱",
+   "cat": "日系舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "两段镜面教学按顺序学，手臂急停和快速转向需要单独复核。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1ms411Q7bK/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "毓果青囊小中医",
+     "date": "2016-03-17",
+     "sec": 1452,
+     "part": 1,
+     "label": "〖菓菓〗千本樱宅舞分解教程①〖镜面〗",
+     "views": 547587
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1ms411Q7bK/?p=2",
+     "platform": "哔哩哔哩",
+     "author": "毓果青囊小中医",
+     "date": "2016-03-17",
+     "sec": 1543,
+     "part": 2,
+     "label": "〖菓菓〗千本樱宅舞分解教程①〖镜面〗",
+     "views": 547587
+    }
+   ]
+  },
+  {
+   "key": "ttN8frk6e-E",
+   "name": "ファンサ · Fansa",
+   "cat": "日系舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "みこ的编舞展示，适合研究和观众打招呼、指向、回收。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=ttN8frk6e-E",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "【みこ】ファンサ 踊ってみた【オリジナル振付】／Fansa * Dance Ch…",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "jVtD6Hg844w",
+   "name": "わたしの一番かわいいところ",
+   "cat": "日系舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "FRUITS ZIPPER 练习室，先固定一个舞者，提取小步和脸旁手势。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=jVtD6Hg844w",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "【Dance Practice】FRUITS ZIPPER「わたしの一番かわいい…",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "wpjzDK0pauQ",
+   "name": "Waka Waka",
+   "cat": "律动脚步",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "比较合掌和换脚节奏，先看步幅再加身体律动。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=wpjzDK0pauQ",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "Shakira 'Waka Waka' Dance Tutorial",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "YtuVWAQzGtE",
+   "name": "Jerusalema",
+   "cat": "律动脚步",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "背面排舞教程适合复核左右脚，手臂细节另找正面。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=YtuVWAQzGtE",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "\"JERUSALEMA\" DANCE | Master KG (BEGINNER…",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "Ju3hj7auBUk",
+   "name": "Chicken Banana",
+   "cat": "律动脚步",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "简易分解，适合测试短拍切换与膝盖缓冲。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=Ju3hj7auBUk",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "Chicken Banana *STEP BY STEP TUTORIAL* (…",
+     "views": null
+    }
+   ],
+   "trend": {
+    "label": "2025 · 按月份整理的舞蹈串烧",
+    "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+   }
+  },
+  {
+   "key": "1Yu-Q8SGOBo",
+   "name": "LEMONADE",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "aespa。先分清成员走位与主体舞步，再看肩肘的停顿。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=1Yu-Q8SGOBo",
+     "platform": "YouTube",
+     "author": "aespa",
+     "date": "2026-06-01",
+     "sec": null,
+     "part": null,
+     "label": "aespa 에스파 'LEMONADE' Dance Practice",
+     "views": 4480689
+    }
+   ]
+  },
+  {
+   "key": "KqGcADy7zcg",
+   "name": "Made My Night",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "LE SSERAFIM。优先找正面连续出现的成员，检查移动时的肩部弹性。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=KqGcADy7zcg",
+     "platform": "YouTube",
+     "author": "LE SSERAFIM",
+     "date": "2026-09-16",
+     "sec": null,
+     "part": null,
+     "label": "LE SSERAFIM (르세라핌) 'Made My Night' Dance…",
+     "views": 1413052
+    }
+   ]
+  },
+  {
+   "key": "-tgJECVba9c",
+   "name": "NOT CUTE ANYMORE",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "ILLIT。适合尝试收敛表情和小幅律动，保留定格的反差。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=-tgJECVba9c",
+     "platform": "YouTube",
+     "author": "ILLIT",
+     "date": "2025-12-01",
+     "sec": null,
+     "part": null,
+     "label": "ILLIT (아일릿) ‘NOT CUTE ANYMORE’ Dance Pra…",
+     "views": 9693510
+    }
+   ]
+  },
+  {
+   "key": "TT1rdIBPfmY",
+   "name": "REBEL HEART",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "IVE。看伸臂的完整幅度，换位时保持同一人的重心轨迹。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=TT1rdIBPfmY",
+     "platform": "YouTube",
+     "author": "IVE",
+     "date": "2025-01-21",
+     "sec": null,
+     "part": null,
+     "label": "IVE 아이브 'REBEL HEART' DANCE PRACTICE",
+     "views": 3810927
+    }
+   ]
+  },
+  {
+   "key": "5iLq3Jme3qE",
+   "name": "like JENNIE",
+   "cat": "女团与独舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "Lisa Rhee 教学，拆分肩部重拍和胯部回弹。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=5iLq3Jme3qE",
+     "platform": "YouTube",
+     "author": "",
+     "date": "2025-03-16",
+     "sec": null,
+     "part": null,
+     "label": "JENNIE - like JENNIE Lisa Rhee Dance Tut…",
+     "views": 1896387
+    }
+   ]
+  },
+  {
+   "key": "2FIwogAjlZw",
+   "name": "JUMP",
+   "cat": "女团与独舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "BLACKPINK 镜面讲解，先确认讲解中的连续示范，再看脚尖落地。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=2FIwogAjlZw",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "BLACKPINK - ‘JUMP’ Dance Tutorial (Expla…",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "pKCaXYYwGjw",
+   "name": "Queencard · 昆卡",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "原团练习与全曲教学配合，先定角色位置，再验指尖和摆胯。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=pKCaXYYwGjw",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "i-dle · 原团练习室",
+     "views": null
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1Tk4y1p7nu/",
+     "platform": "哔哩哔哩",
+     "author": "南舞团官方账号",
+     "date": "2023-06-03",
+     "sec": 510,
+     "part": null,
+     "label": "〖南舞团〗 queencard 全曲舞蹈教学 GIDLE 分解教程 翻跳 练习室…",
+     "views": 34964
+    }
+   ],
+   "trend": {
+    "label": "2023 · 年度热舞串烧",
+    "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+   }
+  },
+  {
+   "key": "WhHEQ-W3x5Y",
+   "name": "What is Love?",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "TWICE。用问号舞教学比对手型，身体朝向以同一位成员为准。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=WhHEQ-W3x5Y",
+     "platform": "YouTube",
+     "author": "TWICE",
+     "date": "2018-04-16",
+     "sec": null,
+     "part": null,
+     "label": "TWICE \"What is Love?\" Dance Video",
+     "views": 85887647
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV16p411f7Xn/",
+     "platform": "哔哩哔哩",
+     "author": "南舞团官方账号",
+     "date": "2018-05-09",
+     "sec": 375,
+     "part": null,
+     "label": "〖南舞团〗what is love 问号舞 twice 舞蹈教学 分解教学 练习…",
+     "views": 600490
+    },
+    {
+     "url": "https://www.bilibili.com/video/BV1Q7411A7SR/?p=1",
+     "platform": "哔哩哔哩",
+     "author": "条妹一条",
+     "date": "2020-02-20",
+     "sec": 4160,
+     "part": 1,
+     "label": "〖TWICE - What is Love〗完整版舞蹈分解教学",
+     "views": 271500
+    }
+   ]
+  },
+  {
+   "key": "JipcAMJcOB8",
+   "name": "EASY",
+   "cat": "女团与独舞",
+   "form": "固定机位",
+   "prime": 0,
+   "tips": "LE SSERAFIM 固定机位，适合观察重心高低、脚下停顿与松弛感。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=JipcAMJcOB8",
+     "platform": "YouTube",
+     "author": "LE SSERAFIM",
+     "date": "2024-03-09",
+     "sec": null,
+     "part": null,
+     "label": "LE SSERAFIM (르세라핌) ‘EASY’ Dance Practice…",
+     "views": 5475265
+    }
+   ]
+  },
+  {
+   "key": "bbs_RSZwa-I",
+   "name": "CRAZY",
+   "cat": "女团与独舞",
+   "form": "固定机位",
+   "prime": 0,
+   "tips": "LE SSERAFIM 固定机位，优先检查手腕折转和快拍手臂边界。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=bbs_RSZwa-I",
+     "platform": "YouTube",
+     "author": "LE SSERAFIM",
+     "date": "2024-09-05",
+     "sec": null,
+     "part": null,
+     "label": "LE SSERAFIM (르세라핌) ‘CRAZY’ Dance Practic…",
+     "views": 5926414
+    }
+   ]
+  },
+  {
+   "key": "8x43gsnkBH8",
+   "name": "ANTIFRAGILE",
+   "cat": "女团与独舞",
+   "form": "固定机位",
+   "prime": 0,
+   "tips": "LE SSERAFIM 固定机位，重点看髋部弹动和双臂收回。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=8x43gsnkBH8",
+     "platform": "YouTube",
+     "author": "LE SSERAFIM",
+     "date": "2022-10-20",
+     "sec": null,
+     "part": null,
+     "label": "LE SSERAFIM (르세라핌) ‘ANTIFRAGILE’ Dance P…",
+     "views": 30560813
+    }
+   ]
+  },
+  {
+   "key": "9JcJ5E1BloU",
+   "name": "Hype Boy",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "NewJeans。先看步伐和摆臂的错拍关系，避免左右同速。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=9JcJ5E1BloU",
+     "platform": "YouTube",
+     "author": "NewJeans",
+     "date": "2022-08-18",
+     "sec": null,
+     "part": null,
+     "label": "NewJeans (뉴진스) 'Hype Boy' Dance Practice",
+     "views": 15935188
+    }
+   ]
+  },
+  {
+   "key": "BV1hD4y1p7zv",
+   "name": "Ditto",
+   "cat": "女团与独舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "NewJeans 舞蹈版教学，适合看轻跳换重心和手部留白。",
+   "sources": [
+    {
+     "url": "https://www.bilibili.com/video/BV1hD4y1p7zv/",
+     "platform": "哔哩哔哩",
+     "author": "南舞团官方账号",
+     "date": "2023-01-10",
+     "sec": 667,
+     "part": null,
+     "label": "〖南舞团〗ditto 2022舞蹈版 舞蹈教学 newjeans 分解教程 全曲…",
+     "views": 15360
+    }
+   ]
+  },
+  {
+   "key": "63AddcwtjN0",
+   "name": "Drama",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "aespa。先看肩肘锐利的起势和手腕柔和的收势。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=63AddcwtjN0",
+     "platform": "YouTube",
+     "author": "aespa",
+     "date": "2023-11-16",
+     "sec": null,
+     "part": null,
+     "label": "aespa 에스파 'Drama' Dance Practice",
+     "views": 10379934
+    }
+   ]
+  },
+  {
+   "key": "0ZzQjfQCkQs",
+   "name": "I AM",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "IVE。留意大幅度抬臂时肩颈是否挤在一起。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=0ZzQjfQCkQs",
+     "platform": "YouTube",
+     "author": "IVE",
+     "date": "2023-04-18",
+     "sec": null,
+     "part": null,
+     "label": "IVE 아이브 'I AM' DANCE PRACTICE",
+     "views": 10296836
+    }
+   ]
+  },
+  {
+   "key": "J98RARuY_wU",
+   "name": "After LIKE",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "IVE。用副歌手势测试手指边界和手腕方向。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=J98RARuY_wU",
+     "platform": "YouTube",
+     "author": "IVE",
+     "date": "2022-08-29",
+     "sec": null,
+     "part": null,
+     "label": "IVE 아이브 'After LIKE' DANCE PRACTICE",
+     "views": 13972915
+    }
+   ]
+  },
+  {
+   "key": "vAdxeZTHLbk",
+   "name": "SHEESH",
+   "cat": "女团与独舞",
+   "form": "分解教学",
+   "prime": 0,
+   "tips": "BABYMONSTER 慢速镜面数拍教学，先对数拍再找原速。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=vAdxeZTHLbk",
+     "platform": "YouTube",
+     "author": "",
+     "date": "",
+     "sec": null,
+     "part": null,
+     "label": "BABYMONSTER (베이비몬스터) - \"SHEESH\" Dance Tu…",
+     "views": null
+    }
+   ]
+  },
+  {
+   "key": "gnJOBNz1q0A",
+   "name": "LIKE THAT",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "BABYMONSTER。表演版先查切镜，适合作风格参考。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=gnJOBNz1q0A",
+     "platform": "YouTube",
+     "author": "BABYMONSTER",
+     "date": "2024-06-08",
+     "sec": null,
+     "part": null,
+     "label": "BABYMONSTER - ‘LIKE THAT’ DANCE PERFORMA…",
+     "views": 53489343
+    }
+   ]
+  },
+  {
+   "key": "tDt7X6coxvs",
+   "name": "FOREVER",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "BABYMONSTER。舞台画面需要核对前后镜头人物是否一致。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=tDt7X6coxvs",
+     "platform": "YouTube",
+     "author": "BABYMONSTER",
+     "date": "2024-07-04",
+     "sec": null,
+     "part": null,
+     "label": "BABYMONSTER - ‘FOREVER’ DANCE PERFORMANC…",
+     "views": 78327554
+    }
+   ]
+  },
+  {
+   "key": "CKSQjJDQTaQ",
+   "name": "TOMBOY",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "i-dle。先看松肩和重拍的反差，再检查左右脚受力。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=CKSQjJDQTaQ",
+     "platform": "YouTube",
+     "author": "i-dle (아이들)",
+     "date": "2022-03-24",
+     "sec": null,
+     "part": null,
+     "label": "(여자)아이들((G)I-DLE) - 'TOMBOY' (Choreograp…",
+     "views": 20571961
+    }
+   ]
+  },
+  {
+   "key": "ay97L0DAu9A",
+   "name": "DALLA DALLA",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "ITZY。有两版练习室，可交叉核实快速走位和伸臂方向。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=ay97L0DAu9A",
+     "platform": "YouTube",
+     "author": "ITZY",
+     "date": "2019-02-19",
+     "sec": null,
+     "part": null,
+     "label": "ITZY \"달라달라(DALLA DALLA)\" Dance Practice",
+     "views": 67224147
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=Q-CYEtcBtDc",
+     "platform": "YouTube",
+     "author": "ITZY",
+     "date": "2020-06-22",
+     "sec": null,
+     "part": null,
+     "label": "ITZY \"달라달라(DALLA DALLA)\" Dance Practice …",
+     "views": 14579880
+    }
+   ]
+  },
+  {
+   "key": "iRw4kL1CMI8",
+   "name": "FANCY",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "TWICE。优先看手指造型形成和松开时机。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=iRw4kL1CMI8",
+     "platform": "YouTube",
+     "author": "TWICE",
+     "date": "2019-04-23",
+     "sec": null,
+     "part": null,
+     "label": "TWICE \"FANCY\" Dance Practice Video",
+     "views": 69414486
+    }
+   ]
+  },
+  {
+   "key": "9uypQGzzhns",
+   "name": "TT",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "TWICE。重点看两手靠近脸颊时的间距，也适合做短互动。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=9uypQGzzhns",
+     "platform": "YouTube",
+     "author": "TWICE",
+     "date": "2016-11-01",
+     "sec": null,
+     "part": null,
+     "label": "TWICE(트와이스) \"TT\" Dance Practice Video",
+     "views": 80037131
+    }
+   ]
+  },
+  {
+   "key": "90mwhuwIQco",
+   "name": "The Feels",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "TWICE。先检查弹步落地，其次看大幅臂线。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=90mwhuwIQco",
+     "platform": "YouTube",
+     "author": "TWICE",
+     "date": "2021-10-02",
+     "sec": null,
+     "part": null,
+     "label": "TWICE \"The Feels\" Choreography Video",
+     "views": 12904695
+    }
+   ]
+  },
+  {
+   "key": "32si5cfrCNc",
+   "name": "How You Like That",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "BLACKPINK。表演版用于核对全身力度，群舞遮挡需另补单人。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=32si5cfrCNc",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2020-07-05",
+     "sec": null,
+     "part": null,
+     "label": "BLACKPINK - 'How You Like That' DANCE PE…",
+     "views": 2082410725
+    }
+   ]
+  },
+  {
+   "key": "RFMi3v0TXP8",
+   "name": "Pink Venom",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "BLACKPINK。检查手势和肩部发力能否在同一拍停稳。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=RFMi3v0TXP8",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2022-08-24",
+     "sec": null,
+     "part": null,
+     "label": "BLACKPINK - ‘Pink Venom’ DANCE PRACTICE …",
+     "views": 325817339
+    }
+   ]
+  },
+  {
+   "key": "MOwaUlXZxkI",
+   "name": "Kill This Love",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "BLACKPINK 移动机位，方向和幅度要对照固定背景。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=MOwaUlXZxkI",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2019-04-08",
+     "sec": null,
+     "part": null,
+     "label": "BLACKPINK - 'Kill This Love' DANCE PRACT…",
+     "views": 552698987
+    }
+   ]
+  },
+  {
+   "key": "jOJbXvjZ-cQ",
+   "name": "DDU-DU DDU-DU",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "BLACKPINK 移动机位，手势优先，避免将推镜误作前进。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=jOJbXvjZ-cQ",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2018-06-17",
+     "sec": null,
+     "part": null,
+     "label": "BLACKPINK - '뚜두뚜두 (DDU-DU DDU-DU)' DANCE…",
+     "views": 522981559
+    }
+   ]
+  },
+  {
+   "key": "fr-eHz87XoM",
+   "name": "MONEY",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "练习室和挑战参考分开，锁定主舞再处理伴舞遮挡。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=fr-eHz87XoM",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2021-10-10",
+     "sec": null,
+     "part": null,
+     "label": "LISA - 'MONEY' DANCE PRACTICE VIDEO",
+     "views": 149753595
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=B8fapsO4P2g",
+     "platform": "YouTube",
+     "author": "BLACKPINK",
+     "date": "2021-10-28",
+     "sec": null,
+     "part": null,
+     "label": "LISA - 'MONEY' DANCE CHALLENGE",
+     "views": 48939233
+    }
+   ]
+  },
+  {
+   "key": "QZD9n_dq87E",
+   "name": "Fast Forward",
+   "cat": "女团与独舞",
+   "form": "练习室",
+   "prime": 0,
+   "tips": "JEON SOMI。先看主舞的前臂转向、掌心和步伐。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=QZD9n_dq87E",
+     "platform": "YouTube",
+     "author": "JEON SOMI (전소미)",
+     "date": "2023-08-09",
+     "sec": null,
+     "part": null,
+     "label": "JEON SOMI(전소미) - ‘Fast Forward’ DANCE PR…",
+     "views": 6211371
+    }
+   ]
+  },
+  {
+   "key": "lDVcBDGSXSk",
+   "name": "Gotta Go",
+   "cat": "女团与独舞",
+   "form": "舞段展示",
+   "prime": 0,
+   "tips": "CHUNG HA。检查绕腕、手臂交叠和转身后视线的停点。",
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=lDVcBDGSXSk",
+     "platform": "YouTube",
+     "author": "MNH Entertainment",
+     "date": "2019-01-07",
+     "sec": null,
+     "part": null,
+     "label": "[Dance] CHUNG HA 청하 'Gotta Go (벌써 12시)' …",
+     "views": 11421302
+    }
+   ]
+  }
+ ],
+ "collections": [
+  {
+   "label": "2017 · 流行舞回顾",
+   "url": "https://www.sohu.com/a/217930431_561887"
+  },
+  {
+   "label": "2017–2025 · 抖音跨年回顾",
+   "url": "https://www.douyin.com/video/7579251214236257574"
+  },
+  {
+   "label": "2023 · 年度热舞串烧",
+   "url": "https://www.youtube.com/watch?v=4UIAt2qjRiw"
+  },
+  {
+   "label": "2024 · 年度热舞盘点",
+   "url": "https://www.youtube.com/watch?v=-8J8Q1ue60Y"
+  },
+  {
+   "label": "2025 · 抖音舞蹈年终盘点",
+   "url": "https://www.douyin.com/video/7585143188566838565"
+  },
+  {
+   "label": "2025 · 按月份整理的舞蹈串烧",
+   "url": "https://www.bilibili.com/zh-Hans/video/BV1HdBiBNEaR/"
+  },
+  {
+   "label": "2026 · 一季度热舞回顾",
+   "url": "https://www.bilibili.com/list/43547199?bvid=BV1XD9uBmEMV&oid=116342023855538"
+  },
+  {
+   "label": "2026 · 五月热舞盘点",
+   "url": "https://www.bilibili.com/video/BV1X5Vg6SEvA/"
+  },
+  {
+   "label": "2026 · 第三季度热舞回顾",
+   "url": "https://www.youtube.com/watch?v=DsJiyXqU4es"
+  },
+  {
+   "label": "2026 · 十一月热舞盘点",
+   "url": "https://www.youtube.com/watch?v=47S1eNKjVHY"
+  }
+ ],
+ "selectionBasis": "按热舞盘点、编舞者发布、练习室、全段或分解教学资料筛选。首选顺序由适配需要决定。标题和分段信息仅用于找片，全长、机位、遮挡、音乐与编舞授权仍需另行确认。"
+}

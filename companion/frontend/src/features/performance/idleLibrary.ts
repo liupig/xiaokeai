@@ -3,7 +3,7 @@
  *
  * 两套闲时：
  *   chat  —— 说话间隙：还在这场对话里，站着、聊天距离、小动作
- *   alone —— goodbye 之后：一个人在场上玩，坐下、出神、走动都可以（只不上舞）
+ *   alone —— 告别或长时间安静之后，坐下、出神、走动
  */
 import type { IdleMoveKind } from '../../engine/camera';
 import type { CamShotId } from '../../engine/types';
@@ -14,23 +14,14 @@ export type { IdleMoveKind };
 export type IdleKind = 'chat' | 'alone';
 
 /** 说话间隙：像还在听你说话 */
-export const CHAT_IDLE_INTENTS: Intent[] = [
-  'idle', 'look', 'think', 'shy', 'talk', 'stretch', 'cute', 'nod', 'shake', 'tease', 'comfort',
-];
-const CHAT_IDLE_SET = new Set<Intent>(CHAT_IDLE_INTENTS);
-const CHAT_BAN = new Set<Intent>(['dance', 'walk', 'sit', 'kiss', 'bow', 'greet', 'clap']);
+export const CHAT_IDLE_INTENTS: Intent[] = ['idle', 'look', 'think'];
 
-/** 一个人玩：除了跳舞都可上场，休闲的优先 */
-export const ALONE_IDLE_INTENTS: Intent[] = [
-  'sit', 'look', 'idle', 'stretch', 'think', 'cute', 'tease', 'comfort',
-  'talk', 'shy', 'nod', 'shake', 'heart', 'clap', 'walk', 'greet',
-];
+/** 没有原创用途标记的旧动作只保留中性动作。 */
+export const ALONE_IDLE_INTENTS: Intent[] = [...CHAT_IDLE_INTENTS, 'sit', 'stretch', 'walk'];
 
 export function isIdleSafeIntents(intents: Intent[], kind: IdleKind = 'chat') {
-  if (intents.includes('dance')) return false;
-  if (kind === 'alone') return intents.length > 0;
-  if (intents.some((i) => CHAT_BAN.has(i))) return false;
-  return intents.some((i) => CHAT_IDLE_SET.has(i));
+  const allowed = kind === 'chat' ? CHAT_IDLE_INTENTS : ALONE_IDLE_INTENTS;
+  return intents.length > 0 && intents.every(i => allowed.includes(i));
 }
 
 export const IDLE_SIZES: CamShotId[] = ['bust', 'half', 'threeQ'];
@@ -54,6 +45,7 @@ export const IDLE_CADENCE = {
   /** goodbye 之后拉长，让一个姿势待得住 */
   aloneCuts: [8, 14] as const,
   aloneFirst: 2.4,
+  aloneAfter: 60,
   /** 含定格末帧在内，一个动作待这么久才换下一个 */
   alonePoseHold: [24, 40] as const,
 };
@@ -99,11 +91,8 @@ function pickIntent(pool: Intent[]): Intent {
 
 /** 说话间隙：小动作，像还在这场对话里 */
 export function chatIdleIntent(mood: string): Intent | undefined {
-  if (mood === 'happy') return Math.random() < 0.5 ? 'cute' : pickIntent(['idle', 'look', 'talk']);
-  if (mood === 'sad') return Math.random() < 0.55 ? 'think' : 'look';
-  if (mood === 'angry') return pickIntent(['look', 'shake', 'tease']);
-  if (mood === 'relaxed') return pickIntent(['idle', 'look', 'talk', 'stretch']);
-  return pickIntent(['look', 'think', 'idle', 'nod', 'shy']);
+  if (mood === 'happy') return pickIntent(['cute', 'idle', 'look']);
+  return pickIntent(['idle', 'idle', 'look']);
 }
 
 /** 一个人：坐下、出神、伸懒腰、换个站法，像人自己待着 */
@@ -114,9 +103,9 @@ export function aloneIdleIntent(mood: string): Intent | undefined {
   if (r < 0.58) return 'idle';
   if (r < 0.68) return 'stretch';
   if (r < 0.78) return 'think';
-  if (mood === 'happy') return pickIntent(['cute', 'tease', 'idle']);
-  if (mood === 'sad') return pickIntent(['sit', 'comfort', 'think']);
-  return pickIntent(['idle', 'cute', 'tease', 'walk', 'comfort']);
+  if (mood === 'happy') return pickIntent(['cute', 'idle']);
+  if (mood === 'sad') return pickIntent(['sit', 'idle', 'think']);
+  return pickIntent(['idle', 'walk', 'look']);
 }
 
 export function idleIntentForMode(kind: IdleKind, mood: string): Intent | undefined {

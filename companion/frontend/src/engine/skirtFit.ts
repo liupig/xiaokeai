@@ -49,6 +49,35 @@ export function attachSkirtFit(mesh: THREE.SkinnedMesh, slots: THREE.Material[][
       mat4 ring = mat4(vec4(basis[0],0.),vec4(basis[1],0.),vec4(basis[2],0.),vec4(shift,1.));
       float waist = smoothstep(skirtHeights.x,skirtHeights.y,p.y);
       return (1.-waist)*ring + waist*pelvis;
+    }
+    // When both thighs bend forward together the front panel rests across the
+    // lap. Rotating a closed ring through 90 degrees would roll the hem up.
+    vec4 seatedDrape(vec3 p, mat4 pelvis) {
+      vec3 forward = normalize(pelvis[2].xyz);
+      vec3 right = normalize(skirtBone(skirtBones.y)[1].xyz);
+      vec3 left = normalize(skirtBone(skirtBones.z)[1].xyz);
+      float tilt = min(-dot(right,forward),-dot(left,forward));
+      float inward = dot(right-left,normalize(pelvis[0].xyz));
+      float crossed = smoothstep(.12,.42,-inward);
+      float weight = smoothstep(.63,.97-.18*crossed,tilt)
+        *smoothstep(.68-.28*crossed,.94-.22*crossed,dot(left,right));
+      vec3 center = .5*(skirtRight+skirtLeft);
+      float unit = max(.0001,skirtHeights.y-center.y);
+      vec3 q = (p-center)/unit;
+      float drop = 1.-q.y;
+      float front = smoothstep(-.45,.87,q.z);
+      // Preserve the gathers and the separation between lace and outer fabric.
+      float overhang = smoothstep(1.12, 2.55, abs(q.x));
+      float lap = .88 + .21*(q.z-1.1) - .07*drop - .9*overhang;
+      float raise = max(0., -min(dot(right,normalize(pelvis[1].xyz)),dot(left,normalize(pelvis[1].xyz))));
+      lap += crossed * min(.82, raise*2.6) * smoothstep(.25,1.2,drop) * (1.-overhang);
+      lap -= .16*smoothstep(1.98, 2.85, drop);
+      float side = max(q.y,-.51 + .24*q.y);
+      q.y = mix(side,lap,front);
+      q.z += .65*drop*front;
+      q.x *= 1. - .12*overhang;
+      vec3 seat = (pelvis*vec4(center+q*unit,1.)).xyz;
+      return vec4(seat,weight*smoothstep(.015,.75,drop));
     }`;
   const restore: (() => void)[] = [];
   // A bilateral bend lifts the skirt, but need not rotate the whole apron onto
@@ -69,7 +98,7 @@ export function attachSkirtFit(mesh: THREE.SkinnedMesh, slots: THREE.Material[][
   function patch(material: THREE.Material) {
     const compile = material.onBeforeCompile, cache = material.customProgramCacheKey;
     const key = cache.call(material);
-    material.customProgramCacheKey = () => key+(profile.frontDrape ? '-front-drape-v1' : '-closed-skirt-v2');
+    material.customProgramCacheKey = () => key+(profile.frontDrape ? '-front-drape-v3' : '-closed-skirt-v2');
     material.onBeforeCompile = function(shader,renderer) {
       compile.call(this,shader,renderer);
       Object.assign(shader.uniforms,uniforms);
@@ -77,7 +106,15 @@ export function attachSkirtFit(mesh: THREE.SkinnedMesh, slots: THREE.Material[][
         .replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n'+declarations+'\n#endif')
         .replace('#include <skinbase_vertex>', '#include <skinbase_vertex>\n#ifdef USE_SKINNING\nfloat skirtSupport=supportAt(position); mat4 skirtMatrix; if(skirtPanel>.5) skirtMatrix=fitSkirt(position);\n'+drape+'\n#endif')
         .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nif(skirtPanel>.5) objectNormal=mix(objectNormal,mat3(skirtMatrix)*normal,skirtSupport);\n#endif')
-        .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n#ifdef USE_SKINNING\nif(skirtPanel>.5) transformed=mix(transformed,(skirtMatrix*vec4(position,1.)).xyz,skirtSupport);\n#endif');
+        .replace('#include <skinning_vertex>', `#include <skinning_vertex>
+          #ifdef USE_SKINNING
+          if(skirtPanel>.5) {
+            transformed=mix(transformed,(skirtMatrix*vec4(position,1.)).xyz,skirtSupport);
+            ${profile.frontDrape ? `
+            vec4 seat=seatedDrape(position,skirtBone(skirtBones.x));
+            transformed=mix(transformed,seat.xyz,seat.w);` : ''}
+          }
+          #endif`);
     };
     material.needsUpdate = true;
     restore.push(() => {

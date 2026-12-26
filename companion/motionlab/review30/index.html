@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小可爱 · 道具试镜</title>
+<style>
+:root{font:15px/1.55 "Microsoft Yahei UI","Microsoft YaHei",sans-serif;color:#192f48;--ink:#193456;--line:#d6dfe5;--sky:#265784;--gold:#b68d54;background:#f8fafb}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 16px;transition:background .15s}
+button:hover{background:#eaf2f5}button:focus-visible,select:focus-visible{outline:3px solid #8bc5d2}
+button.on,button.action{background:var(--ink);color:white;border-color:var(--ink)}
+main{max-width:1400px;margin:auto;padding:22px 4vw 18px}
+header,nav,.actions,.row{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:20px}h1{font-size:23px;letter-spacing:1px;margin:0;font-weight:650}
+header span{font:600 11px "Segoe UI";letter-spacing:1.7px;color:#53748a}
+.mark{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#163759;color:#f2d498;font-size:21px}
+nav{padding:4px;gap:3px;background:#e7edf2;border-radius:11px}nav button{border:none;background:transparent;padding:7px 19px;color:#627587}nav button.on{box-shadow:0 2px 6px #28476814;background:white;color:var(--ink);font-weight:600}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:stretch}
+.board{isolation:isolate;position:relative;overflow:hidden;border-radius:20px;min-height:430px;height:clamp(500px,calc(100dvh - 165px),880px);background:radial-gradient(ellipse at 48% 37%,#fff 0%,#eef3f7 55%,#dde6ed);border:1px solid #dce5eb}
+#model,#actor{position:absolute;inset:0;touch-action:none}canvas{display:block;touch-action:none}
+[hidden]{display:none!important}#status{position:absolute;inset:0;display:grid;place-items:center;background:#edf2f7de;z-index:3}
+#stamp{position:absolute;left:23px;top:20px;font:600 12px "Segoe UI";color:#61798d;letter-spacing:2px;pointer-events:none}
+#tools{position:absolute;right:17px;top:15px;gap:6px}#tools button{padding:6px 13px;background:#ffffffdb;font-size:13px}#tools button.on{background:var(--ink)}
+#help{position:absolute;bottom:15px;left:0;right:0;text-align:center;font-size:12px;color:#647889;pointer-events:none}
+aside{display:flex;flex-direction:column;min-width:0;padding:6px 0}
+aside h2{font-size:26px;line-height:1.4;margin:2px 0 9px;letter-spacing:1px}p{color:#536c7c;line-height:1.8;margin:0;font-size:14px}
+#items{display:grid;gap:9px;margin:23px 0 20px}
+#items button{text-align:left;display:flex;align-items:center;gap:16px;padding:13px 14px;border-radius:13px}
+#items button.on{background:#e9f1f6;color:var(--ink);border-color:#6993ad}
+#items button svg{width:28px;height:28px;stroke-width:1.6;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#items b{font-weight:600}#items small{font-size:12px;margin-left:auto;color:#738598}
+.detail{padding:0 3px;min-height:109px}.detail .row{margin-bottom:10px}
+.swatch{border-radius:50%;width:16px;height:16px;background:var(--hue);box-shadow:0 0 0 1px #142e511a inset}
+#choose{padding-top:17px;border-top:1px solid var(--line);margin-top:auto;display:grid;gap:11px}
+#choose label,#shot{font-size:13px;color:#586f84}select{width:100%;font-size:14px}
+.actions button{flex:1;white-space:nowrap;font-size:14px;padding:10px}
+footer{display:flex;align-items:center;gap:12px;padding:14px 0;color:#647889;font-size:12px}footer b{color:#344e65;font-weight:500}
+input{flex:1;accent-color:var(--ink);min-width:0}#clock{font-variant-numeric:tabular-nums}
+#play{min-width:80px}
+@media(max-width:880px){main{padding:14px}.workspace{grid-template-columns:minmax(0,1fr);gap:10px}.board{height:55dvh;min-height:330px}#items{grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;order:-1}#items button{justify-content:center;gap:6px;padding:11px 1px;font-size:14px}#items button svg{width:20px;height:20px}#items small,header span{display:none}.detail{min-height:auto;display:flex;gap:12px;align-items:center}.detail h2{font-size:19px;white-space:nowrap;margin:0}.detail p{font-size:13px}.detail .row{display:none}#choose{grid-template-columns:1fr 1fr;align-items:center;padding-top:12px;margin-top:10px;gap:8px}#choose label{display:none}h1{font-size:18px}nav button{padding:7px 11px;font-size:13px}header{margin-bottom:12px}#stamp{font-size:10px;top:20px;left:14px}#tools:has(#grip:not([hidden]))~#help{display:none}.board:has(#grip:not([hidden])) #stamp{display:none}#tools{right:8px;top:10px}#tools button{padding:6px 10px}footer{gap:6px;flex-wrap:wrap}}
+</style></head>
+<body><main>
+<header><div class="row"><div class="mark">✦</div><h1>道具试镜</h1><span>小可爱　/　30</span></div>
+<nav><button id="product" class="on">道具细节</button><button id="act">角色试用</button></nav></header>
+<div class="workspace">
+<div>
+<section class="board">
+<div id="model"></div><div id="actor" hidden></div>
+<div id="stamp"></div>
+<div id="tools" class="row"><button id="export">导出 GLB</button><button id="spin">旋转</button><button id="grip" hidden>握杯跟随</button><button id="close" hidden>特写</button><button id="reset">复位</button></div>
+<div id="help">拖动旋转　·　滚轮缩放　·　双击复位</div>
+<div id="status">正在准备道具…</div>
+</section>
+<footer id="timeline" hidden><button id="play" class="action">播放</button><input type="range" min="0" max="150" value="0" id="seek" aria-label="播放进度"><b id="clock"></b><button id="peak">看关键帧</button></footer>
+</div>
+<aside><div class="detail"><div class="row"><i class="swatch" style="--hue:#1a4364"></i><i class="swatch" style="--hue:#78b9c6"></i><i class="swatch" style="--hue:#fff4de"></i><i class="swatch" style="--hue:#d7ad72"></i></div>
+<h2 id="title"></h2><p id="desc"></p></div><div id="items"></div>
+<div id="choose"><label for="motions">搭配动作</label><select id="motions"></select><div class="actions"><button id="open" class="action">在角色上查看</button></div></div>
+</aside></div></main><script type="module" src="/show.js"></script></body></html>

@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="file">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light">
+<title>小可爱 · 舞蹈关节审片 · 7 支</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d2640;--dim:#64708b;--line:#dfe4ee;--iris:#5352bd;--lav:#eeedff;--blue:#4872d2;--red:#de725e;--paper:#fff}
+body{margin:0;color:var(--ink);background:#f5f6fa;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1550px;margin:auto;padding:22px clamp(13px,2.5vw,42px)}
+header,.row,.heading,nav,.player,.clock,.footer{display:flex;align-items:center;gap:10px}
+header,.heading,.clock,.footer{justify-content:space-between}
+header{margin-bottom:18px}h1,h2,p{margin:0}h1{font-size:clamp(21px,2vw,30px);letter-spacing:.02em;line-height:1.3;font-weight:680}
+h2{font-size:16px;letter-spacing:.02em} small,.tiny{font-size:12px;color:var(--dim)}.subtitle{margin-top:6px;font-size:13px;color:var(--dim)}
+a{color:var(--iris);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input{font:inherit;color:inherit;min-width:0}button,select,.btn{cursor:pointer;border:1px solid var(--line);border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:white;font-size:13px;font-weight:500;min-height:34px;padding:6px 12px;white-space:nowrap}
+button:hover,select:hover,.btn:hover{background:#f5f6fc;border-color:#b5bde2;text-decoration:none}
+button.active,.active:hover{color:var(--iris);background:var(--lav);border-color:#dcd9fc;font-weight:600}
+.primary,.primary:hover{background:var(--iris);color:white;border-color:transparent}
+.primary:hover{filter:brightness(1.09)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #968eea;outline-offset:1px}
+.badge{display:inline-flex;font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;background:#e9e8fb;color:var(--iris)}
+section,.notes{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 9px #29385704}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;align-items:start}
+section{padding:14px 16px 16px}.heading{margin-bottom:12px;flex-wrap:wrap}.row,nav{flex-wrap:wrap;gap:7px}
+nav{padding:3px;background:#f0f2f7;border-radius:10px;gap:1px}nav button{background:transparent;border:0;min-height:29px;padding:5px 13px;color:var(--dim);border-radius:7px}
+nav button.active{background:white;color:var(--ink);box-shadow:0 1px 4px #1224451a}
+.compare{gap:8px}.compare:before{content:"";height:11px;width:15px;border:1.4px solid currentColor;border-radius:2px;background:linear-gradient(to right,transparent 46%,currentColor 46%,currentColor 54%,transparent 54%)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow:hidden;border-radius:12px;user-select:none}
+.stage.dual{grid-template-columns:repeat(2,minmax(0,1fr))}
+.view{position:relative;overflow:hidden;background:#e5eaf2;display:grid;place-items:center;align-items:center;border-radius:10px;min-width:0}
+canvas{display:block;width:100%;max-height:clamp(380px,calc(100dvh - 337px),780px);aspect-ratio:1;object-fit:contain}
+
+
+#ref{background:#f0f4fa}
+.stage:not(.dual) #ref{display:none}
+.cap{position:absolute;left:12px;top:12px;display:flex;gap:6px;align-items:center;color:#364267;font-size:12px;background:#ffffffd9;border-radius:7px;padding:5px 9px;pointer-events:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--iris)}.lt{background:var(--blue)}.rt{background:var(--red)}
+.legend{left:auto;right:10px;bottom:10px;top:auto;gap:5px;background:none}
+#err{display:none;color:#b44642;position:absolute;inset:40% 0 auto;text-align:center}
+.clock{margin-top:13px;font-size:12px;color:var(--dim)}.mono{font-family:Consolas,monospace;font-size:14px;color:var(--ink)}
+.seekbar{position:relative;line-height:0;cursor:pointer;margin:1px 0 7px}
+#seek{width:100%;margin:0;height:24px;appearance:none;cursor:pointer;background:none}
+#seek::-webkit-slider-runnable-track{height:5px;border-radius:4px;background:linear-gradient(to right,var(--iris) var(--progress,0%),#e5e8f3 var(--progress,0%))}
+#seek::-webkit-slider-thumb{appearance:none;border-radius:50%;width:14px;height:14px;margin-top:-4.5px;background:var(--iris);border:2px solid white;box-shadow:0 0 0 1px var(--iris)}
+#seek::-moz-range-track{height:5px;background:#d7dbf1}#seek::-moz-range-progress{background:var(--iris);height:5px}
+#pins{position:absolute;inset:0 7px;pointer-events:none}#pins i{position:absolute;top:1px;background:#e47748;width:4px;height:7px;border-radius:2px;transform:translateX(-50%)}
+.player{justify-content:space-between;flex-wrap:wrap;gap:8px}.player .row{gap:5px}
+#play{min-width:84px}#play i{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid white}
+#play.on i{width:9px;height:11px;border:solid white;border-width:0 3px}
+#chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#chapters button{font-size:12px;padding:5px 9px;min-height:30px}
+#chapters b{font-size:11px;opacity:.72;font-weight:400;font-family:Consolas,monospace}
+hr{border:none;border-top:1px solid var(--line);margin:15px 0}
+.notes{padding:18px 16px}#tags{gap:6px;margin-top:11px}
+#tags button{font-size:13px;min-height:31px;padding:5px 11px}
+input[type=text]{display:block;width:100%;border:1px solid var(--line);font-size:13px;padding:10px;border-radius:8px;margin:10px 0}
+#add{width:100%;min-height:38px}.saved{padding-top:7px;color:var(--dim);font-size:12px;min-height:24px}
+#marks{max-height:clamp(140px,calc(100dvh - 560px),410px);overflow:auto}
+.mark{display:flex;gap:4px;align-items:center;border-top:1px solid #ebedf5}
+.mark button{border:0}button.jump{flex:auto;text-align:left;display:block;padding:10px 4px;min-width:0}.jump span{display:block;color:var(--dim);font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
+.jump b{color:var(--iris);font:600 13px Consolas,monospace;margin-right:8px}.remove{font-size:18px;color:var(--dim);padding:3px 8px}
+.empty{padding:18px 8px;background:#f7f8fc;border:1px dashed #dce2ef;border-radius:10px;font-size:12px;color:var(--dim);text-align:center}
+.footer{margin:15px 2px 0;align-items:start;flex-wrap:wrap;color:var(--dim);font-size:12px}.footer p{line-height:1.85}
+@media(max-width:1080px){.layout{grid-template-columns:minmax(0,1fr) 253px;gap:12px}section{padding:12px}.notes{padding:14px}.hide{display:none}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.notes{padding:16px}.hide{display:inline}main{padding-top:16px}.subtitle{font-size:12px}#marks{max-height:300px}}
+@media(max-width:610px){header{align-items:start;margin-bottom:12px}.hide,.subtitle .extra{display:none}.btn{font-size:12px;padding:7px 9px}main{padding:13px 9px}section{padding:10px}.cap{font-size:10px;padding:3px 6px;left:5px;top:5px}.legend{left:auto;top:auto;bottom:3px;right:1px}.stage{gap:3px}.player button,.player select{min-height:32px;padding:6px 8px}#play{min-width:70px}.heading{gap:5px}#frame{display:none}.row{gap:4px}nav button{padding:5px 10px}h1{font-size:20px}.badge{font-size:11px;padding:2px 5px}#chapters button{padding:5px 7px}}
+
+#chooser{margin:0 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#chooser button{padding:10px 11px;text-align:left;overflow:hidden;flex-direction:column;align-items:stretch;gap:4px;border-radius:11px}
+#chooser b{font:600 14px 'Segoe UI','Microsoft YaHei';white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#chooser .tiny{font-size:11px}.muted{color:var(--dim)}
+#chooser button.active{background:#4e51ac;color:white;border-color:#4e51ac}
+#chooser button.active .tiny{color:#e1e2ff}
+#chooser button span{display:flex;justify-content:space-between}
+#model{position:relative}#orbit{position:absolute;inset:0;display:none;touch-action:none;cursor:grab}
+#orbit canvas{aspect-ratio:auto;max-height:none}
+#orbit.visible{display:block}
+#orbitMsg{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#ffffffec;color:#333a59;font-size:12px;border-radius:8px;padding:5px 10px;max-width:95%;width:max-content;pointer-events:none}
+#orbitMsg:empty{display:none}.cap{z-index:1}
+#insight{line-height:1.65;margin-top:8px}
+canvas{max-height:clamp(360px,calc(100dvh - 391px),730px)}
+
+@media(max-width:1150px){#chooser{grid-template-columns:repeat(4,minmax(0,1fr))}#chooser button{padding:7px 10px;gap:1px}}
+@media(max-width:630px){#chooser button{padding:7px}#chooser b{font-size:12px}#chooser{gap:5px;margin-bottom:9px}#zip{display:none}#chooser .tiny{font-size:10px}.player{gap:5px}#continuous{padding-inline:6px}#compare{font-size:12px;padding-inline:7px}#meta{font-size:11px}.badge{display:none}}
+#sets{justify-content:space-between;margin:0 0 10px;gap:8px;flex-wrap:wrap}
+#sets nav{gap:4px;background:#e9ecf5;padding:3px;border-radius:10px}
+#sets button{background:transparent;border:none;min-height:28px;padding:4px 12px;color:var(--dim)}
+#sets button.active{background:white;box-shadow:0 1px 4px #1b28571a;color:var(--iris)}
+#sets a,#trend{font-size:12px;font-weight:550}
+#chooser button[hidden],#sets a[hidden],#trend[hidden]{display:none}
+#trend{display:inline-block;margin:6px 0 0}
+#chooser button .tiny{font-variant-numeric:tabular-nums}
+#sets a{margin-right:3px}
+@media(min-width:1151px){#chooser.old{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:630px){#chooser{grid-template-columns:repeat(4,minmax(0,1fr))}#sets button{font-size:12px;padding:3px 8px}#sets a{font-size:11px}.subtitle{font-size:11px}header{margin-bottom:10px;flex-wrap:wrap}#chooser b{font-size:12px}#chooser button{padding-inline:6px}#chooser button .tiny{font-size:10px}#sets{gap:4px}}
+@media(max-width:420px){#chooser button .tiny span{display:none}}
+#model:before{content:"";display:block;width:100%;aspect-ratio:1;max-height:clamp(360px,calc(100dvh - 391px),730px)}
+.stage{position:relative}
+.stage:not(.original) #ref{display:none}
+
+#orbit{display:block}#orbitMsg{z-index:2}
+#measure{display:grid;gap:7px;font-size:12px}
+#measure div{display:flex;justify-content:space-between;color:var(--dim);gap:4px}
+#measure b{color:#374465;font-weight:600}
+#attention{margin-top:9px;color:#614397}
+details{font-size:12px;color:var(--dim);margin-top:9px}
+summary{cursor:pointer}
+#model canvas{display:block;width:100%!important;height:100%!important}
+#reviewPoints{margin-top:14px;display:grid;gap:9px}
+#reviewPoints .row{gap:5px}
+#reviewPoints button{line-height:1.4;padding:5px 8px;color:#584691;font-size:12px}
+#reviewPoints .hint{font-size:12px;color:var(--dim);line-height:1.6}
+#reviewPoints .row:empty{display:none}
+#tip{font-size:11px}
+@media(max-width:1200px){#tip{display:none}}
+@media(max-width:670px){.heading button{padding:5px 8px;font-size:12px}.heading>.row{gap:4px}#side{font-size:0}#side:after{content:'3D';font-size:12px}.stage.dual .cap{font-size:9px;padding:3px 4px}.stage.dual .legend{display:none}}
+
+#chooser{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stage:not(.pair) #bench{display:none}
+#bench:before{content:'';display:block;width:100%;aspect-ratio:1;max-height:clamp(360px,calc(100dvh - 391px),730px)}
+#twin{position:absolute;inset:0;pointer-events:none}
+#twin canvas{max-height:none;width:100%!important;height:100%!important;aspect-ratio:auto}
+#metrics{font-size:12px;margin-top:14px;color:#515778;line-height:1.7}
+#metrics b{display:block;color:#303756;font-size:13px}
+#metrics p{display:flex;justify-content:space-between;margin:6px 0;font-variant-numeric:tabular-nums}
+#metrics em{font-style:normal;color:#4e4da2;font-weight:600}
+#benchname{color:#304269} #view{color:#423d97}
+#film[hidden],#library[hidden],#rough[hidden],#compare[hidden]{display:none}
+@media(max-width:1200px){#tip{display:none}}
+@media(max-width:710px){#chooser{grid-template-columns:repeat(3,minmax(0,1fr))}#chooser button{min-height:46px}.heading{flex-wrap:wrap}}
+#pick{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#pick nav{padding:3px;border:1px solid #e0e3f0;background:white;border-radius:11px}
+#pick button{font-size:13px;color:#434865;font-weight:600;border:0}
+#pick .active{background:#5052a9;color:#fff}
+.motionPath{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none;pointer-events:none;z-index:1}
+#benchname,#model .cap{z-index:2}
+#pathInfo{padding:8px 0 0;color:#595f76;font-size:12px;text-align:center}
+#pathInfo i{width:8px;height:8px;display:inline-block;border-radius:50%;margin:0 5px 1px 12px}
+#metrics{margin:9px 0 12px}#metrics>div{display:grid;grid-template-columns:1fr .85fr .85fr;padding:5px 0;border-bottom:1px solid #eef0f7;font-variant-numeric:tabular-nums;font-size:13px}
+#metrics span:nth-child(n+2){text-align:right}#metrics span:last-child{color:#474d9e;font-weight:650}
+#metrics>div:first-child{font-size:12px;color:#727789}
+#metrics .lit{background:#f0f1fd}
+#chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#chapters button{min-width:0}#chapters b{font-variant-numeric:tabular-nums}
+#paths.active{background:#e6ebff;color:#353f8c}
+@media(max-width:700px){#pick button{font-size:11px;padding:6px}#chapters{grid-template-columns:repeat(2,1fr)}header .row{gap:4px}#tip{display:none}}
+.playlist{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.playlist .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.playlist select{min-width:228px;max-width:min(70vw,325px);font:600 14px inherit;padding:7px 12px;color:var(--ink)}
+.playlist label{font-size:13px;cursor:pointer}.playlist input{accent-color:#5352bd}
+[hidden],.stage:not(.film) #movie{display:none!important}
+#movie video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#151822}
+#metrics>div{grid-template-columns:1.25fr 1fr 1fr}
+#metrics>div span:first-child{white-space:nowrap}
+@media(max-width:570px){.playlist select{min-width:0;max-width:52vw}.playlist .row{gap:4px}.playlist button{padding:5px}}
+#landmarks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#pose,#crop{position:absolute;bottom:12px;right:10px;z-index:2;background:#fffffff0;border:1px solid #ffffffaa;color:#354365;font-size:12px;border-radius:8px;padding:5px 9px}
+#pose{left:10px;right:auto}#pose[aria-pressed=true]{background:#303c70e6;color:white}
+#movie{background:#151822}#video{transform-origin:center center}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="row"><h1 id="title">小可爱舞蹈审片</h1><span class="badge">V24 · 单人舞蹈</span></div>
+ <div class="subtitle" id="meta"></div></div>
+ <div class="row"><a id="previous" href="http://127.0.0.1:18323/?v=23" target="_blank" rel="noopener" class="btn">V23 审片 ↗</a><a class="btn" href="/bundle.zip" download>下载全部 7 支</a><a id="vmd" class="btn" download><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 VMD</a></div>
+</header>
+
+<div class="playlist"><div class="row"><button id="priorDance">上一支</button><select id="dances" aria-label="选舞"></select><button id="nextDance">下一支</button></div>
+<label class="row"><input type="checkbox" id="cycle">按顺序连播</label></div>
+<div id="pick">
+ <nav aria-label="对比版本"><button id="rough">避让前 / V24</button><button id="reviewPose">侧看贴胸</button><button id="film">原片 / V24</button><button id="library" hidden>默认库 / V24</button><button id="solo">单看 V24</button></nav>
+ <nav id="focus" aria-label="局部跟随"><button data-focus="all">全身</button><button data-focus="chest">上身</button><button data-focus="right">右手</button><button data-focus="left">左手</button><button data-focus="feet">双脚</button></nav>
+</div>
+<div class="layout">
+<section>
+ <div class="heading"><nav aria-label="模型机位"><button id="front" class="active">正面</button><button id="side">自由视角 3D</button></nav>
+ <div class="row"><small class="hide" id="tip">拖动右侧旋转</small><button id="local" hidden>只看手指</button><button id="paths">显示轨迹</button></div></div>
+ <div class="stage" id="stage">
+   <div class="view" id="movie"><video id="video" playsinline muted preload="auto"></video><canvas id="landmarks" hidden></canvas><button id="pose" title="显示原片跟踪结果，近景不可见的脚部会隐藏">原片骨架</button><button id="crop" hidden>查看全景</button><span class="cap" id="videoLabel">原片 · 无声</span></div><div id="bench" class="view"><div id="twin"></div><canvas id="lineA" class="motionPath"></canvas><span id="benchname" class="cap">避让前</span></div>
+   <div class="view" id="model"><div id="orbit" class="visible"></div><div id="orbitMsg"></div><canvas id="lineB" class="motionPath"></canvas>
+    <span class="cap"><i class="dot"></i><span id="view">小可爱 · 正面</span></span>
+  </div>
+ </div>
+ <div id="pathInfo" hidden></div>
+ <div class="clock"><div class="row"><b id="time" class="mono"></b><span id="length"></span><span id="frame"></span></div>
+ <a id="source" target="_blank" rel="noopener noreferrer" title="到哔哩哔哩查看原片对应时间"></a></div>
+ <div class="seekbar"><input type="range" min="0" max="1969" value="0" id="seek" aria-label="拖动选帧"><div id="pins"></div></div>
+ <div class="player">
+  <div class="row"><button class="primary" id="play" title="空格键"><i></i><span>播放</span></button>
+  <button id="prev" title="左方向键">上一帧</button><button id="next" title="右方向键">下一帧</button></div>
+  <div class="row"><button id="loop" aria-pressed="false">循环</button>
+   <select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option></select></div>
+ </div>
+ <hr>
+ <div class="tiny">重点检查　·　点击跳转，按空格播放</div><div id="chapters"></div><div id="reviewPoints"></div>
+</section>
+<aside class="notes">
+ <div class="heading"><h2>逐帧检查</h2><span class="tiny">同帧对比</span></div>
+ <div id="metrics"></div>
+ <details><summary>这些数值怎么算？</summary><div class="tiny"><span id="method"></span> 手部穿入按手腕、手掌和五指的采样体是否进入衣服轮廓计算，含前臂穿入还检查袖口与前臂。轮廓来自模型静态衣料，未计入头发和布料的物理变化。支撑位移按避让前脚掌接近地面、水平速度较低的相同帧段计算。穿地帧按鞋底凸包低于台面 2 毫米以上统计。手指弯曲按食指至小指中间关节平均弯曲超过 45° 的手帧比例统计，反映动作风格。</div></details><hr>
+ <div class="heading"><h2>标记这一帧</h2><span id="stamp" class="mono"></span></div>
+ <div id="tags" class="row"></div>
+ <input type="text" id="note" autocomplete="off" placeholder="补充一句，比如右脚有点滑" maxlength="300" aria-label="标注说明">
+ <button class="primary" id="add" disabled>＋ 添加标记</button>
+ <div class="saved" id="status" role="status"></div>
+ <hr>
+ <div class="heading"><h2>我的标记 <span class="tiny" id="count"></span></h2><button id="export">导出</button></div>
+ <div id="marks"></div>
+ <hr>
+ <div class="tiny">空格播放或暂停，← → 逐帧查看。<br>点选标签时暂停，点击标记可回看。</div>
+  <hr><div class="heading"><h2>原舞参考</h2><a id="trend" target="_blank" rel="noopener noreferrer">查看原片 ↗</a></div>
+  <div id="insight" class="tiny"></div>
+
+
+</aside>
+</div>
+<div class="footer"><p><a id="credit" target="_blank" rel="noopener noreferrer"></a>　<span id="inference">按参考编舞重建，遮挡处有推断。</span><br>在新版画面旋转、滚轮缩放，两侧同步，双击恢复机位。布料与发丝会随物理模拟变化。</p>
+<p>V23 和默认库均保留，标记单独保存。特写会跟随对应关节，比较整体位置请切到全身。</p></div>
+</main>
+<script>
+'use strict';
+const catalog=__CATALOG__;
+const $=id=>document.getElementById(id);
+const server=document.documentElement.dataset.mode==='server',format='xiaokeai-dance-24';
+const params=new URLSearchParams(location.search);
+let clip=catalog[0],last=0,frame=0,angle='front',tag='脚步',marks=[],loaded=false,dual=false;
+// VMD and the optional source skeleton share one monotonic playhead.
+const playback={
+ paused:true,loop:false,rate:1,time:0,at:0,
+ pause(){this.paused=true;this.time=frame/30;playLabel()},
+ play(){this.at=performance.now();this.time=frame/30;this.paused=false;playLabel()},
+ read(){
+  if(this.paused)return frame/30;
+  const now=performance.now();
+  // Never skip the opening during initial shader compilation or after a GPU stall.
+  const elapsed=now-this.at;
+  this.time+=(elapsed>500?1000/30:Math.max(0,elapsed))*this.rate/1000;this.at=now;
+  if(this.time<(last+1)/30)return this.time;
+  if(this.loop){this.time%=(last+1)/30;last3=-1;return this.time}
+  paint(last);this.pause();vplayer.pause();
+  if($('cycle').checked)changeDance(1,true);
+
+  return null;
+ }
+};
+document.addEventListener('visibilitychange',()=>{playback.at=performance.now()});
+const clamp=f=>Math.max(0,Math.min(last,Math.round(f)));
+const pad=v=>String(v).padStart(2,'0');
+function clock(t){const cs=Math.round(t*100);return pad(Math.floor(cs/6000))+':'+pad(Math.floor(cs/100)%60)+'.'+pad(cs%100)}
+function button(text,action,parent,style=''){
+  const el=document.createElement('button');el.textContent=text;el.className=style;el.onclick=action;parent.append(el);return el
+}
+function active(el,on){el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on))}
+
+// World-space paths come from the same PMX player at each of the 6,542 frames.
+const takeData={};
+const cachePaths=async key=>{
+ if(takeData[key])return;
+ try{
+  const r=await fetch('/tracks/'+key+'.bin');
+  if(!r.ok)throw Error(r.status);
+  takeData[key]=new Int16Array(await r.arrayBuffer());
+ }catch(e){$('status').textContent='关节轨迹未载入，请刷新重试'}
+};
+const vplayer=$('video');
+let sourceCrop=true;
+let seePose=params.has('pose'),lastPose='';
+const overlay=$('landmarks');
+function setupPose(){
+ overlay.hidden=!seePose;lastPose='';
+ $('pose').textContent=seePose?'隐藏骨架':'原片骨架';
+ $('pose').setAttribute('aria-pressed',String(seePose));
+ if(seePose)cachePaths('source'+clip.key);
+}
+$('pose').onclick=()=>{seePose=!seePose;setupPose()};
+function paintSource(){
+ if(!seePose||!vplayer.videoWidth||comparison!=='film')return;
+ const f=Math.min(last,Math.max(0,Math.round(30*(vplayer.currentTime-clip.offset))));
+ const sig=clip.key+'-'+f+'-'+sourceCrop;
+ if(sig===lastPose)return;
+ const r=$('movie').getBoundingClientRect(),b=vplayer.getBoundingClientRect(),d=Math.min(2,devicePixelRatio);
+ if(!r.width||!b.width)return;
+ const width=Math.round(r.width*d),height=Math.round(r.height*d);
+ if(overlay.width!==width||overlay.height!==height){overlay.width=width;overlay.height=height}
+ const g=overlay.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);
+ const a=takeData['source'+clip.key];if(!a)return;
+ const ratio=vplayer.videoWidth/vplayer.videoHeight,scale=Math.min(b.width/ratio,b.height);
+ const baseX=b.left-r.left+(b.width-scale*ratio)*.5,baseY=b.top-r.top+(b.height-scale)*.5;
+ const get=j=>{const ix=(f*65+j)*3;return [baseX+a[ix]*scale/10000,baseY+a[ix+1]*scale/10000,a[ix+2]/100]};
+ const lines=[[5,6],[11,12],[5,11],[6,12],[5,7,9],[6,8,10],[11,13,15,17],[12,14,16,20],[15,19],[16,22]];
+ for(const start of [23,44])for(let k=0;k<5;k++)lines.push([start,...[1,2,3,4].map(n=>start+4*k+n)]);
+ g.lineJoin=g.lineCap='round';
+ lines.forEach((chain,i)=>{
+    const fingers=i>=10;
+    const color=i<4?'#fbf3bd':(fingers?i<15:i%2===0)?'#63e4ff':'#ffb096';
+    let from=get(chain[0]);
+    for(const k of chain.slice(1)){
+      const to=get(k);
+      if(Math.min(from[2],to[2])>=(fingers?1.45:1.75)){
+       g.beginPath();g.moveTo(from[0],from[1]);g.lineTo(to[0],to[1]);
+       g.strokeStyle='#102440a0';g.lineWidth=fingers?2.2:4.3;g.stroke();
+       g.strokeStyle=color;g.lineWidth=fingers?1.1:2.15;g.stroke();
+       if(!fingers){g.beginPath();g.arc(to[0],to[1],2.35,0,2*Math.PI);g.fillStyle='#fff';g.fill()}
+      }
+      from=to
+    }
+ });
+ lastPose=sig
+}
+function filmZoom(){
+ lastPose='';
+ if(typeof clip==='undefined'||!clip||!vplayer.videoWidth)return;
+ const setting=sourceCrop&&clip.zoomView;
+ const box=$('movie');
+ if(!setting||!box.clientHeight||!box.clientWidth){vplayer.style.transform='none';return}
+ const [x,y,h,w]=setting,ratio=vplayer.videoWidth/vplayer.videoHeight;
+ const display=Math.min(box.clientHeight,box.clientWidth/ratio);
+ const size=Math.min(box.clientHeight/h,box.clientWidth/w);
+ vplayer.style.transform='translate('+((ratio/2-x)*size)+'px,'+((.5-y)*size)+'px) scale('+(size/display)+')';
+}
+$('crop').onclick=()=>{
+ sourceCrop=!sourceCrop;showCrop()
+};
+function showCrop(){
+ $('crop').hidden=!clip.zoomView;
+ $('crop').textContent=sourceCrop?'查看全景':'放大领舞';
+ $('videoLabel').textContent=clip.id===4?'单人示范 · 左右已校正':'单人原片 · 无声';
+ filmZoom()
+}
+new ResizeObserver(filmZoom).observe($('movie'));
+vplayer.addEventListener('loadedmetadata',filmZoom);
+function movieStep(t){
+ if(comparison!=='film')return;
+ const ix=Math.min(last,Math.max(0,Math.floor(t*30)));
+ const time=(clip.warp?(clip.warp[ix]??ix)/30:t)+clip.offset;
+ if(!vplayer.readyState)return;
+ if(playback.paused||document.hidden){
+   vplayer.pause();
+   if(Math.abs(vplayer.currentTime-time)>.013&&!vplayer.seeking)vplayer.currentTime=time;
+ }else{
+   vplayer.playbackRate=playback.rate;
+   if(Math.abs(vplayer.currentTime-time)>.082&&!vplayer.seeking)vplayer.currentTime=time;
+   if(vplayer.paused&&!vplayer.ended)vplayer.play().catch(()=>{});
+ }
+}
+vplayer.addEventListener('error',()=>{$('videoLabel').textContent='原片无法解码，请点原片链接'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vplayer.pause()});
+let part='all',showPaths=params.has('paths'),relative=params.has('local');
+const groups={all:[0,1,2,3],chest:[0,1,4,5],right:[0,4,6],left:[1,5,7],feet:[2,3,8,9]};
+const visiblePaths=()=>relative&&part!=='all'&&part!=='chest'?(part==='right'?[6,4,10,12,14]:part==='left'?[7,5,11,13,15]:[8,9]):groups[part];
+const colors=['#216cde','#cf4a63','#09816e','#a254ba','#ef7242','#ef7242','#0d9375','#0d9375','#de732c','#3772db','#5640bd','#5640bd','#cb438a','#cb438a','#2875ae','#2875ae'];
+const labels=['右腕','左腕','右踝','左踝','食指尖','食指尖','拇指尖','拇指尖','右脚尖','左脚尖','中指尖','中指尖','无名指尖','无名指尖','小指尖','小指尖'];
+function setFocus(value){
+ part=Object.hasOwn(groups,value)?value:'all';
+ document.querySelectorAll('[data-focus]').forEach(el=>active(el,el.dataset.focus===part));
+ active($('paths'),showPaths);
+ $('paths').textContent=showPaths?'隐藏轨迹':'显示轨迹';
+ $('pathInfo').hidden=!showPaths;
+ $('local').hidden=!showPaths||part==='all'||part==='chest';active($('local'),relative);
+ $('local').textContent=part==='feet'?'相对脚踝':'只看五指';
+ const basis=relative&&part!=='all'&&part!=='chest'?(part==='feet'?'固定脚踝位置':'固定手腕位置和朝向'):'舞台轨迹';
+ $('pathInfo').innerHTML=basis+'　'+visiblePaths().map(k=>'<i style="background:'+colors[k]+'"></i>'+labels[k]).join('')+'　·　实线为过去 0.4 秒，虚线为后续 0.2 秒';
+ document.querySelectorAll('[data-key]').forEach(el=>el.classList.toggle('lit',part!=='all'&&
+   (part==='feet'?['ankle','toe','knee']:['wrist','shape','palm']).includes(el.dataset.key)));
+}
+$('local').onclick=()=>{relative=!relative;setFocus(part)};
+$('paths').onclick=()=>{showPaths=!showPaths;setFocus(part)};
+for(const el of document.querySelectorAll('[data-focus]'))el.onclick=()=>setFocus(el.dataset.focus);
+function pathView(s,f,id,canvas){
+ const data=takeData[id],camera=s.camera;
+ camera.clearViewOffset();camera.updateMatrixWorld(true);
+ if(!data)return;
+ const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
+ const v=camera.position.clone(),base=v.clone(),origin=v.clone();
+ const at=camera.quaternion.clone(),from=at.clone();
+ const coords=(vec,i,k)=>vec.fromArray(data,i*56+k*3).multiplyScalar(.001);
+ const turn=(q,i,k)=>q.fromArray(data,i*56+48+k*4).normalize();
+ function point(k,i,trail=false){
+   i=Math.min(last,Math.max(i,0));coords(v,i,k);
+   if(trail&&relative&&part!=='all'&&part!=='chest'){
+     const fixed=part==='feet'?(k===8?2:3):part==='right'?0:1;
+     v.sub(coords(origin,i,fixed));
+     if(fixed<2)v.applyQuaternion(turn(from,i,fixed).invert()).applyQuaternion(turn(at,f,fixed));
+     v.add(coords(base,f,fixed));
+   }
+   v.project(camera);
+   return [(1+v.x)/2,(1-v.y)/2];
+ }
+ if(part==='chest'){
+   const bone=s.modelRoot.skeleton.getBoneByName('上半身2');
+   if(bone){
+     bone.getWorldPosition(v);v.y+=.06;v.project(camera);
+     const zoom=2.95;
+     camera.setViewOffset(w*zoom,h*zoom,((1+v.x)*zoom/2-.5)*w,((1-v.y)*zoom/2-.5)*h,w,h);
+   }
+ }else if(part!=='all'){
+   const feet=part==='feet';
+   const ids=feet?[2,3]:part==='right'?[0,4,6]:[1,5,7];
+   let x=0,y=0,count=0;
+   for(let j=-2;j<=2;j++)for(const k of ids){
+      const [a,b]=point(k,f+j),wt=3-Math.abs(j);x+=a*wt;y+=b*wt;count+=wt
+   }
+   const zoom=feet?2.35:showPaths&&relative?8.6:5.30;
+   camera.setViewOffset(w*zoom,h*zoom,(x/count*zoom-.5)*w,(y/count*zoom-.5)*h,w,h);
+ }
+ const ctx=canvas.getContext('2d');
+ const dpr=Math.min(2,devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ if(!showPaths)return;
+ for(const k of visiblePaths()){
+   for(const forward of [false,true]){
+     ctx.beginPath();ctx.lineCap='round';ctx.lineJoin='round';
+     for(let i=0;i<=(forward?6:12);i++){
+        const [x,y]=point(k,f+(forward?i:-i),true);if(!i)ctx.moveTo(x*w,y*h);else ctx.lineTo(x*w,y*h)
+     }
+     ctx.setLineDash(forward?[3,5]:[]);
+     ctx.globalAlpha=forward?.68:.87;
+     ctx.strokeStyle='#fff';ctx.lineWidth=4.3;ctx.stroke();
+     ctx.strokeStyle=colors[k];ctx.lineWidth=2.2;ctx.stroke()
+   }
+   const [x,y]=point(k,f);ctx.setLineDash([]);ctx.globalAlpha=1;
+   ctx.fillStyle=colors[k];ctx.strokeStyle='#fff';ctx.lineWidth=1.3;
+   ctx.beginPath();ctx.arc(x*w,y*h,3.8,0,Math.PI*2);ctx.fill();ctx.stroke()
+ }
+}
+
+let scene,readyScene,busy=false,shown='',desired='',last3=-1,pendingCamera=null;
+const orbit=$('orbit'),msg=$('orbitMsg');
+const refId=()=>comparison==='library'?'library':'old'+clip.key;
+let twin,second,refKey='',refBusy=false,prevTime=-1;
+const paired=()=>comparison==='library'||comparison==='rough';
+async function setup(host=orbit){
+ const {stage,Stage}=await import('/stage.js');
+ const s=host===orbit?stage:new Stage();
+ s.init(host);s.setPresentationPaused(true);s.setQuality({physics:false,pbr:false,pixelRatioCap:1.5});
+ await s.loadModel('/assets/models/深蓝鲸女仆·灵动呆毛-PMX/深蓝鲸女仆.pmx');
+ s.setReviewCameraActive(true);s.setBackground('#e5eaf2');
+ s.motion.applyInitPose();
+ s.physicsAfterFirstFrame=false;s.quality.physics=true;await s.ensureAmmo();await s.attachPhysics();
+ s.setQuality({pbr:true,lightLevel:1.07});s.ground.visible=false;
+ s.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+ s.setReviewOrbit(1.025,4.42,.68,.045,0);s.camera.fov=32;s.camera.updateProjectionMatrix();
+ s.controls.enablePan=true;s.controls.enableZoom=true;s.controls.enableRotate=true;
+ s.controls.enableDamping=false;
+ s.controls.minDistance=.65;s.controls.maxDistance=8;
+ if(host===orbit)scene=s;return s;
+}
+async function loadReference(){
+ if(refBusy||!paired()||!scene||shown!==desired||refKey===refId())return;
+ refBusy=true;
+ try{
+   $('benchname').textContent='加载对照动作…';
+   const s=await (second??=setup($('twin')));
+   twin=s;s.controls.enabled=false;
+   while(paired()&&refKey!==refId()){
+     const key=refId();
+     if(s.motion.active)s.stopMotion();
+     if(!await s.playMotion('/motions/'+key+'.vmd',{once:true}))throw Error('reference load failed');
+     s.motion.update(.54);s.expr.setEmotion('happy',.22);
+     refKey=key;prevTime=-1;
+   }
+   $('benchname').textContent=refKey==='library'?'默认库 · 单人版':'避让前';
+ }catch(e){
+   console.error(e);second=null;refKey='';$('benchname').textContent='对照加载失败，点击重试';
+   $('benchname').onclick=()=>loadReference()
+ }finally{
+   refBusy=false;playback.at=performance.now()
+ }
+}
+function camera(){
+ if(!scene)return;
+
+ scene.camera.clearViewOffset();scene.camera.fov=32;scene.camera.zoom=1;
+ scene.camera.updateProjectionMatrix();
+ scene.setReviewOrbit(1.045,5.38,angle==='side'?(part==='chest'?1.22:.82):0,.019,0);
+
+ scene.controls.enableRotate=angle==='side';scene.controls.enablePan=angle==='side';
+ scene.controls.update();
+}
+function showAngle(view){
+ const changed=angle!==view;
+ angle=view;
+ active($('front'),angle==='front');active($('side'),angle==='side');
+ $('view').textContent='V24 · '+(angle==='front'?'正面':'自由视角');
+ $('tip').textContent=angle==='front'?'滚轮缩放，双击复位':'拖动旋转，滚轮缩放';
+ if(changed&&!pendingCamera)camera();
+ desired=clip.key;
+ if(desired!==shown)loadOrbit();
+}
+async function loadOrbit(){
+ if(busy||!desired)return;
+ busy=true;
+ try{
+  msg.textContent='正在载入本地模型…';
+  const s=await (readyScene??=setup());
+  if(!shown)camera();
+  while(desired&&shown!==desired){
+
+    const key=desired;
+    msg.textContent='正在载入全曲动作…';
+    if(s.motion.active)s.stopMotion();
+    if(!await s.playMotion('/motions/'+key+'.vmd',{once:true}))throw Error('motion load failed');
+    s.motion.update(.54);s.expr.setEmotion('happy',.22);
+    if(angle==='front'&&!pendingCamera)camera();
+    shown=key;last3=-1;
+  }
+  msg.textContent='';
+ }catch(err){
+  console.error(err);playback.pause();auto=false;readyScene=null;
+  msg.textContent='模型加载失败，点击此处重试';msg.style.pointerEvents='auto';
+  msg.onclick=()=>{msg.style.pointerEvents='none';loadOrbit()};
+ }finally{
+  busy=false;
+  if(shown===desired){commitSeek();loadReference()}
+ }
+}
+function orbitFrame(){
+ requestAnimationFrame(orbitFrame);
+ if(!scene||busy||desired!==shown||document.hidden)return;
+ const s=scene;
+ if(pendingCamera){
+    s.camera.position.fromArray(pendingCamera);
+    s.controls.target.fromArray(pendingCamera,3);
+    s.controls.enableRotate=angle==='side';s.controls.enablePan=angle==='side';
+    s.controls.update();pendingCamera=null
+ }
+ if(paired()&&(refBusy||refKey!==refId()))return;
+ const t=playback.read();if(t===null)return;movieStep(t);paintSource();
+ if(!playback.paused&&frame!==Math.min(last,Math.floor(t*30)))paint(Math.floor(t*30));
+
+ last3=drawModel(s,t,last3);
+ if(paired()&&twin&&refKey===refId()){
+    twin.camera.position.copy(s.camera.position);
+    twin.camera.quaternion.copy(s.camera.quaternion);
+    twin.controls.target.copy(s.controls.target);
+    prevTime=drawModel(twin,t,prevTime)
+ }
+}
+function drawModel(s,t,last3){
+ if(last3!==t){
+   const elapsed=t-last3;
+   if(last3<0||elapsed<=0||elapsed>.17||playback.paused||Math.abs(s.motion.previewTime.time-last3)>.065){
+      s.motion.seekPreview(t);s.modelRoot.updateMatrixWorld(true);
+      for(let i=0;i<5;i++)s.advanceMmdPhysics(1/30);
+   }else{
+      const steps=Math.ceil(elapsed*30-1e-6)||1,dt=elapsed/steps;
+      for(let i=0;i<steps;i++){
+       s.avatar.beginFrame();s.expr.update(s.avatar,dt);s.avatar.update(dt);
+       s.motion.update(dt);s.advanceMmdPhysics(dt);
+       s.magnoliaMaterials?.tail?.advance(dt);s.magnoliaMaterials?.cowlick?.advance(dt)
+      }
+   }
+   last3=t;
+ }
+ s.controls.update();s.modelRoot.updateMatrixWorld(true);
+ const left=s===twin;
+ pathView(s,Math.min(last,Math.max(0,Math.round(t*30))),left?refKey:shown,$(left?'lineA':'lineB'));
+ s.renderAnimatedFrame()
+ return last3;
+}
+orbit.ondblclick=camera;
+if(server)orbitFrame();
+let entries={},chapters=[],cues=[];
+function choose(c,f=0,play=false,initial=false){
+ vplayer.pause();clip=c;last=c.frames-1;
+ $('dances').value=c.key;
+ for(const id of ['film','credit','trend','source','inference'])$(id).hidden=!c.source;
+ $('trend').href=c.source;
+ $('library').hidden=true;
+ const {before,after}=c.metrics;
+ const rows=[['plant','支撑位移',' mm/帧',2],['under','穿地帧',' 帧',0],['curl','手指弯曲','%',1]];
+ if(c.source)rows.unshift(['handFrames','手部穿入',' 帧',0],['contactFrames','含前臂穿入',' 帧',0],['finger','指尖投影',' cm',2]);
+ $('metrics').innerHTML='<div><span>指标</span><span>避让前</span><span>V24</span></div>'+rows.map(([k,label,u,d])=>{
+   const fmt=x=>x.toFixed(d)+u;
+   return '<div data-key="'+(k==='finger'||k==='handFrames'||k==='contactFrames'?'shape':k==='plant'?'ankle':k)+'"><span>'+label+'</span><span>'+fmt(before[k])+'</span><span>'+fmt(after[k])+'</span></div>'
+ }).join('');
+ $('method').textContent=c.source?'指尖投影为相对手腕的二维位置与原片关键点之差，按模型尺寸换算并依检测可信度加权。该估算无法确认前后深度。':'原创短舞沿用原编舞和时长。';
+ $('title').textContent=c.title;
+ cachePaths(c.key);cachePaths('old'+c.key);
+ $('meta').textContent=(c.year?c.year+'　·　':'')+c.artist+'　·　'+c.label+'　·　30 fps　·　无声';
+ $('length').textContent='/ '+clock(c.frames/30);
+ $('insight').textContent=c.note;
+ $('previous').href='http://127.0.0.1:18323/?v=23&id='+c.id;
+
+ pendingCamera=null;
+ $('credit').textContent=c.author+' ↗';$('credit').href=c.source;
+ $('vmd').href=c.file;$('vmd').download=c.file.split('/').pop();
+ $('seek').max=last;
+ marks=entries[c.key]?.marks||[];$('note').value='';
+ $('status').textContent=server?'单独保存本支舞的标记':'离线标记保存在此浏览器';
+ if(!loaded)$('status').textContent='标记读取失败，已保护原记录';
+ populate();
+ $('chapters').replaceChildren();cues=c.cues;
+ chapters=cues.map(([sec,label,part,kind])=>{
+   const b=button('',()=>{setFocus(part);seek(Math.round(sec*30),false,kind||'front')},$('chapters'));
+   const t=document.createElement('b');t.textContent=clock(sec).slice(0,5);b.append(t,label);return b
+ });
+ if(server&&!initial){const u=new URL(location.href);u.searchParams.set('id',c.id);for(const key of ['t','focus','mode','local','paths'])u.searchParams.delete(key);history.replaceState(null,'',u)}
+ setFocus(initial?params.get('focus')||'all':'all');
+ const pick=initial?(params.get('mode')||'film'):comparison;
+ compare(pick==='film'&&c.source?'film':pick==='solo'?'solo':'rough',true);
+ seek(f,play,initial&&params.get('angle')==='side'?'side':'front');
+}
+$('reviewPose').onclick=()=>{
+ compare('rough');setFocus('chest');seek(Math.round(clip.reviewAt*30),false,'side')
+};
+function changeDance(step,play){
+ choose(catalog[(clip.id-1+step+catalog.length)%catalog.length],0,play);
+}
+for(const c of catalog){
+ const opt=document.createElement('option');
+ opt.value=c.key;opt.textContent=pad(c.id)+'  '+c.title;$('dances').append(opt)
+}
+$('dances').onchange=()=>choose(catalog[Number($('dances').value)-1],0,true);
+$('priorDance').onclick=()=>changeDance(-1,true);$('nextDance').onclick=()=>changeDance(1,true);
+$('cycle').onchange=()=>{if($('cycle').checked&&playback.loop)$('loop').click()};
+function resetMovie(){
+ vplayer.pause();
+ if(comparison==='film'){
+   $('videoLabel').textContent=clip.reverse?'原片 · 背面教学 · 镜像对齐':'原片 · 无声';
+   vplayer.style.transform=clip.reverse?'scaleX(-1)':'none';
+   const src='/reference/'+clip.key+'.mp4';
+   if(vplayer.getAttribute('src')!==src)vplayer.src=src;
+   vplayer.muted=true;showCrop();setupPose();
+ }
+
+}
+function paint(f){
+ frame=clamp(f);const t=frame/30,src=(clip.warp?clip.warp[frame]/30:t)+clip.offset;
+ $('seek').value=frame;$('seek').style.setProperty('--progress',100*frame/last+'%');
+ $('stamp').textContent=$('time').textContent=clock(t);$('frame').textContent='·  第 '+(frame+1)+' 帧';
+ $('source').textContent='原片 '+clock(src)+' ↗';$('source').href=clip.source+(clip.source.includes('?')?'&':'?')+'t='+Math.floor(src);
+
+ chapters.forEach((el,i)=>active(el,frame>=Math.round(cues[i][0]*30)&&(!cues[i+1]||frame<Math.round(cues[i+1][0]*30))));
+
+}
+let comparison='solo';
+function compare(mode,changing=false){
+ comparison=mode;dual=mode!=='solo';
+ $('stage').classList.toggle('dual',dual);
+ $('stage').classList.toggle('pair',paired());
+ $('stage').classList.toggle('film',mode==='film');
+ resetMovie();active($('library'),mode==='library');active($('film'),mode==='film');active($('rough'),mode==='rough');
+ if(paired()){
+   prevTime=-1;
+   $('benchname').textContent=mode==='library'?'默认库 · 单人版':'避让前';
+   if(!changing)loadReference()
+ }
+
+
+ active($('solo'),!dual);
+ paint(frame);
+}
+for(const id of ['library','rough','film','solo'])$(id).onclick=()=>{
+ const run=!playback.paused||auto;
+ compare(id);seek(frame,run,angle);
+};
+let auto=false;
+function seek(target,play=false,view=angle){
+ playback.pause();auto=play;showAngle(view);paint(target);commitSeek()
+}
+function commitSeek(){
+ if(busy||shown!==desired)return;
+ playback.time=frame/30;playback.rate=Number($('rate').value);
+ if(auto)playback.play();auto=false;playLabel()
+}
+
+function playLabel(){
+ const playing=!playback.paused;
+ $('play').classList.toggle('on',playing);$('play').querySelector('span').textContent=playing?'暂停':'播放'
+}
+
+function toggle(){
+ if(busy){auto=!auto;return}
+ if(!playback.paused)playback.pause();else if(frame===last)seek(0,true);else playback.play()
+}
+function pauseHere(){if(!playback.paused||busy)seek(frame)}
+$('play').onclick=toggle;
+$('seek').oninput=e=>seek(Number(e.target.value));
+$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);
+$('side').onclick=()=>seek(frame,!playback.paused,'side');
+$('front').onclick=()=>seek(frame,!playback.paused,'front');
+$('source').onclick=pauseHere;$('trend').onclick=pauseHere;
+$('rate').onchange=e=>playback.rate=Number(e.target.value);
+$('loop').onclick=()=>{playback.loop=!playback.loop;if(playback.loop)$('cycle').checked=false;active($('loop'),playback.loop)};
+
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input[type=text],select'))return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(frame+(e.code==='ArrowLeft'?-1:1))}
+
+});
+for(const name of ['脚步','手指','手腕','幅度','重心','节奏','僵硬','穿模','前后','跟错人','喜欢','其他']){
+ const b=button(name,()=>{pauseHere();tag=name;for(const el of $('tags').children)active(el,el===b)},$('tags'));active(b,name===tag)
+}
+$('note').onfocus=pauseHere;
+$('note').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('add').click()};
+function populate(){
+ $('count').textContent=marks.length+'/100';$('marks').replaceChildren();$('pins').replaceChildren();
+ if(!marks.length){
+   const empty=document.createElement('div');empty.className='empty';empty.textContent='还没有标记，添加后可在这里回看';$('marks').append(empty)
+ }
+ marks.forEach((m,i)=>{
+  const dot=document.createElement('i');dot.style.left=100*m.frame/last+'%';$('pins').append(dot);
+  const row=document.createElement('div');row.className='mark';$('marks').append(row);
+  const jump=button('',()=>{
+
+    compare(m.mode||'rough');showPaths=!!m.paths;relative=!!m.relative;setFocus(m.focus||'all');
+    pendingCamera=m.camera||null;
+    if(pendingCamera&&scene&&!busy){
+      scene.camera.position.fromArray(pendingCamera);scene.controls.target.fromArray(pendingCamera,3);scene.controls.update()
+    }
+    seek(m.frame,false,m.angle)
+  },row,'jump'),stamp=document.createElement('b');
+  stamp.textContent=clock(m.frame/30);jump.append(stamp,m.tag);
+  const note=document.createElement('span');
+  note.textContent=({film:'原片',rough:'避让前',library:'默认库',solo:'单看'}[m.mode]||'对比')+' · '+({right:'右手',left:'左手',all:'全身',chest:'上身',feet:'双脚'}[m.focus]||'全身')+(m.note?' · '+m.note:'');jump.append(note);
+  const remove=button('×',()=>{marks.splice(i,1);save()},row,'remove');
+  remove.setAttribute('aria-label','删除 '+stamp.textContent+' 标记')
+ })
+}
+function payload(){
+ const tags=[...new Set(marks.map(m=>m.tag))];
+ entries[clip.key]={...clip,seen:true,flagged:tags.some(t=>t!=='喜欢'),tags,note:'',atSec:frame/30,marks};
+ return {format,current:clip.key,entries:{[clip.key]:entries[clip.key]}}
+}
+let queue=Promise.resolve(),revision=0;
+function save(){
+ if(!loaded)return;populate();
+ const body=JSON.stringify(payload()),rev=++revision;
+ $('status').textContent='正在保存…';
+ queue=queue.then(async()=>{
+   if(server){
+     const r=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json'},body});
+     if(!r.ok)throw Error('save')
+   }else localStorage.setItem(format,JSON.stringify({format,current:clip.key,entries}));
+   if(revision===rev)$('status').textContent=server?'已保存到本次审片记录':'已保存在此浏览器'
+ }).catch(()=>{$('status').textContent='保存失败，请导出标记备份'})
+}
+$('add').onclick=()=>{
+ pauseHere();if(!loaded)return;
+ if(marks.length>=100){$('status').textContent='已满 100 条，请先移除重复标记';return}
+ const m={frame,tag,angle,focus:part,mode:comparison,paths:showPaths,relative,note:$('note').value.trim()};
+ if(scene&&!busy)m.camera=[...scene.camera.position.toArray(),...scene.controls.target.toArray()].map(x=>+x.toFixed(6));
+ if(marks.some(old=>old.frame===frame&&old.tag===tag&&old.angle===angle&&old.focus===part&&old.mode===m.mode&&!!old.paths===showPaths&&!!old.relative===relative&&old.note===m.note)){
+  $('status').textContent='这一帧已有相同标记';return
+ }
+ marks.push(m);marks.sort((a,b)=>a.frame-b.frame);$('note').value='';save()
+};
+$('export').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify({format,current:clip.key,entries},null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='舞蹈24·全部标记.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+let docCurrent=1;
+async function init(){
+ $('add').disabled=true;
+ try{
+   const r=server?await fetch('/api/review'):null;
+   if(server&&!r.ok)throw Error('load');
+   const doc=server?await r.json():JSON.parse(localStorage.getItem(format)||'null');
+   if(doc&&doc.format!==format)throw Error('format');
+   entries=doc?.entries||{};docCurrent=doc?.current;loaded=true;$('add').disabled=false;
+ }catch(e){$('status').textContent='标记读取失败，已保护原记录'}
+ const id=Number(params.get('id'))||Number(docCurrent)||1,at=Number(params.get('t'))||0;
+ choose(catalog[id-1]||catalog[0],at*30,!params.has('t'),true)
+
+}
+if(server)init();else{
+ document.querySelector('main').innerHTML='<section><h1>小可爱 · 热门舞蹈</h1><p>实时模型需要本地审片服务。请双击同一目录的「启动审片.cmd」。</p><a href="http://127.0.0.1:18324/?v=24&id=1">打开舞蹈审片页</a></section>';
+}
+</script></body></html>

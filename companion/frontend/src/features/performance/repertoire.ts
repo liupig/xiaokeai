@@ -13,7 +13,8 @@ import type { StandSlot } from '../../engine/stage';
 import type { CamShotId } from '../../engine/types';
 import { useAssetsStore } from '../../stores/assets';
 import { useCharacterStore } from '../../stores/character';
-import { isMotionRejected, playAssetMotion, stripCatPrefix } from '../assets/motionMeta';
+import { isMotionRejected, originalMotion, playAssetMotion, refinedDance, stripCatPrefix } from '../assets/motionMeta';
+import { neutralVariants } from './gestureChoice';
 import { INTENT_LABEL, MOVES, SIZES, STANDS } from '../review/camReview';
 import { buildCamCards } from './camLexicon';
 import { distanceOfShot, type Distance } from './grammar';
@@ -45,6 +46,8 @@ export interface ApprovedBeat {
   actionKind: 'none' | 'builtin' | 'asset';
   builtin?: 'nod' | 'shake';
   assetName?: string;
+  original?: ReturnType<typeof originalMotion>;
+  refined?: boolean;
   intents: Intent[];
   speakSafe: boolean;
   dance: boolean;
@@ -103,6 +106,8 @@ export function describeBeat(beat: ApprovedBeat): BeatLabels {
 
 export interface PickNeed {
   intent?: Intent;
+  /** Narrow an already reviewed pool to a concrete performance, e.g. a fingertip heart. */
+  variants?: number[];
   assetName?: string;
   size?: CamShotId;
   stand?: StandSlot;
@@ -186,6 +191,7 @@ export class Repertoire {
   /** 角色卡上的闲时偏好，进池加权，不单独死循环 */
   idleFavorite = '';
   private recent: string[] = [];
+  private recentActions: string[] = [];
   private playSeq = 0;
   private liveSeq = 0;
   private normalShotsSinceRare = 0;
@@ -198,6 +204,8 @@ export class Repertoire {
     const assets = useAssetsStore();
     this.cards = buildMotionCards(assets.motions.filter((m) => !isMotionRejected(m)));
     const cardBy = new Map(this.cards.map((c) => [c.name, c]));
+    const originals = new Map(assets.motions.map(m => [m.name, originalMotion(m)]));
+    const refined = new Set(assets.motions.filter(m => refinedDance(m)).map(m => m.name));
     const camBy = new Map(buildCamCards(assets.cameras).map((c) => [c.name, c]));
     const remote = await api.getCamReview();
     const next: ApprovedBeat[] = [];
@@ -239,6 +247,8 @@ export class Repertoire {
         actionKind,
         builtin,
         assetName,
+        original: assetName ? originals.get(assetName) : undefined,
+        refined: !!assetName && refined.has(assetName),
         intents,
         speakSafe,
         dance,
@@ -255,6 +265,26 @@ export class Repertoire {
 
   allowsAsset(name: string) {
     return this.beats.some((b) => b.assetName === name);
+  }
+
+  /** 点播和试播都在当前站位按特写到远景查找正面过审镜头。 */
+  closestDanceShot(name: string) {
+    if (!this.loaded || stage.reviewOwnsCamera || stage.camSizeLock?.length) return;
+    const stand = stage.standSlot;
+    const approved = this.beats.filter(b => b.refined && b.dance && b.assetName === name
+      && b.stand === stand && b.camKind === 'hold');
+    for (const { id } of SIZES) {
+      const beat = approved.find(b => b.size === id);
+      if (beat) return beat;
+    }
+  }
+
+  frameDancePreview(name: string, onSize?: (size: CamShotId) => void) {
+    const beat = this.closestDanceShot(name);
+    if (!beat) return;
+    return stage.playAutomaticFraming(beat.size, undefined, undefined, (_, size) => {
+      if (size) onSize?.(size);
+    }, true)?.size;
   }
 
   allowsCam(name: string) {
@@ -278,13 +308,28 @@ export class Repertoire {
     if (need.camKey) {
       pool = pool.filter((b) => this.beatCamKey(b) === need.camKey);
     }
-    if (need.intent) pool = pool.filter((b) => this.matchesIntent(b, need.intent!));
+    const pmx = useCharacterStore().modelInfo?.format === 'pmx';
+    const idle = need.idle || need.idleKind;
+    // Keep manual asset requests, camera locks and user verdicts authoritative.
+    // A cue can span several intents (a listener may look up or nod).
+    const variants = pmx && !idle && !need.assetName ? need.variants : undefined;
+    if (pmx && idle && !need.assetName && pool.some(b => b.original?.usage === 'idle')) {
+      pool = pool.filter(b => b.original || (this.idleFavorite && b.assetName === this.idleFavorite));
+    }
+    if (variants?.length && this.beats.some(b => b.original)) {
+      pool = pool.filter(b => b.original && variants.includes(b.original.id));
+    } else if (need.intent) {
+      pool = pool.filter((b) => this.matchesIntent(b, need.intent!));
+    }
     if (need.dancing) pool = pool.filter((b) => b.dance);
-    if (need.idle || need.idleKind) {
+    if (idle) {
       const kind = need.idleKind ?? 'chat';
       pool = pool.filter((b) =>
         !b.showOnly && !b.dance
-        && (b.actionKind === 'none' || isIdleSafeIntents(b.intents, kind)));
+        && (b.original ? b.original.usage === 'idle' && (kind === 'alone' || b.original.idleMode === 'quiet')
+          : b.actionKind === 'none' || isIdleSafeIntents(b.intents, kind)));
+    } else if (need.phrase && !need.assetName && !['sit','walk','idle','stretch'].includes(need.intent ?? '')) {
+      pool = pool.filter(b => b.original?.usage !== 'idle');
     }
     if (need.needAction) {
       pool = pool.filter((b) => b.actionKind !== 'none');
@@ -295,6 +340,21 @@ export class Repertoire {
     }
     if (need.speaking && !need.phrase) {
       pool = pool.filter((b) => !b.dance && !b.showOnly);
+    }
+
+    if (pmx && !need.assetName && (idle || need.phrase || need.variants?.length || (need.needAction && need.intent))) {
+      const defaults = !idle && !variants?.length && need.intent ? neutralVariants[need.intent] : undefined;
+      const local = pool.filter(b => b.original && (!defaults || defaults.includes(b.original.id)));
+      if (local.length) {
+        if (idle && this.idleFavorite) local.push(...pool.filter(b => !b.original && b.assetName === this.idleFavorite));
+        // An extra camera on an asset must not count as a new performance.
+        const fresh = local.filter(b => !this.recentActions.includes(b.assetName!));
+        if (fresh.length) pool = fresh;
+        else {
+          const oldest = this.recentActions.find(name => local.some(b => b.assetName === name));
+          pool = local.filter(b => b.assetName === oldest);
+        }
+      }
     }
 
     const stay = pool.filter((b) => b.stand === curStand);
@@ -372,6 +432,9 @@ export class Repertoire {
     const cam = parts.cam !== false && !stage.reviewOwnsCamera
       && (!playing || (playing === beat.assetName && beat.stand === stage.standSlot));
     const seq = motion ? ++this.playSeq : this.playSeq;
+    if (motion && beat.assetName) {
+      this.recentActions = [...this.recentActions.filter(name => name !== beat.assetName), beat.assetName].slice(-72);
+    }
     this.remember(beat);
     const liveSeq = ++this.liveSeq;
     const record = { beat, cam: false, motion, at: Date.now(), appliedApprovedCam: false };
@@ -407,7 +470,7 @@ export class Repertoire {
           return;
         }
       }
-      const applied = this.playCam(beat, parts.idleMove, accept, parts.sameMotionCamera);
+      const applied = this.playCam(beat, parts.idleMove, accept, parts.sameMotionCamera, motion && beat.refined);
       if (applied) {
         accept(applied.move, applied.size);
         parts.onCameraApplied?.();
@@ -435,7 +498,12 @@ export class Repertoire {
     if (!motion || beat.actionKind === 'none') return;
     if (cam && !parts.speechAligned) await this.wait(280, seq);
     if (seq !== this.playSeq || (danceReservation !== undefined && danceReservation !== stage.danceReservation)) return;
-    this.playMotion(beat, parts.once, parts.onMotionEnded, parts.holdLast);
+    this.playMotion(beat, parts.once ?? (beat.original ? true : undefined), parts.onMotionEnded, parts.holdLast);
+  }
+
+  get playingOriginalIdle() {
+    const name = this.playingAssetName;
+    return !!name && this.beats.some(b => b.assetName === name && b.original?.usage === 'idle');
   }
 
   /** 闲时一整拍：过审轻动作 + 聊天距离景别 + 轻运镜 */
@@ -504,11 +572,15 @@ export class Repertoire {
       && Date.now() - this.lastRareCameraAt >= RARE_CAMERA_COOLDOWN_MS;
   }
 
-  private playCam(beat: ApprovedBeat, idleMove?: IdleMoveKind, onChange?: (move?: CamShotId) => void, sameMotion = false) {
+  private playCam(beat: ApprovedBeat, idleMove?: IdleMoveKind, onChange?: (move?: CamShotId, size?: CamShotId) => void, sameMotion = false, danceStart = false) {
     if (stage.reviewOwnsCamera) return;
     const rare = isAdvancedShot(beat.camMove);
     const useRare = rare && this.canUseRareCamera() && acceptsShot(stage.clampCamSize(beat.size), beat.camMove);
-    const actual = stage.playAutomaticFraming(beat.size, rare && !useRare ? undefined : beat.camMove, idleMove, onChange, false, sameMotion);
+    // A recently applied close-up must not crop the hands on a new gesture.
+    const previous = stage.automaticShotSize;
+    const widen = !!(beat.original || beat.refined) && !!previous && SIZES.findIndex(s => s.id === previous)
+      < SIZES.findIndex(s => s.id === beat.size);
+    const actual = stage.playAutomaticFraming(beat.size, rare && !useRare ? undefined : beat.camMove, idleMove, onChange, danceStart || widen, sameMotion);
     if (!actual) return;
     if (isAdvancedShot(actual.move)) {
       this.normalShotsSinceRare = 0;

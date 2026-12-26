@@ -33,6 +33,7 @@ import { useAssetsStore } from '../../stores/assets';
 import { useCharacterStore } from '../../stores/character';
 import { shots } from './shotConductor';
 import { repertoire } from './repertoire';
+import { declinesGesture, gestureCue } from './gestureChoice';
 import {
   comboByDistance,
   distanceOfShot,
@@ -89,6 +90,7 @@ export class PerformanceCaster {
   beginTurn(userText: string, opts?: { keepDance?: boolean }) {
     this.ensureIndex();
     this.userText = userText;
+    this.lastLine = '';
     this.motionThisTurn = false;
     const wasDance = this.danceThisTurn;
     this.danceThisTurn = false;
@@ -104,6 +106,10 @@ export class PerformanceCaster {
     } else if (wasDance || stage.danceLive) {
       this.danceThisTurn = true;
     }
+    if (!wantDance && !stage.danceLive) this.reactToUser(userText);
+    // The reaction already carries its reviewed framing. A second opening cut
+    // can lock a close-up over an overhead or seated gesture.
+    if (this.motionThisTurn) return;
     shots.cover({
       beat: 'open',
       phase: 'qa',
@@ -114,7 +120,6 @@ export class PerformanceCaster {
       intents: stage.director.sceneIntent ? [stage.director.sceneIntent] : undefined,
       dancing: wantDance,
     });
-    if (!wantDance && !stage.danceLive) this.reactToUser(userText);
   }
 
   /** 这轮以为要跳舞，结果没开成 */
@@ -126,6 +131,7 @@ export class PerformanceCaster {
   /** 欢迎 / 续聊 / 告别：不重选角、不掐正在跳的舞 */
   beginSidecar(kind: Exclude<SidecarKind, 'qa'>) {
     this.ensureIndex();
+    this.userText = this.lastLine = '';
     this.motionThisTurn = false;
     this.emotionSet = false;
     this.plan = null;
@@ -239,6 +245,9 @@ export class PerformanceCaster {
     if (name === 'wave') name = 'greet';
     if (!INTENTS.includes(name as Intent)) return false;
     const intent = name as Intent;
+    if (declinesGesture(this.userText, intent)) return false;
+    if (this.motionThisTurn && gestureCue(this.userText)
+        && (stage.motion.active || Date.now() - this.lastSpeakMotionAt < 2200)) return true;
     if (this.sidecarKind === 'delayed' || this.sidecarKind === 'proactive') {
       if (!['nod', 'look', 'tease', 'talk', 'think', 'shy'].includes(intent)) return false;
     }
@@ -356,28 +365,31 @@ export class PerformanceCaster {
     if (cast.mood) this.setEmotion(cast.mood, cast.intensity);
     if (cast.kinds.length) this.shiftExpr(cast.kinds, cast.intensity);
     if (!allowMotion) return;
-    if (stage.motion.active) return;
+    if (stage.motion.active && !repertoire.playingOriginalIdle) return;
     if (Date.now() - this.lastSpeakMotionAt < 2200) return;
 
     const wanted = (cast.motion && repertoire.hasIntent(cast.motion))
       ? cast.motion
       : (['talk', 'look', 'nod'] as Intent[]).find((i) => repertoire.hasIntent(i));
     if (!wanted) return;
+    if (declinesGesture(this.userText, wanted)) return;
+    const cue = gestureCue(this.lastLine);
+    const variants = cue?.intent === wanted ? cue.ids : undefined;
 
     const needWalk = wanted === 'walk' || wanted === 'sit' || wanted === 'dance';
     const beat = repertoire.pick({
-      intent: wanted,
+      intent: wanted, variants,
       phrase: true,
       allowWalk: needWalk,
       preferStand: stage.standSlot,
       preferSize: shots.current ?? undefined,
     }) ?? repertoire.pick({
-      intent: wanted,
+      intent: wanted, variants,
       phrase: true,
       allowWalk: true,
       preferStand: stage.standSlot,
     }) ?? repertoire.pick({
-      intent: wanted,
+      intent: wanted, variants,
       allowWalk: needWalk,
       preferStand: stage.standSlot,
       preferSize: shots.current ?? undefined,
@@ -407,7 +419,7 @@ export class PerformanceCaster {
 
   private reactToUser(user: string) {
     if (!user.trim()) return;
-    if (/跳.{0,6}舞|来一段|来一支|再跳|换一支|跳一个|dance/i.test(user)) return;
+    if (/跳.{0,6}舞|再跳|换一支舞|跳一个|dance/i.test(user)) return;
     const intents = inferIntents(user, '');
     const guessed = inferEmotion(user, '');
     if (guessed) this.setEmotion(guessed.key, Math.min(guessed.intensity, 0.65));
@@ -415,8 +427,9 @@ export class PerformanceCaster {
     const intensity = stage.director.moodIntensity || 0.55;
     this.applyExprKinds(exprKindsFor(mood, intensity, intents), intensity * 0.85);
 
-    const immediate = intents.find((i) => ['greet', 'think', 'shy', 'heart', 'comfort'].includes(i));
-    if (immediate && repertoire.hasIntent(immediate)) this.playIntent(immediate);
+    const immediate = gestureCue(user)?.intent
+      ?? intents.find((i) => ['greet', 'think', 'shy', 'heart', 'comfort'].includes(i));
+    if (immediate && repertoire.hasIntent(immediate) && !declinesGesture(user, immediate)) this.playIntent(immediate);
   }
 
   private setEmotion(key: EmotionKey, intensity: number) {
@@ -427,21 +440,25 @@ export class PerformanceCaster {
 
   private playIntent(intent: Intent): boolean {
     if (this.danceThisTurn) return false;
+    const cue = gestureCue(this.lastLine || this.userText);
+    const variants = cue?.intent === intent ? cue.ids : undefined;
+    const direct = !this.lastLine && (!!variants || intent === 'kiss' || intent === 'stretch');
     const beat = repertoire.pick({
-      intent,
-      phrase: true,
+      intent, variants,
+      phrase: !direct, needAction: true,
       allowWalk: intent === 'walk' || intent === 'sit' || intent === 'dance',
       preferStand: stage.standSlot,
       preferSize: shots.current ?? undefined,
     }) ?? repertoire.pick({
-      intent,
-      phrase: true,
+      intent, variants,
+      phrase: !direct, needAction: true,
       allowWalk: true,
       preferStand: stage.standSlot,
       preferSize: shots.current ?? undefined,
     });
     if (!beat) return false;
     this.motionThisTurn = true;
+    this.lastSpeakMotionAt = Date.now();
     if (beat.assetName) this.rememberMotion(beat.assetName);
     shots.syncFromBeat(beat);
     void repertoire.perform(beat, { speechAligned: true });

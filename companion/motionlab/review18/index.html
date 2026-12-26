@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小可爱 · 热舞选片</title>
+<style>
+:root{--ink:#202743;--quiet:#636e88;--blue:#5044c9;--bd:#dee2ef;--pale:#f0eeff;--bg:#f4f5fa}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);margin:0;font:14px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif}main{max-width:1420px;margin:auto;padding:24px 3.5vw}
+h1,h2,h3,p{margin:0}h1{font-size:26px;font-weight:720;letter-spacing:.02em}h2{font-size:23px;line-height:1.34;overflow-wrap:anywhere}h3{font-size:14px}
+button,select,input,textarea,.btn{font:inherit;color:inherit;background:white;border:1px solid var(--bd);border-radius:9px;padding:8px 13px}
+button,select,a{cursor:pointer}button:hover,.btn:hover{border-color:#b2abeb;background:#f6f5ff}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9b94e5;outline-offset:1px}
+a{color:var(--blue);text-decoration:none}small,.small{font-size:12px;color:var(--quiet)}.flex,header,nav,.line{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,.line{justify-content:space-between}header p{color:var(--quiet);font-size:13px;margin-top:4px}.badge{font-size:11px;background:#e9e7ff;color:#5547bd;display:inline-block;border-radius:6px;padding:3px 8px;white-space:nowrap}.logo{width:32px;height:32px;display:block}
+section,aside,details{background:white;border:1px solid var(--bd);border-radius:15px}nav{padding:20px 0 13px;gap:7px}nav button{font-size:13px;border:0;background:none;color:var(--quiet);font-weight:600;padding:8px 14px}nav button.on,.action{color:white;background:var(--blue);border-color:var(--blue)}.action:hover{background:#4136b3;color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:18px;align-items:start}
+.filters{padding:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters>*{padding:8px 10px;font-size:13px;height:38px;min-width:0}.filters input{flex:1 1 156px;min-width:140px}.filters select{flex:0 1 auto;max-width:100%}.filters #reset{font-size:12px;color:var(--quiet)}
+.mini{padding:7px 18px;background:#f9faff;border-block:1px solid #ebedf5;font-size:12px;color:var(--quiet)}
+#items{overflow:auto;max-height:calc(100vh - 316px);min-height:290px;overscroll-behavior:contain;scrollbar-color:#d8dce9 transparent}
+.row{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) minmax(78px,auto) 22px;gap:12px;align-items:center;padding:13px 17px;text-align:left;border:0;border-bottom:1px solid #eef0f7;border-radius:0;position:relative}
+.row.current{background:#f2f1ff;box-shadow:inset 3px 0 var(--blue)}.row.current strong{color:#4b3ec2}
+.number{font:600 13px/1.5 ui-monospace,Consolas,monospace;background:#f2f4f9;color:#6b748a;border-radius:9px;height:36px;display:grid;place-items:center}
+.row.current .number{color:white;background:var(--blue)}.row strong{font-size:15px;display:block;overflow-wrap:anywhere}.row small,.src small{display:block;margin-top:3px}
+.type{font-size:12px;text-align:right;color:#516079}.arr{color:#8a93ad;text-align:center;font-size:18px}.picked{color:#0e8566;font-weight:bold;font-size:13px}
+aside{padding:20px;position:sticky;top:12px;min-width:0}.focus{margin:10px 0 17px;font-size:14px;line-height:1.75;color:#434d69}.over{margin-bottom:11px;font-size:12px;color:var(--quiet)}
+#sources{margin:8px 0 12px;display:grid;gap:7px}.src{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--bd);border-radius:10px;gap:2px;overflow:hidden}
+.src.on{border-color:#8d82df;background:#faf9ff}.src button{padding:11px 10px;border:0;display:grid;grid-template-columns:15px 1fr;align-items:start;gap:9px;text-align:left;background:none;overflow-wrap:anywhere;border-radius:5px}
+.src b{display:block;font-size:13px;font-weight:600}.src a{font-size:13px;margin-right:11px;padding:5px;white-space:nowrap}.src a:hover{text-decoration:underline}
+.src i{width:14px;height:14px;display:block;box-shadow:0 0 0 1px #b4bcd0;border:3px solid white;background:white;border-radius:20px;margin-top:3px}.on i{background:var(--blue);box-shadow:0 0 0 1px var(--blue)}.trend{font-size:12px;display:block;margin-top:8px}
+hr{border:0;border-top:1px solid #e9ebf2;margin:16px 0}textarea{width:100%;font-size:13px;margin-top:9px;resize:vertical;min-height:60px;display:block}
+.vote{display:flex;gap:8px}.vote button{flex:1;font-size:13px}#yes.pressed{background:#20775e;border-color:#20775e}#no.pressed{background:#eceef5;color:var(--ink);border-color:#b0b7c9}
+#status{font-size:12px;color:var(--quiet);margin-top:7px}#status.warn{color:#aa4022}#status:empty{display:none}.footer{padding:12px 16px;color:var(--quiet);font-size:12px}
+.footer button{padding:4px 10px}.empty{padding:36px 20px;color:var(--quiet);text-align:center}
+details{margin-top:16px;padding:13px 16px;font-size:13px;color:var(--quiet)}summary{cursor:pointer;color:var(--ink)}details p{margin:12px 0}#refs{display:flex;gap:9px 18px;flex-wrap:wrap}
+#back{display:none}#count{font-weight:600;color:#444e69}#skip{color:var(--quiet);border:0;padding:4px 8px}
+[hidden]{display:none!important}
+@media(max-width:1080px){main{padding:20px 2.3vw}.grid{gap:12px;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr)}.filters{padding:11px;gap:7px}aside{padding:16px}.row{gap:8px;padding:12px}.filters input{flex-basis:100%}#items{max-height:calc(100vh - 353px)}}
+@media(max-width:800px){main{padding:15px 12px}.grid{display:block}aside{display:none}.show aside{display:block;position:static}.show section{display:none}h1{font-size:22px}header{gap:12px}header :is(.btn,button),nav button{font-size:12px;padding:7px 10px}nav{gap:3px;padding-top:13px}#items{max-height:none}.show #back{display:block;padding:5px 9px;font-size:13px}.row strong{font-size:14px}.type{font-size:11px}.row{grid-template-columns:31px minmax(0,1fr) minmax(58px,auto) 14px;gap:7px;padding:12px 9px}.number{height:32px}.row small,.footer{font-size:11px}.filters{gap:6px}.filters select{max-width:31%;padding:6px;font-size:12px;flex:1}#reset{padding:6px}.mini{padding:7px 10px}.over{margin-bottom:14px}h2{font-size:21px}.focus{font-size:13px}}
+</style></head><body>
+<main><header>
+<div><div class="flex"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#5044c9"/><path d="M7 24Q13 22 15 14T26 9M9 10Q20 13 24 25" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="17" cy="8" r="3" fill="#8ff4d2"/></svg><h1>小可爱 · 热舞选片</h1><span class="badge">候选库 18</span></div><p id="intro"></p></div>
+<div class="flex"><a class="btn" href="http://127.0.0.1:18317/?v=17&amp;id=9" target="_blank" rel="noopener">已制 15 支 ↗</a><button id="export">导出片单 ↓</button></div>
+</header>
+<nav id="tabs" aria-label="选片范围"></nav>
+<div id="grid" class="grid">
+<section>
+<div class="filters"><input id="search" type="search" placeholder="搜舞名、组合、编舞或动作" aria-label="搜索">
+<select id="cat" aria-label="风格"></select><select id="platform" aria-label="来源平台"></select><select id="kind" aria-label="素材类型"></select><button id="reset">重置</button></div>
+<div class="mini line"><b id="count"></b><span>点选舞蹈，查看各版本</span></div>
+<div id="items"></div><div class="footer line"><span id="foot"></span><button id="skip">查看暂缓</button></div>
+</section>
+<aside>
+<div class="line over"><button id="back">‹ 片单</button><span id="hint"></span><button id="next" style="padding:4px 10px;font-size:12px">下一支 →</button></div>
+<h2 id="name"></h2><p class="focus" id="tips"></p>
+<div class="line"><h3>可选版本</h3><small>点选版本，再标记想先做</small></div><div id="sources"></div>
+<div class="small" id="heat"></div><a class="trend" id="trend" target="_blank" rel="noopener noreferrer"></a>
+<hr>
+<div class="vote"><button id="yes" class="action">＋ 想先做</button><button id="no">暂缓</button></div>
+<textarea aria-label="选舞备注" rows="2" id="note" maxlength="300" placeholder="选舞备注，例如保留扇子，先看副歌"></textarea>
+<div id="status" role="status"></div></aside></div>
+<details><summary>筛选说明与历年盘点来源</summary>
+<p>从抖音历年盘点、舞蹈教学、编舞者作品和组合练习室中选取。优先 12 支按版本完整度、单人适配价值和风格差异挑选。带有盘点链接的曲目曾出现在对应回顾中，回顾所用编舞可能与候选版本不同。其余为风格补充。“百万播放”表示至少一条参考在检索快照中达到 100 万次播放，仅按 YouTube 和哔哩哔哩已查到的播放量筛选。抖音不按此口径计算。盘点时间链接定位到相应小节，可能有多支舞。</p>
+<p>筛选依据为视频标题、说明及公开分段。时长指视频或分段总长，可能含讲解和片尾。“全段示范”按发布者标注归类，仍需实看片段、检查机位和遮挡。分段可直达，全屏查看及登录要求由原平台决定。</p>
+<p>当前为选片资料，未新增模型舞蹈、原视频或音乐。公开参考页面不代表取得编舞、表演、音乐或商用授权。选舞记录独立于 V17 审片标注。</p><div id="refs"></div></details>
+</main><script>
+const data=__DATA__;
+const $=id=>document.getElementById(id),all=data.list,live=location.protocol==='http:',memory='xiaokeai-18-picks';
+const refs=all.flatMap(v=>v.sources),base=s=>s.url.split('?p=')[0],countUnique=arr=>new Set(arr.map(base)).size;
+const parts=['抖音','YouTube','哔哩哔哩'],narrow=()=>matchMedia('(max-width:800px)').matches;
+const modes={prime:'优先 12 支',all:'全部候选',trend:'盘点收录',popular:'百万播放',new:'2026 新视频',multi:'多版本',yes:'想先做',no:'暂缓'};
+const kinds={'全段 / 练习室':['全段示范','镜面练习','练习室','镜面翻跳','单人翻跳','固定机位'],'分解 / 教学':['示范加教学','分解教学'],'短舞 / 展示':['短挑战','舞段展示'],'手势互动':['手势舞']};
+let mode='prime',sel=all[0],shown=[],picks={},enabled=false,queue=Promise.resolve(),seq=0,failed=new Set(),scroll=0;
+function make(name,cls='',title=''){let el=document.createElement(name);el.className=cls;el.textContent=title;return el}
+function urlLink(el,url){el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el}
+function options(id,label,vals){$(id).add(new Option(label,''));vals.forEach(v=>$(id).add(new Option(v,v)))}
+function dur(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function sample(c){
+ return c.sources.filter(v=>(!$('platform').value||v.platform===$('platform').value)&&(mode!=='new'||v.date.startsWith('2026'))&&(mode!=='popular'||v.views>=1000000))
+}
+function state(c){return picks[c.key]||{choice:'',note:'',version:Math.max(0,c.sources.indexOf(sample(c)[0]))}}
+function choice(c){return state(c).choice}
+function msg(txt,error=false){$('status').textContent=txt;$('status').classList.toggle('warn',error)}
+function save(changes){
+ if(!enabled)return;
+ const key=sel.key;
+ picks[key]={...state(sel),...changes};
+ const body=JSON.stringify({...picks[key],key}),revision=++seq;
+ msg('保存中…')
+ queue=queue.then(async()=>{
+  if(live){
+   const r=await fetch('/picks',{method:'POST',headers:{'content-type':'application/json'},body});if(!r.ok)throw Error()
+  }else localStorage.setItem(memory,JSON.stringify(picks));
+  failed.delete(key);
+ }).catch(()=>failed.add(key)).then(()=>{
+   if(seq===revision)msg(failed.size?'有标记未保存，请导出片单':live?'选片记录已保存到本机':'已保存到此浏览器',!!failed.size)
+ })
+}
+function switchMode(next){
+ mode=next;
+ for(const id of ['cat','platform','kind','search'])$(id).value='';
+ $('grid').classList.remove('show');$('items').scrollTop=0;refresh(true)
+}
+function filter(x){
+ if(!sample(x).length||mode==='prime'&&!x.prime||mode==='trend'&&!x.trend||mode==='new'&&!x.sources.some(s=>s.date.startsWith('2026'))||mode==='multi'&&countUnique(x.sources)<2||['yes','no'].includes(mode)&&choice(x)!==mode)return false;
+ let cat=$('cat').value,p=$('platform').value,k=$('kind').value;
+ return (!cat||x.cat===cat)&&(!p||x.sources.some(s=>s.platform===p))&&(!k||kinds[k].includes(x.form))&&$('search').value.trim().toLowerCase().split(/\s+/).every(s=>x.search.includes(s))
+}
+function tabs(){
+ $('tabs').replaceChildren();
+ Object.keys(modes).forEach(t=>{
+   const yes=t==='yes'||t==='no',n=all.filter(x=>choice(x)===t).length;
+   if(t==='no'&&mode!=='no')return
+   const b=make('button',mode===t?'on':'',modes[t]+(yes?' · '+n:''));
+   b.onclick=()=>switchMode(t);b.setAttribute('aria-pressed',mode===t);$('tabs').append(b)
+ })
+}
+function rows(){
+ tabs();let root=$('items'),scroll=root.scrollTop;root.replaceChildren();
+ $('count').textContent=shown.length+' 支 · '+countUnique(shown.flatMap(sample))+' 条视频';
+ $('foot').textContent='参考资料 · 尚未制成动作';$('skip').textContent='暂缓 '+all.filter(x=>choice(x)==='no').length+' 支 ›';
+ if(!shown.length){root.append(make('div','empty',mode==='yes'?'点“想先做”后，舞蹈会出现在这里。':mode==='no'?'还没有暂缓的舞蹈。':'没有匹配结果，试试重置筛选或查看全部候选。'));return}
+ shown.forEach(x=>{
+   const r=make('button','row'+(x===sel?' current':'')),v=make('div'),desc=make('div','type',x.form);
+   r.dataset.key=x.key;r.setAttribute('aria-pressed',x===sel);
+   v.append(make('strong','',x.name),make('small','',[x.cat,...new Set(x.sources.map(s=>s.platform))].join(' · ')));
+   desc.append(make('small','',x.sources.length+' 个入口'));
+   r.append(make('span','number',String(x.idx).padStart(2,'0')),v,desc,make('span',choice(x)==='yes'?'picked':'arr',choice(x)==='yes'?'✓':choice(x)==='no'?'−':'›'));
+   r.onclick=()=>{sel=x;scrollPage();rows();detail()};root.append(r)
+ });root.scrollTop=scroll
+}
+function scrollPage(){if(narrow()) {if(!$('grid').classList.contains('show'))scroll=window.scrollY;$('grid').classList.add('show');$('grid').scrollIntoView({block:'start'})}}
+function detail(){
+ const pane=document.querySelector('aside');pane.hidden=!shown.length;if(!shown.length){$('grid').classList.remove('show');return}
+ const x=sel,s=state(x);$('name').textContent=x.name;$('tips').textContent=x.tips;
+ $('hint').textContent=(x.prime?'优先 '+String(x.prime).padStart(2,'0')+'　·　':'')+x.cat;
+ $('yes').textContent=s.choice==='yes'?'✓ 已选先做':'＋ 想先做';$('no').textContent=s.choice==='no'?'撤销暂缓':'暂缓';
+ for(const k of ['yes','no']){$(k).classList.toggle('pressed',s.choice===k);$(k).setAttribute('aria-pressed',s.choice===k)}
+ $('note').value=s.note;$('sources').replaceChildren();
+ const matched=sample(x);
+ x.sources.map((v,i)=>[v,i]).sort(([a],[b])=>Number(matched.includes(b))-Number(matched.includes(a))).forEach(([v,i])=>{
+    let el=make('div',i===s.version?'src on':'src'),btn=make('button'),label=make('div');
+    let info=[v.platform,v.author,v.part?'P'+v.part:'',v.sec?dur(v.sec):'',v.date].filter(Boolean).join(' · ');
+    label.append(make('b','',v.label),make('small','',info));btn.append(make('i'),label);
+    btn.disabled=!enabled;btn.setAttribute('aria-pressed',i===s.version);
+    btn.onclick=()=>{save({version:i});detail()};
+    el.append(btn,urlLink(make('a','','查看 ↗'),v.url));$('sources').append(el)
+ })
+ const main=x.sources[s.version],heat=main.views?'来源页约 '+(main.views>=10000?(main.views/10000).toFixed(1)+' 万':main.views)+' 次播放 · ':'';
+ $('heat').textContent=heat+(x.trend?'有热舞盘点记录':x.sources.some(v=>v.views>=1e6)?'有百万播放参考':'风格补充')+(main.sec?' · 时长可能含讲解':'');
+ $('trend').hidden=!x.trend;if(x.trend){
+ const off={'Whiplash':479,'APT.':479,'初雪 · The First Snow':567,'Queencard · 昆卡':195,'半壶纱':351,'10count':228,'第 57 次取消发送':366,'梦的翅膀受了伤':444,'胜利之舞':25,'上海之恋':25,'李羲承进行曲':132,'Heart111':223,'万物生':277,'大展鸿图':277,'美美桑内 · One Spot':362,'一点点':565,'Sugar On My Tongue':565,'Chicken Banana':180,'Left Right Go':89,'娃娃脸':279,'复仇摇':315}[x.name];
+ let link=new URL(x.trend.url);if(off)link.searchParams.set('t',String(off));
+ $('trend').href=link.href;$('trend').textContent='回顾出处　'+x.trend.label+(off?' · '+dur(off):'')+' ↗'
+ }
+ $('next').disabled=shown.length<2;
+ msg(!enabled?'未读取到选片记录，已停用写入':failed.size?'有标记未保存，请导出片单':live?'独立保存，不影响 V17 标记':'离线模式 · 仅保存在此浏览器',!enabled||!!failed.size)
+}
+function refresh(reset=false){
+ const old=shown.indexOf(sel);shown=all.filter(filter);
+ if(mode==='new')shown.sort((a,b)=>b.latest.localeCompare(a.latest));
+ if(mode==='popular')shown.sort((a,b)=>Math.max(...sample(b).map(s=>s.views))-Math.max(...sample(a).map(s=>s.views)));
+ if(reset||!shown.includes(sel))sel=shown[reset?0:Math.max(0,Math.min(old,shown.length-1))]||all[0];
+ rows();detail()
+}
+async function start(){
+ $('intro').textContent=all.length+' 支候选　·　'+parts.map(p=>p+' '+countUnique(refs.filter(s=>s.platform===p))).join('　/　');
+ options('cat','全部风格',[...new Set(all.map(x=>x.cat))]);options('platform','全部平台',parts);options('kind','素材类型',Object.keys(kinds));
+ all.forEach((x,i)=>{x.idx=i+1;x.search=[x.name,x.cat,x.form,x.tips,x.trend?.label,...x.sources.map(v=>[v.label,v.author,v.date].join(' '))].join(' ').toLowerCase();x.latest=x.sources.map(s=>s.date).sort().at(-1)||''});
+ data.collections.forEach(c=>$('refs').append(urlLink(make('a','',c.label+' ↗'),c.url)));
+ try{picks=live?await fetch('/picks').then(r=>{if(!r.ok)throw Error();return r.json()}):JSON.parse(localStorage.getItem(memory)||'{}');enabled=true}catch{picks={}}
+ for(const k of ['yes','no','note'])$(k).disabled=!enabled;
+ $('reset').onclick=()=>switchMode('all');$('skip').onclick=()=>switchMode('no');
+ for(const k of ['cat','platform','kind','search'])$(k).oninput=()=>{
+  if(mode==='prime'||(mode==='popular'&&$('platform').value==='抖音'))mode='all';
+  $('grid').classList.remove('show');$('items').scrollTop=0;refresh(true)
+ };
+ $('next').onclick=()=>{sel=shown[(shown.indexOf(sel)+1)%shown.length];rows();detail();if(!narrow())document.querySelector('.current')?.scrollIntoView({block:'nearest'});else scrollPage()};
+ $('back').onclick=()=>{$('grid').classList.remove('show');window.scrollTo(0,scroll)};
+ for(const k of ['yes','no'])$(k).onclick=()=>{save({choice:choice(sel)===k?'':k});refresh()};
+ $('note').oninput=()=>save({note:$('note').value});
+ $('export').onclick=()=>{
+   const selected=all.filter(x=>choice(x)==='yes'),other=all.filter(x=>picks[x.key]&&(choice(x)==='no'||state(x).note||state(x).version));
+   const pick=x=>({name:x.name,source:x.sources[state(x).version],choice:choice(x),note:state(x).note});
+   const obj={version:18,selected:selected.map(pick),other:other.filter(c=>!selected.includes(c)).map(pick),catalog:all.map(({idx,search,latest,...x})=>x)};
+   const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+   let link=make('a');link.download='小可爱·选舞片单.json';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ };
+ const query=new URLSearchParams(location.search);if(Object.hasOwn(modes,query.get('set')))mode=query.get('set');
+ if(query.get('q')){mode='all';$('search').value=query.get('q')}
+ if(query.get('platform')&&parts.includes(query.get('platform'))){mode='all';$('platform').value=query.get('platform')}
+ refresh(true)
+}
+start()
+</script></body></html>
