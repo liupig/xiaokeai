@@ -13,21 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / 'assets/motions/xiaokeai-original'
 DANCE = PACK.parent / 'xiaokeai-dance'
 ANNOTATIONS = ROOT / 'motionlab/annotations'
-V05_DIGEST = '64145d270f32a758f65fa9305671a8d2b0770afd6ca309413f96cdd06871dc7e'
 
 
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
-
-
-def reference05():
-    """For the historical compiler only. No archived or installed V05 files are needed."""
-    from build import compile_reference
-    data = compile_reference()
-    raw = (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
-    require(sha256(raw).hexdigest() == V05_DIGEST, 'V05 compiler output changed')
-    return data
 
 
 def verify(directory, manifest):

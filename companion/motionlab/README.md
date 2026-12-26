@@ -4,7 +4,7 @@
 
 - [日常动作记录表](../docs/motions/小可爱原创动作记录表.md) 收录 197 个对话互动和 67 个闲置待机动作，文件在 [xiaokeai-original](../assets/motions/xiaokeai-original/)。
 - [舞蹈记录表](../docs/motions/小可爱舞蹈动作记录表.md) 收录 3 支原创短舞和 31 支翻跳改编，文件在 [xiaokeai-dance](../assets/motions/xiaokeai-dance/)。表内另列原库舞蹈供查阅。
-- [校验、迁移和编排说明](originals/README.md) 介绍两套库的校验和导出方法。保留本机的 `annotations/` 目录可追溯审片意见与选舞记录。旧审片网页依赖当时的临时素材，已停止使用。
+- [定稿校验与导出说明](originals/README.md) 介绍两套库的校验、登记和导出方法。仓库只保留清单列出的定稿，审片标注和选舞记录保存在本机。
 
 ## 无头 Blender Mixamo → VMD 转换管线
 

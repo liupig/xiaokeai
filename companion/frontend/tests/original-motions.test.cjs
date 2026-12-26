@@ -7,12 +7,15 @@ const THREE = require('three');
 const { MMDLoader } = require('three-stdlib');
 const pack = path.resolve(__dirname, '../../assets/motions/xiaokeai-original');
 const manifest = require(path.join(pack, 'manifest.json'));
-// A source checkout has the manifest only. Still reject incomplete local packs.
-const hasLocalMotions = fs.readdirSync(pack).some(name => /\.vmd$/i.test(name));
 
-test('original VMD tracks, seated leg keys and optional eye curves interpolate at 60 Hz', {
-  skip: !hasLocalMotions && 'Requires the local xiaokeai-original VMD pack',
-}, () => {
+test('daily pack contains exactly one final take for each of the 264 IDs', () => {
+  assert.deepEqual(manifest.motions.map(m => m.id).sort((a,b) => a-b),
+    Array.from({ length: 264 }, (_, i) => i + 1));
+  assert.deepEqual(fs.readdirSync(pack).filter(name => /\.vmd$/i.test(name)).sort(),
+    manifest.motions.map(m => m.file).sort());
+});
+
+test('original VMD tracks, seated leg keys and optional eye curves interpolate at 60 Hz', () => {
   const loader = new MMDLoader();
   const rest = new Map();
   // These two reviewed sets have calibrated hand/foot rest offsets. Require

@@ -10,8 +10,6 @@ const { MMDLoader } = require('three-stdlib');
 const dir = path.resolve(__dirname, '../../assets/motions');
 const daily = require(path.join(dir, 'xiaokeai-original/manifest.json'));
 const dance = require(path.join(dir, 'xiaokeai-dance/manifest.json'));
-const hasVmd = pack => fs.readdirSync(path.join(dir, pack.pack)).some(name => /\.vmd$/i.test(name));
-const localDance = hasVmd(dance);
 const engine = {};
 const src = fs.readFileSync(path.join(__dirname, '../src/engine/vmdSampling.ts'), 'utf8');
 vm.runInNewContext(ts.transpileModule(src, {
@@ -19,7 +17,10 @@ vm.runInNewContext(ts.transpileModule(src, {
 }).outputText, {exports: engine, require: () => THREE});
 
 test('reviewed dance pack contains one take per title, including the V27 knee revision', () => {
-  assert.equal(dance.motions.length, 34);
+  assert.deepEqual(dance.motions.map(m => m.id).sort((a,b) => a-b),
+    Array.from({ length: 34 }, (_, i) => i + 1));
+  assert.deepEqual(fs.readdirSync(path.join(dir, dance.pack)).filter(name => /\.vmd$/i.test(name)).sort(),
+    dance.motions.map(m => m.file).sort());
   assert.equal(new Set(dance.motions.map(m => m.title)).size, 34);
   assert.deepEqual(dance.motions.filter(m=>m.group==='原创短舞').map(m=>m.id),[25,26,27]);
   for (const row of dance.motions) {
@@ -28,18 +29,14 @@ test('reviewed dance pack contains one take per title, including the V27 knee re
   }
 });
 
-test('local dance masters match the reviewed manifest', {
-  skip: !localDance && 'Requires the local xiaokeai-dance VMD pack',
-}, () => {
+test('bundled dance masters match the reviewed manifest', () => {
   for (const row of dance.motions) {
     const bytes = fs.readFileSync(path.join(dir, dance.pack, row.file));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),row.sha256);
   }
 });
 
-test('dense knee and sit keys interpolate smoothly while long spans and other libraries keep MMD curves', {
-  skip: !(localDance && hasVmd(daily)) && 'Requires both local VMD packs',
-}, () => {
+test('dense knee and sit keys interpolate smoothly while long spans and other libraries keep MMD curves', () => {
   const loader = new MMDLoader();
   for (const [pack,id] of [[dance,22],[daily,124],[daily,264]]) {
     const row = pack.motions.find(r => r.id === id);
