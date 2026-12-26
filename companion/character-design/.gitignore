@@ -1,0 +1,5 @@
+# Numbered modeling iterations stay local. When a new version is finalized,
+# replace the corresponding exception and untrack the former release.
+/*/[vV][0-9]*/
+!/daji/v28/
+!/deepseek-whale-maid/v37/

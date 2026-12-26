@@ -10,11 +10,12 @@ review/
 验收对照/
 验收索引.md
 
-# Version folders contain copies of the old ignore file and local delivery notes.
+# The unnumbered work folder contains the first draft.
+/work/
 /v[0-9]*/.gitignore
 /v[0-9]*/README.md
 
-# Apply to the original build and every revision. Keep npm manifests for npm ci.
+# Local build data for the selected release.
 **/work/__pycache__/
 **/work/*.pkl
 **/work/*.dat
@@ -31,7 +32,6 @@ review/
 **/work/inv.txt
 **/work/arm-basis.json
 **/work/anchor-rings.json
-/v4/work/v[34]-*.json
 
 # One-off patches and installers tied to specific local character and asset IDs.
 **/work/history/
