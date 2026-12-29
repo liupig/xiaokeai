@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 from typing import Any, AsyncIterator, Dict, Optional
 
-from .speech_split import pack_chinese
+from .speech_split import japanese_cut, pack_chinese, split_korean
 from .tts_zh import normalize_zh
 from ..paths import SPEECH_DIR, current_speech_dir
 from ..infer_backends import tts_framework
@@ -421,16 +421,29 @@ def _latin(text: str) -> bool:
     return letters > cjk
 
 
-def _token_cap(text: str) -> int:
+def _token_cap(text: str, language: str = "") -> int:
     """按字数封顶，并且不越过会撕波形的帧数。"""
-    return min(_SAFE_FRAMES, max(12, len(text) * 3))
+    # 日语汉字常对应多个音拍，短句给足读完的余量，仍不超过 36 帧。
+    extra = 2 * len(re.findall(r"[\u4e00-\u9fff]", text)) if language == "Japanese" else 0
+    return min(_SAFE_FRAMES, max(12, len(text) * 3 + extra))
 
 
-def _utterances(text: str) -> list[str]:
+def _utterances(text: str, language: str = "") -> list[str]:
     """长句切开再合成。一整段顶到 4 秒时，后半段就是机械炸音。"""
     raw = (text or "").strip()
     if not raw:
         return []
+    if language == "Korean":
+        # 韩文保留原有的 16 字合成窗口，按词切分，不走中文分词。
+        parts, tail = split_korean(raw, target=16, limit=16)
+        return parts + ([tail] if tail else [])
+    if language == "Japanese":
+        out = []
+        while len(raw) > 16:
+            cut = japanese_cut(raw, 16)
+            out.append(raw[:cut])
+            raw = raw[cut:]
+        return out + [raw]
     if _latin(raw):
         words = raw.split()
         out: list[str] = []
@@ -482,7 +495,8 @@ def _stream_chunks(
     """同步生成器：产出 float PCM numpy / tensor 块。"""
     if cancel is not None and cancel.is_set():
         return
-    pieces = [p for p in _utterances(_speak_text(text, language)) if any(c.isalnum() for c in p)]
+    clean = _speak_text(text, language)
+    pieces = [p for p in _utterances(clean, language) if any(c.isalnum() for c in p)]
     if not pieces:
         return
     model = _load_model(size)
@@ -505,7 +519,7 @@ def _stream_one(
         language=language,
         # 库默认 12≈1 秒；2 只有约 0.17 秒，生成稍慢或经反代就会播成一字一顿
         chunk_size=8,
-        max_new_tokens=_token_cap(spoken),
+        max_new_tokens=_token_cap(spoken, language),
         non_streaming_mode=False,
     )
     if instruct.strip() and size != "0.6b":

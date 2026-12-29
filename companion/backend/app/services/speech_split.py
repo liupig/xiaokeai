@@ -92,14 +92,23 @@ def _words(text: str) -> List[str]:
     return out
 
 
+# 长句在已有词界中选停顿，优先把后面的复合名词留在一起。
+_ZH_BREAK = re.compile(r"(?:[，。！？、：,!?]|一起|聊聊|聊一聊|介绍一下|关于|准备|讨论|一些|[在去把和到是])$")
+
+
 def pack_words(words: List[str], max_len: int = TARGET_MAX) -> List[str]:
     chunks: List[str] = []
     cur = ""
+    pause = 0
     for word in words:
         if cur and len(cur) + len(word) > max_len:
-            chunks.append(cur)
-            cur = ""
+            cut = pause if pause and len(cur) - pause + len(word) <= max_len else len(cur)
+            chunks.append(cur[:cut])
+            cur = cur[cut:]
+            pause = 0
         cur += word
+        if len(cur) >= max(5, max_len * 2 // 5) and _ZH_BREAK.search(cur):
+            pause = len(cur)
     if cur:
         chunks.append(cur)
     return chunks
@@ -107,16 +116,19 @@ def pack_words(words: List[str], max_len: int = TARGET_MAX) -> List[str]:
 
 # 归一化后的战绩、日期、时间、电话等应尽量在同一个解码窗口内。
 _NUM = r"[零幺一二两三四五六七八九十百千万亿]+"
-_SPOKEN_NUMBER = re.compile(
+# 片假名、英文标识和小数在聊天截断和本地合成时都要保护。
+_SCRIPT_RUN = re.compile(r"[ァ-ヺーｦ-ﾟ]+|[A-Za-z0-9０-９]+(?:[.．][A-Za-z0-9０-９]+)*")
+_SPOKEN_TOKEN = re.compile(
     rf"{_NUM}年{_NUM}月{_NUM}[日号]|{_NUM}点{_NUM}分(?:{_NUM}秒)?|"
-    rf"{_NUM}(?:(?:杠|比|点|分之){_NUM})+|[零幺一二三四五六七八九]{{4,}}"
+    rf"[vV]?{_NUM}(?:(?:杠|比|点|分之){_NUM})+|[零幺一二三四五六七八九]{{4,}}|"
+    rf"{_SCRIPT_RUN.pattern}"
 )
 
 
 def _spoken_words(text: str, limit: int) -> List[str]:
     words = []
     start = 0
-    for match in _SPOKEN_NUMBER.finditer(text):
+    for match in _SPOKEN_TOKEN.finditer(text):
         if len(match[0]) > limit:
             continue
         words.extend(_words(text[start:match.start()]))
@@ -232,6 +244,68 @@ def pack_stream(text: str) -> Tuple[List[str], str]:
     return chunks[:1], s[len(chunks[0]):]
 
 
+_JA_END = re.compile(r"[。！？!?]+")
+# 流式块末尾的点可能是小数点。等空白或下一个韩文音节，结束时由 flush 收尾。
+_KO_END = re.compile(r"""[。！？!?]+|(?<!\.)\.+["'”’」』)]*(?=\s)|(?<=[가-힣])\.(?=[가-힣])""")
+
+
+# 无空格时只在窗口附近找自然停顿。长词没有可用边界时仍受合成窗口约束。
+_KO_BREAK = re.compile(
+    r"습니다|구나|네요|니까|는데|지만|어서|아서|다가|다면|면서|어요|아요|해요|세요|거든|을게|할게|거야|[，,]"
+)
+_KO_PARTICLE = re.compile(r"[고은는을를와과]")
+_JA_RUN = re.compile(r"[\u4e00-\u9fff々]+|" + _SCRIPT_RUN.pattern)
+_JA_BREAK = re.compile(r"について|から|まで|[はがをもとへや、，,]|に(?!ついて)|で(?!す|し)")
+
+
+def _clause_cut(text: str, target: int, pattern: re.Pattern) -> int:
+    # 只在窗口后半段找停顿，并给尾段至少留四个字符。
+    stop = min(target, len(text) - 4)
+    return max(
+        (m.end() for m in pattern.finditer(text, 0, target + 4) if target // 2 <= m.end() <= stop),
+        default=0,
+    )
+
+
+def japanese_cut(text: str, target: int) -> int:
+    """优先在助词后停顿，连续汉字和片假名尽量整段保留。"""
+    return _clause_cut(text, target, _JA_BREAK) or _script_cut(text, target, _JA_RUN)
+
+
+def _script_cut(text: str, target: int, pattern: re.Pattern = _SCRIPT_RUN) -> int:
+    """硬切点落在连续片假名、英文或数字内部时，把整个词留给下一段。"""
+    # 再看两个字符，切点正好在小数点前时也能识别点后的数字。
+    cut = min(target, max(1, len(text) - 4))
+    for match in pattern.finditer(text, 0, target + 2):
+        if match.start() < cut < match.end():
+            if match.start():
+                return match.start()
+            return min(target, match.end())
+    return cut
+
+
+def split_korean(text: str, target: int, limit: int) -> Tuple[List[str], str]:
+    """按空白分段，返回已切好的段和待续的尾段。单词超过窗口才硬切。"""
+    if not 4 <= target <= limit:
+        raise ValueError("Expected 4 <= target <= limit")
+    parts = []
+    text = text.lstrip()
+    while len(text) > limit:
+        # 优先取目标位置之前的最后一个词界，否则向后找至窗口上限。
+        cut = next((i for i in range(target, 0, -1) if text[i].isspace()), None)
+        if cut is None:
+            cut = next((i for i in range(target + 1, limit + 1) if text[i].isspace()), None)
+        if cut is None:
+            cut = (
+                _clause_cut(text, target, _KO_BREAK)
+                or _clause_cut(text, target, _KO_PARTICLE)
+                or _script_cut(text, target)
+            )
+        parts.append(text[:cut].rstrip())
+        text = text[cut:].lstrip()
+    return parts, text
+
+
 class SentenceSplitter:
     def __init__(self, lang: str = "zh-CN", *, quick_first: bool = False, preserve_text: bool = False) -> None:
         # 聊天分句同时用于字幕；读法和标点清洗推迟到合成入口。
@@ -295,7 +369,8 @@ class SentenceSplitter:
 
     def _drain_en(self, flush: bool) -> List[str]:
         out: List[str] = []
-        end = re.compile(r"[.!?]+(?:\s+|$)")
+        # 块尾的点还可能属于小数、版本号或域名。流结束由 flush 收尾。
+        end = re.compile(r"[.!?]+(?=\s)|[!?]+$")
         while self.buf:
             m = end.search(self.buf)
             if not m:
@@ -307,16 +382,16 @@ class SentenceSplitter:
             out.extend(self._pack_words(self.buf, 16))
             self.buf = ""
         elif len(self.buf.split()) > 22:
-            words = self.buf.split()
+            # 保留剩余原文的尾部空白，否则下一块的首词会粘上来。
+            words = self.buf.split(None, 16)
             out.append(" ".join(words[:16]))
-            self.buf = " ".join(words[16:])
+            self.buf = words[16]
         return [s for s in out if s.strip()]
 
     def _drain_mark(self, flush: bool) -> List[str]:
         """日文 / 韩文：按句号切开，不按 20 个汉字硬切。"""
         out: List[str] = []
-        # 韩文句号是半角「.」，后面跟空白才算句尾，避免切开 3.5 这类数字。
-        end = re.compile(r"[。！？!?]+|(?<!\d)\.+(?=\s)")
+        end = _KO_END if self.lang == "ko" else _JA_END
         while self.buf:
             m = end.search(self.buf)
             if not m:
@@ -329,11 +404,11 @@ class SentenceSplitter:
             if self.buf.strip():
                 out.append(self.buf.strip())
             self.buf = ""
+        elif self.lang == "ko":
+            parts, self.buf = split_korean(self.buf, target=40, limit=48)
+            out.extend(parts)
         elif len(self.buf) > 48:
-            # 有空格就在空格处切，不把单词切成两半。
-            cut = self.buf.rfind(" ", 20, 41)
-            if cut < 0:
-                cut = 40
+            cut = japanese_cut(self.buf, 40)
             out.append(self.buf[:cut])
             self.buf = self.buf[cut:]
         return [s for s in out if s.strip()]

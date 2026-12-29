@@ -78,3 +78,68 @@ def test_korean_long_sentence_keeps_words():
 def test_japanese_split_unchanged():
     assert _stream("ja", "今日はいい天気だね。散歩に行こうよ！") == ["今日はいい天気だね。", "散歩に行こうよ！"]
     assert _stream("ja", "あ" * 60) == ["あ" * 40, "あ" * 20]
+
+
+def test_korean_numeric_ends_and_chunk_boundaries():
+    text = "정답은 42. 지금 점수는 3.5. 다음 문제야."
+    for step in range(1, len(text) + 1):
+        assert _stream("ko-KR", text, step) == ["정답은 42.", "지금 점수는 3.5.", "다음 문제야."]
+    sp = SentenceSplitter("ko")
+    assert sp.feed("기온은 3.") == []
+    assert sp.feed("5도야.") == []
+    assert sp.feed(" ") == ["기온은 3.5도야."]
+    assert sp.flush() == []
+
+
+def test_korean_quote_and_adjacent_sentences():
+    text = "“다음에 봐.” 안녕.잘 가."
+    for step in (1, 3, len(text)):
+        assert _stream("ko", text, step) == ["“다음에 봐.”", "안녕.", "잘 가."]
+
+
+def test_korean_long_sentence_uses_available_whitespace():
+    for sep in (" ", "\t", "\u3000"):
+        text = "가" * 18 + sep + "나" * 24 + sep + "다" * 10
+        for step in (1, 3, len(text)):
+            assert _stream("ko", text, step) == ["가" * 18, "나" * 24 + sep + "다" * 10]
+    assert _stream("ko", "가" * 42 + " 다음 단어도 있어요") == ["가" * 42, "다음 단어도 있어요"]
+
+
+def test_japanese_mixed_text_preserves_previous_boundaries():
+    assert _stream("ja", "Mr. Tanakaです。よろしく。") == ["Mr. Tanakaです。", "よろしく。"]
+    text = "あ" * 30 + " " + "い" * 29
+    assert _stream("ja", text) == [text[:40], text[40:]]
+
+
+def test_latin_and_cyrillic_periods_need_lookahead():
+    for lang, first, second in (
+        ("en", "It costs 3.5 dollars.", "Try v1.2.3 at example.com."),
+        ("ru", "Сегодня 3.5 градуса.", "Версия v1.2.3 уже на example.com."),
+    ):
+        text = first + " " + second
+        for i in range(1, len(text)):
+            sp = SentenceSplitter(lang)
+            assert sp.feed(text[:i]) + sp.feed(text[i:]) + sp.flush() == [first, second]
+        assert _stream(lang, text, 1) == [first, second]
+        sp = SentenceSplitter(lang)
+        assert sp.feed(first) == []
+        assert sp.feed(" ") == [first]
+        assert sp.feed(second) + sp.flush() == [second]
+
+
+def test_long_stream_preserves_space_before_next_delta():
+    for lang, head, tail in (("en", "go", "home."), ("ru", "к", "врачу.")):
+        prefix = "word " * 22 + head + " "
+        sp = SentenceSplitter(lang)
+        parts = sp.feed(prefix) + sp.feed(tail) + sp.flush()
+        assert " ".join(parts) == prefix + tail
+
+
+def test_stream_hard_limit_preserves_short_script_runs():
+    for lang, token in (("ja", "ディズニーランド"), ("ja", "ChatGPT"), ("ko", "3.5")):
+        for offset in range(1, len(token)):
+            text = ("あ" if lang == "ja" else "가") * (40 - offset) + token + "あ" * 16
+            for step in (1, 3, len(text)):
+                parts = _stream(lang, text, step)
+                assert "".join(parts) == text
+                assert any(token in p for p in parts), (lang, token, parts)
