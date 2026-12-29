@@ -47,3 +47,34 @@ def test_english_split_keeps_words():
     full = (blob + " " + " ".join(sp.flush())).strip()
     assert "reasonably" in full
     assert "sentence" in full
+
+
+def _stream(lang: str, text: str, step: int = 3) -> list[str]:
+    sp = SentenceSplitter(lang)
+    out: list[str] = []
+    for i in range(0, len(text), step):
+        out.extend(sp.feed(text[i:i + step]))
+    return [s.strip() for s in out + sp.flush()]
+
+
+def test_korean_split_at_period():
+    text = "오늘은 정말 피곤했구나. 따뜻한 차를 마시고 조금 쉬어. 내가 옆에 있을게. 내일은 3.5도래."
+    for step in (1, 3, len(text)):
+        assert _stream("ko", text, step) == [
+            "오늘은 정말 피곤했구나.",
+            "따뜻한 차를 마시고 조금 쉬어.",
+            "내가 옆에 있을게.",
+            "내일은 3.5도래.",
+        ]
+
+
+def test_korean_long_sentence_keeps_words():
+    text = "오늘 점심에는 따뜻한 국수를 먹었고 창밖을 보면서 네 생각을 했는데 저녁에는 같이 영화를 보면 정말 좋을 것 같아"
+    parts = _stream("ko", text)
+    assert len(parts) > 1
+    assert " ".join(parts) == text
+
+
+def test_japanese_split_unchanged():
+    assert _stream("ja", "今日はいい天気だね。散歩に行こうよ！") == ["今日はいい天気だね。", "散歩に行こうよ！"]
+    assert _stream("ja", "あ" * 60) == ["あ" * 40, "あ" * 20]
