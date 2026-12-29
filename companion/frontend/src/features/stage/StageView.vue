@@ -5,7 +5,8 @@ import Live2DLayer from '../../engine/live2d/Live2DLayer.vue';
 import { installMocap } from '../mocap';
 import { useCharacterStore } from '../../stores/character';
 import { useSettingsStore } from '../../stores/settings';
-import { endLifeActivity, endLifePreview, leaveLifeStage, refreshLifeStage, returnLifeHome, stageLife } from '../life/stageLife';
+import { currentRide, endLifeActivity, endLifePreview, leaveLifeStage, refreshLifeStage, returnLifeHome, stageLife } from '../life/stageLife';
+import LifeArtwork from '../life/LifeArtwork.vue';
 import { lifePanelOpen } from '../coins/session';
 import { installLifeVehicles } from '../life/vehicles';
 import { t } from '../../i18n';
@@ -77,7 +78,9 @@ onBeforeUnmount(() => {
   <div v-if="stageLife.active && stageLife.activityCategory === 'meal'" class="tea-scene" aria-label="餐桌上的食物">
     <span v-if="['tea','noodles','hotpot','home_dish','coffee'].includes(stageLife.activityArt)" class="tea-steam" aria-hidden="true"></span><img :src="`/assets/life/${stageLife.activityArt}.png`" alt="餐桌上的食物" />
   </div>
-  <div v-if="stageLife.active && stageLife.activityCategory === 'vehicle'" class="ride-scene"><img :src="`/assets/life/${stageLife.activityArt}.png`" alt="交通工具插画" /></div>
+  <div v-if="stageLife.active && stageLife.activityCategory === 'vehicle'" class="ride-scene">
+    <LifeArtwork :item="currentRide()" />
+  </div>
   <div v-if="stageLife.active" class="life-controls">
     <div v-if="stageLife.activity || stageLife.preview || stageLife.previewHome" class="life-moment-actions">
       <button v-if="stageLife.activity" @click="rememberMoment">记录这一刻</button>
@@ -141,7 +144,9 @@ onBeforeUnmount(() => {
 .life-motion-error { position:absolute; z-index:12; left:18px; bottom:145px; padding:8px 12px; background:#29221fdc; color:#fbe8d0; border-radius:10px; }
 .tea-scene { pointer-events:none; position:absolute; z-index:4; right:12%; bottom:15%; width:clamp(120px,18vw,240px); filter:drop-shadow(0 8px 15px #211a1688); animation:tea-arrive .5s ease-out; }
 .tea-scene img { width:100%; display:block; }.tea-steam { position:absolute; top:-12%; left:44%; width:22px; height:38px; opacity:.7; background:radial-gradient(ellipse at 40% 75%,#fff7e699 0 18%,transparent 45%),radial-gradient(ellipse at 65% 35%,#fff7e677 0 14%,transparent 42%); filter:blur(3px); animation:tea-steam 2.4s ease-in-out infinite; }
-.ride-scene { pointer-events:none; position:absolute; z-index:4; right:5%; bottom:10%; width:clamp(150px,24vw,320px); filter:drop-shadow(0 8px 12px #211a1688); animation:ride-arrive 1.2s ease-out; }.ride-scene img{display:block;width:100%}@keyframes ride-arrive { from { opacity:0; transform:translateX(100px); } to { opacity:1; transform:none; } }
+.ride-scene { pointer-events:none; position:absolute; z-index:4; right:5%; bottom:10%; width:clamp(150px,24vw,320px); filter:drop-shadow(0 8px 12px #211a1688); animation:ride-arrive 1.2s ease-out; }.ride-scene img{display:block;width:100%}
+.ride-scene .vehicle-photo { box-sizing:border-box; border:3px solid #f3e6d2; border-radius:14px; }
+@keyframes ride-arrive { from { opacity:0; transform:translateX(100px); } to { opacity:1; transform:none; } }
 @keyframes tea-arrive { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
 @keyframes tea-steam { 50%{opacity:.25;transform:translateY(-10px)} }
 @media (prefers-reduced-motion:reduce) { .tea-scene,.tea-steam,.ride-scene { animation:none; } }

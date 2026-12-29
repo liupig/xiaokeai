@@ -8,7 +8,7 @@ import time
 import uuid
 from contextlib import contextmanager
 
-from ...paths import DATA_DIR
+from ...paths import DATA_DIR, resolve_asset_file
 from ...services import ledger
 from ...services.coins_box import CoinError
 
@@ -100,42 +100,96 @@ for _id, _name, _art, _price in _MEALS:
     CATALOG.append(dict(id=_id, category='meal', name=_name, icon=_art, price=_price, art=_art,
                         kind=_kind, destination='hotpot_restaurant' if _kind == 'hotpot' else ('teashop' if _kind in {'coffee','milk_tea','fruit_tea'} else 'restaurant'),
                         description=_MEAL_COPY[_id], reply='这份看起来不错，我们一起聊聊吧。'))
+# Older orders and collections reference these IDs, even though the models are now cars.
+_LEGACY_NEV_IDS = {
+    'byd-dolphin': 'city_bike', 'xiaomi-su7': 'retro_bike', 'li-l6': 'touring_bike', 'nio-et5': 'city_scooter',
+}
+_CN_NEVS = [
+    # photo slug, brand, model, fallback art, reference price in yuan, tier, description
+    ('byd-dolphin', '比亚迪', '海豚', 'mini_ev', 99800, '城市', '轻巧灵活，适合沿着街巷慢慢看风景。'),
+    ('xiaomi-su7', '小米汽车', 'SU7', 'sport_ev', 215900, '主流', '流畅的溜背线条，配上蓝色车身，很适合沿海兜风。'),
+    ('li-l6', '理想汽车', 'L6', 'touring_ev', 249800, '家庭', '为更远的路准备，装得下风景也装得下期待。'),
+    ('nio-et5', '蔚来', 'ET5', 'premium_ev', 298000, '高端', '穿过城市日常的轻便选择，安静又自在。'),
+    ('nio-es6', '蔚来', 'ES6', 'touring_ev', 338000, '高端', '五座纯电 SUV，后备厢里放上两把折叠椅，周末去看湖。'),
+    ('nio-es8', '蔚来', 'ES8', 'flagship_van', 406800, '豪华', '三排座的纯电 SUV，约上家人一起去山里避暑。'),
+    ('nio-et5t', '蔚来', 'ET5T', 'premium_ev', 278800, '高端', '车顶线一直延伸到尾门，旅行车里能放下两个人的露营装备。'),
+    ('xpeng-mona-m03', '小鹏汽车', 'MONA M03', 'city_ev', 119800, '主流', '小巧的溜背轿车，掀开尾门就能装下逛集市的收获。'),
+    ('xpeng-g6', '小鹏汽车', 'G6', 'touring_ev', 176800, '家庭', '溜背造型的纯电 SUV，周末沿着湖岸开到日落。'),
+    ('xpeng-p7', '小鹏汽车', 'P7', 'sport_ev', 203800, '主流', '低矮的车头配上细长的灯带，夜里一眼就能认出来。'),
+    ('xpeng-x9', '小鹏汽车', 'X9', 'family_van', 309800, '家庭', '七座 MPV，放倒第三排，野餐桌和帐篷就都有了位置。'),
+    ('li-i6', '理想汽车', 'i6', 'touring_ev', 249800, '家庭', '五座纯电 SUV，带上行李和宠物去郊外住一晚。'),
+    ('li-i8', '理想汽车', 'i8', 'touring_van', 339800, '家庭', '六座纯电 SUV，第二排的独立座椅适合长途小憩。'),
+    ('li-l9', '理想汽车', 'L9', 'flagship_van', 459800, '豪华', '六座增程 SUV，一家人出远门也能坐得舒展。'),
+    ('li-mega', '理想汽车', 'MEGA', 'flagship_van', 509800, '豪华', '圆弧车头和长车顶连成一线，像一列开上公路的高铁。'),
+    ('zeekr-001', '极氪', '001', 'sport_ev', 269800, '高端', '宽车身配上猎装车尾，带上两块滑雪板去追第一场雪。'),
+    ('zeekr-7x', '极氪', '7X', 'touring_ev', 229800, '家庭', '五座纯电 SUV，坐在后排也能好好看沿途的海景。'),
+    ('zeekr-x', '极氪', 'X', 'city_ev', 155800, '城市', '紧凑的车身配上无框车门，适合穿街走巷找小店。'),
+    ('zeekr-9x', '极氪', '9X', 'flagship_van', 465900, '豪华', '方正的六座混动 SUV，适合全家沿着山路去看日出。'),
+    ('byd-seagull', '比亚迪', '海鸥', 'mini_ev', 65900, '城市', '小巧的纯电两厢车，去老城区吃早饭也好找车位。'),
+    ('byd-qin-plus-ev', '比亚迪', '秦 PLUS EV', 'city_ev', 99900, '主流', '家用纯电轿车，下班顺路接上她，一起去吃晚饭。'),
+    ('xiaomi-yu7', '小米汽车', 'YU7', 'touring_ev', 233500, '主流', '长车头和流畅的车顶线条，让这辆纯电 SUV 多了几分跑车的味道。'),
+    ('firefly-ev', '萤火虫', 'firefly', 'mini_ev', 119800, '城市', '圆圆的三联灯很醒目，在街角等人时一眼就能找到。'),
+    ('leapmotor-c10', '零跑汽车', 'C10', 'touring_ev', 125800, '家庭', '宽敞的五座 SUV，带上风筝和野餐垫去河边过周末。'),
+    ('leapmotor-b10', '零跑汽车', 'B10', 'city_ev', 99800, '城市', '紧凑的纯电 SUV，日常通勤之余也能装下短途旅行的行李。'),
+    ('yangwang-u9', '仰望', 'U9', 'sport_ev', 1680000, '超跑', '两扇蝴蝶门向上展开，车尾的大尾翼在落日里格外醒目。'),
+    ('yangwang-u8', '仰望', 'U8', 'flagship_van', 1098000, '豪华', '方正的车身背着外挂备胎，沿着湖边的碎石路去找一片草地。'),
+]
+# International models sold in mainland China. Keep their prices and listings separate from other markets.
+_CN_PREMIUM_IMPORTS = [
+    # photo slug, brand, model, fallback art, reference price in yuan, tier, description
+    ('porsche-911-turbo-s', '保时捷', '911 Turbo S', 'sport_car', 2728000, '跑车', '圆灯、宽后翼子板和顺着车顶滑下的弧线，是熟悉的 911 轮廓。'),
+    ('ferrari-849-testarossa', '法拉利', '849 Testarossa', 'sport_car', 5168000, '超跑', '车头一道黑色横带连起两盏大灯，座舱后藏着双涡轮 V8。'),
+    ('lamborghini-revuelto', '兰博基尼', 'Revuelto', 'sport_car', 6294994, '超跑', '剪刀门缓缓升起，透过后窗就能看见纵置的 V12 发动机。'),
+    ('rolls-royce-phantom', '劳斯莱斯', '幻影', 'executive_car', 8470000, '豪华', '修长的车头顶着飞天女神，关上对开车门，夜色里只剩一片星空。'),
+    ('bentley-flying-spur', '宾利', '飞驰', 'executive_car', 3209000, '豪华', '四门轿车的舒展身形配上菱形格栅，适合赴一场久等的晚宴。'),
+    ('aston-martin-db12', '阿斯顿·马丁', 'DB12', 'sport_car', 2888000, '跑车', '低矮的车鼻和宽阔的进气格栅迎着海风，长途旅行也有了跑车的乐趣。'),
+    ('ferrari-296-gtb', '法拉利', '296 GTB', 'sport_car', 2988000, '超跑', '紧凑的双座车身里，V6 发动机和电机一起带你驶出山弯。'),
+    ('mercedes-amg-g63', '梅赛德斯-AMG', 'G 63', 'flagship_van', 2595500, '豪华', '方盒子车身、圆形头灯和侧出排气，让人一眼认出这辆大 G。'),
+    ('mercedes-maybach-s-class', '梅赛德斯-迈巴赫', 'S 级', 'executive_car', 1398000, '豪华', '长轴距给后排留出舒展的空间，透过车窗慢慢看城市亮灯。'),
+    ('aston-martin-vantage', '阿斯顿·马丁', 'Vantage', 'sport_car', 1858000, '跑车', '两座跑车的宽肩和上扬的短车尾，在连续弯道里尤其抢眼。'),
+    ('ferrari-12cilindri', '法拉利', '12Cilindri', 'sport_car', 5988000, '超跑', '长车头下是一台自然吸气 V12，名字在意大利语里就是十二缸。'),
+    ('lamborghini-temerario', '兰博基尼', 'Temerario', 'sport_car', 3180000, '超跑', '六边形日行灯勾出车头的棱角，中置 V8 就在两张座椅后方。'),
+    ('bentley-continental-gt', '宾利', '欧陆 GT', 'sport_car', 2988000, '跑车', '沿着低缓的车顶线望向车尾，能看到一对椭圆形尾灯。'),
+    ('rolls-royce-cullinan', '劳斯莱斯', '库里南', 'flagship_van', 6910000, '豪华', '高高的坐姿和开阔的侧窗，适合沿着海岸线慢慢看风景。'),
+    ('rolls-royce-ghost', '劳斯莱斯', '古思特', 'executive_car', 5030000, '豪华', '挺直的格栅和简洁的车身线条，映着傍晚街道上明暗交替的灯光。'),
+    ('ferrari-amalfi', '法拉利', 'Amalfi', 'sport_car', 2598500, '跑车', '这辆前置 V8 跑车以意大利海岸命名，适合两个人沿海兜风。'),
+    ('ferrari-purosangue', '法拉利', 'Purosangue', 'sport_car', 4988000, '豪华', '后门向后打开，四张独立座椅让朋友们也能一起听见 V12 的声浪。'),
+    ('lamborghini-urus-se', '兰博基尼', 'Urus SE', 'touring_ev', 2971000, '豪华', '插电混动 SUV 保留了跑车的锐利线条，也装得下一家人的行李。'),
+    ('bentley-bentayga', '宾利', '添越', 'flagship_van', 2918000, '豪华', '圆形大灯和网状格栅勾勒出熟悉的宾利车头，周末一起去山间小住。'),
+    ('bmw-7-series', '宝马', '7 系', 'executive_car', 808000, '豪华', '分体式大灯映着暮色，宽敞的后排适合在长途旅行中小睡一会儿。'),
+    ('porsche-panamera', '保时捷', 'Panamera', 'executive_car', 998000, '豪华', '流畅的溜背下保留了四扇车门，带着朋友们一起去看外滩的夜景。'),
+    ('porsche-cayenne', '保时捷', 'Cayenne', 'touring_ev', 918000, '豪华', '高坐姿配上饱满的前翼子板，开过铺装路面后还能再往山里走一段。'),
+]
 _VEHICLES = [
-    # id, market, brand, model, artwork, coin price, local reference price, tier
-    ('city_bike','zh-CN','比亚迪','海豚','mini_ev',99800,'¥99,800 起','城市'),
-    ('retro_bike','zh-CN','小米汽车','SU7','sport_ev',215900,'¥215,900 起','主流'),
-    ('folding_bike','zh-CN','特斯拉','Model 3','city_ev',235500,'¥235,500 起','主流'),
-    ('touring_bike','zh-CN','理想汽车','L6','touring_ev',249800,'¥249,800 起','家庭'),
-    ('city_scooter','zh-CN','蔚来','ET5','premium_ev',298000,'¥298,000 起','高端'),
-    ('retro_scooter','ja','ホンダ','N-BOX','family_van',1739100,'¥1,739,100 起','シティ'),
-    ('touring_scooter','ja','トヨタ','プリウス','classic_car',2796200,'¥2,796,200 起','スタンダード'),
-    ('mini_ev','ja','日産','サクラ','mini_ev',2599300,'¥2,599,300 起','EV'),
-    ('city_ev','ja','マツダ','CX-5','compact_car',2810500,'¥2,810,500 起','SUV'),
-    ('sport_ev','en','Toyota','Camry','classic_car',29495,'$29,495 MSRP','Everyday'),
-    ('touring_ev','en','Ford','Mustang Mach-E','touring_ev',37795,'$37,795 MSRP','Electric'),
-    ('premium_ev','en','Tesla','Model 3','city_ev',42490,'$42,490 est. MSRP','Electric'),
-    ('compact_car','en','Cadillac','Escalade','executive_car',89900,'$89,900 MSRP','Luxury'),
-    ('classic_car','ko','현대','아반떼','compact_car',23980000,'₩23,980,000부터','도시'),
-    ('sport_car','ko','기아','EV3','sport_ev',39950000,'₩39,950,000부터','EV'),
-    ('executive_car','ko','현대','아이오닉 5','touring_ev',47350000,'₩47,350,000부터','EV'),
-    ('family_van','ru','LADA','Vesta','compact_car',1525000,'≈ ₽1 525 000','Город'),
-    ('weekend_van','ru','Москвич','3','city_ev',1700000,'≈ ₽1 700 000','Кроссовер'),
-    ('touring_van','ru','HAVAL','Jolion','touring_ev',1999000,'≈ ₽1 999 000','Кроссовер'),
-    ('coast_van','zh-CN','宝马','3 系','coast_van',299900,'¥299,900 起','豪华'),
-    ('flagship_van','zh-CN','保时捷','Taycan','flagship_van',898000,'¥898,000 起','梦想'),
+    # id, market, brand, model, photo, fallback art, coin price, local reference price, tier
+    ('folding_bike','zh-CN','特斯拉','Model 3','tesla-model-3','city_ev',235500,'¥235,500 起','主流'),
+    ('retro_scooter','ja','ホンダ','N-BOX','honda-n-box','family_van',1739100,'¥1,739,100 起','シティ'),
+    ('touring_scooter','ja','トヨタ','プリウス','toyota-prius','classic_car',2796200,'¥2,796,200 起','スタンダード'),
+    ('mini_ev','ja','日産','サクラ','nissan-sakura','mini_ev',2599300,'¥2,599,300 起','EV'),
+    ('city_ev','ja','マツダ','CX-5','mazda-cx-5','compact_car',2810500,'¥2,810,500 起','SUV'),
+    ('sport_ev','en','Toyota','Camry','toyota-camry','classic_car',29495,'$29,495 MSRP','Everyday'),
+    ('touring_ev','en','Ford','Mustang Mach-E','ford-mustang-mach-e','touring_ev',37795,'$37,795 MSRP','Electric'),
+    ('premium_ev','en','Tesla','Model 3','tesla-model-3','city_ev',42490,'$42,490 est. MSRP','Electric'),
+    ('compact_car','en','Cadillac','Escalade','cadillac-escalade','executive_car',89900,'$89,900 MSRP','Luxury'),
+    ('classic_car','ko','현대','아반떼','hyundai-avante','compact_car',23980000,'₩23,980,000부터','도시'),
+    ('sport_car','ko','기아','EV3','kia-ev3','sport_ev',39950000,'₩39,950,000부터','EV'),
+    ('executive_car','ko','현대','아이오닉 5','hyundai-ioniq-5','touring_ev',47350000,'₩47,350,000부터','EV'),
+    ('family_van','ru','LADA','Vesta','lada-vesta','compact_car',1525000,'≈ ₽1 525 000','Город'),
+    ('weekend_van','ru','Москвич','3','moskvich-3','city_ev',1700000,'≈ ₽1 700 000','Кроссовер'),
+    ('touring_van','ru','HAVAL','Jolion','haval-jolion','touring_ev',1999000,'≈ ₽1 999 000','Кроссовер'),
+    ('coast_van','zh-CN','宝马','3 系','bmw-3-series','coast_van',299900,'¥299,900 起','豪华'),
+    ('flagship_van','zh-CN','保时捷','Taycan','porsche-taycan','flagship_van',898000,'¥898,000 起','跑车'),
 ]
 _VEHICLE_KIND = {
-    **{x: 'bicycle' for x in ('city_bike','retro_bike','folding_bike','touring_bike')},
-    **{x: 'scooter' for x in ('city_scooter','retro_scooter','touring_scooter')},
+    'folding_bike': 'car',
+    **{x: 'scooter' for x in ('retro_scooter','touring_scooter')},
     **{x: 'car' for x in ('mini_ev','city_ev','sport_ev','touring_ev','premium_ev')},
     **{x: 'fuel_car' for x in ('compact_car','classic_car','sport_car','executive_car','coast_van')},
     **{x: 'camper' for x in ('family_van','weekend_van','touring_van')},
     'flagship_van': 'car',
 }
 _VEHICLE_COPY = {
-    'city_bike':'轻巧灵活，适合沿着街巷慢慢看风景。', 'retro_bike':'复古车架与温柔配色，像一段悠闲旧时光。',
-    'folding_bike':'小巧便携，随时为临时起意的短途出发。', 'touring_bike':'为更远的路准备，装得下风景也装得下期待。',
-    'city_scooter':'穿过城市日常的轻便选择，安静又自在。', 'retro_scooter':'圆润复古的车身，让普通出门也多一点仪式感。',
+    'folding_bike':'简洁的电动轿车，适合下班后一起去看夜景。', 'retro_scooter':'圆润复古的车身，让普通出门也多一点仪式感。',
     'touring_scooter':'更舒展的长途配置，适合沿着郊外公路前行。', 'mini_ev':'小巧明快的城市座驾，停车与出发都很轻松。',
     'city_ev':'安静舒适的日常座驾，陪你们穿过城市灯火。', 'sport_ev':'利落线条与轻快气质，为周末增添一点速度感。',
     'touring_ev':'兼顾舒适与远行，把下一站留给共同决定。', 'premium_ev':'沉静雅致的座舱，让每次出门都从容一些。',
@@ -143,14 +197,29 @@ _VEHICLE_COPY = {
     'sport_car':'鲜明而有活力，适合把好天气过得更尽兴。', 'executive_car':'宽敞沉稳的座驾，为重要行程留足从容。',
     'family_van':'宽敞实用，日常采购或短途出游都装得下。', 'weekend_van':'为两天一夜准备的小空间，随时奔向郊外。',
     'touring_van':'收纳与休憩都安排妥当，适合更长的旅程。', 'coast_van':'面向海岸线而生，把落日和海风带进旅途。',
-    'flagship_van':'宽阔舒适的移动居所，为远方保留家的感觉。',
+    'flagship_van':'低矮的车身与流畅的车顶轮廓，勾勒出电动跑车的姿态。',
 }
-for _id, _market, _brand, _model, _art, _price, _reference_price, _tier in _VEHICLES:
-    _kind = _VEHICLE_KIND[_id]
-    CATALOG.append(dict(id=_id, category='vehicle', slot='vehicle', name=f'{_brand} {_model}', brand=_brand, model=_model,
-                        market=_market, reference_price=_reference_price, tier=_tier, icon=_art, price=_price, art=_art,
-                        kind=_kind, destination='camp' if _kind == 'camper' else 'park',
-                        description=_VEHICLE_COPY[_id], reply='我们来看看这辆车吧。'))
+
+
+def _add_vehicle(item_id, market, brand, model, photo, art, price, reference_price, tier, kind, description, *, domestic_nev=False):
+    photo_path = f'vehicle-photos/{photo}.webp'
+    CATALOG.append(dict(id=item_id, category='vehicle', slot='vehicle', name=f'{brand} {model}', brand=brand, model=model,
+                        market=market, domestic_nev=domestic_nev, reference_price=reference_price, tier=tier, icon=art,
+                        price=price, art=art, photo=f'/assets/{photo_path}' if resolve_asset_file(photo_path) else None,
+                        kind=kind, destination='camp' if kind == 'camper' else 'park',
+                        description=description, reply='我们来看看这辆车吧。'))
+
+
+for _models, _kind, _domestic_nev in ((_CN_PREMIUM_IMPORTS, 'fuel_car', False), (_CN_NEVS, 'car', True)):
+    for _photo, _brand, _model, _art, _price, _tier, _description in _models:
+        _id = _LEGACY_NEV_IDS.get(_photo, _photo.replace('-', '_'))
+        _add_vehicle(_id, 'zh-CN', _brand, _model, _photo, _art, _price, f'¥{_price:,} 起', _tier,
+                     _kind, _description, domestic_nev=_domestic_nev)
+
+for _vehicle in _VEHICLES:
+    _id = _vehicle[0]
+    _add_vehicle(*_vehicle, kind=_VEHICLE_KIND[_id], description=_VEHICLE_COPY[_id])
+
 ITEMS = {item['id']: item for item in CATALOG}
 
 _LIFE_PLACES = {'cafe': '街角咖啡馆', 'park': '公园', 'kitchen': '厨房', 'restaurant': '餐厅', 'hotpot_restaurant': '火锅店', 'teashop': '茶饮店', 'garage': '车库', 'coast': '海边', 'camp': '湖边营地', 'bookstore': '雨夜书店', 'cinema': '屋顶影院', 'aquarium': '海洋馆', 'museum': '美术馆', 'night_market': '灯火夜市', 'mountain': '山间观景台'}

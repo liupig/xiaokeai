@@ -1,0 +1,515 @@
+{
+  "byd-dolphin.webp": {
+    "model": "比亚迪 海豚",
+    "page": "https://www.byd.com/eu/electric-cars/dolphin",
+    "source": "https://www.byd.com/material/__EU/byd-site/eu-v3/model/dolphin/pc/exterior/1.webp",
+    "sha256": "e145e809f1b0c38f9db7430bd45426a23ad81828a3c89c849f8ec4539f452f79",
+    "redistribution_approved": false
+  },
+  "xiaomi-su7.webp": {
+    "model": "小米汽车 SU7",
+    "page": "https://www.xiaomiev.com/su7",
+    "source": "https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_20260319/pc/6-1.png?x-fds-process=image/resize,f_webp,q_100",
+    "sha256": "6d1e76b81639b57c59219cf082f25ed2d50a066d6eaca583bfdc153159af4d28",
+    "redistribution_approved": false
+  },
+  "tesla-model-3.webp": {
+    "model": "Tesla Model 3",
+    "page": "https://www.tesla.cn/model3",
+    "source": "https://digitalassets.tesla.com/tesla-contents/image/upload/f_auto,q_auto/Social-Model-3-Premium-NA.jpg",
+    "sha256": "55811bd7fba4bdc60c4aad228d3af0684ff10a55c10ae5f6bd2336513d658256",
+    "redistribution_approved": false
+  },
+  "li-l6.webp": {
+    "model": "理想汽车 L6",
+    "page": "https://www.lixiang.com/l6",
+    "source": "https://p.ampmake.com/lilibrary/17013054943848/0832e580-7f65-4787-b217-5ce4184a808d.jpg",
+    "terms": "https://www.lixiang.com/agreement/legal.html",
+    "sha256": "38ee1a789902c0ffe723a7855719cde4974ac8bc6c0ca45159c15d52d198f3de",
+    "redistribution_approved": false
+  },
+  "nio-et5.webp": {
+    "model": "蔚来 ET5",
+    "page": "https://www.nio.com/et5",
+    "source": "https://cdn-udp-public.eu.nio.com/www-nio/yi-chu-ji-fa-yi-wang-wu-qian/et5-2025/highlight/carousel-01-desktop.jpg",
+    "sha256": "8d332a36d1748ae27fe25e1e58d6e1c027b144ac544f8832ca944d696de6c0c2",
+    "redistribution_approved": false
+  },
+  "bmw-3-series.webp": {
+    "model": "宝马 3 系",
+    "page": "https://www.bmw.com.cn/zh/all-models/3-series/sedan/2024/bmw-3-series-sedan-inspire.html",
+    "source": "https://www.bmw.com.cn/content/dam/bmw/marketCN/common/all-models/sales_promotion/20241231/3er_inspire.jpg",
+    "terms": "https://www.bmw.com.cn/zh/fastlane/privacy.html",
+    "sha256": "6904ed7b04849fa5b11bd04c31b450cc9180e8d20b060d9f9df137d7f7f53f3c",
+    "redistribution_approved": false
+  },
+  "porsche-taycan.webp": {
+    "model": "保时捷 Taycan",
+    "page": "https://newsroom.porsche.com/en/products/taycan.html",
+    "source": "https://porschepictures.flowcenter.de/pmdb/thumbnail.cgi?id=335425&w=1440&h=812&crop=1&public=1&cs=be86bda29c712f59",
+    "terms": "https://newsroom.porsche.com/en/legal-notice.html",
+    "sha256": "6bf23c92a48f954b5c86e0e2f1d3926ed1173b9762f1151c273b14bd562bc23c",
+    "redistribution_approved": false
+  },
+  "honda-n-box.webp": {
+    "model": "ホンダ N-BOX",
+    "page": "https://www.honda.co.jp/Nbox/webcatalog/design/",
+    "source": "https://www.honda.co.jp/Nbox/webcatalog/design/images/img_styling_nm_fashion_01.jpg",
+    "sha256": "87af971f463deb21654b29b73c516e2bcb448614c1b3fa0625681206524a2304",
+    "redistribution_approved": false
+  },
+  "toyota-prius.webp": {
+    "model": "トヨタ プリウス",
+    "page": "https://global.toyota/en/newsroom/toyota/38482540.html",
+    "source": "https://global.toyota/pages/news/images/2023/01/10/1330/20230110_01_02_s.jpg",
+    "sha256": "28299d3ce4faca93c9a28ee77f8f84db1a644a7d1f74aa8dc546ad96167bfb50",
+    "redistribution_approved": false
+  },
+  "nissan-sakura.webp": {
+    "model": "日産 サクラ",
+    "page": "https://www3.nissan.co.jp/vehicles/new/sakura.html",
+    "source": "https://www-asia.nissan-cdn.net/content/dam/Nissan/jp/vehicles/sakura/2604/og_image/sakura_2604_og_image.webp",
+    "sha256": "335aea66f9da3e48bf05425c91f99952548c14582b102d12c95f4605f5677895",
+    "redistribution_approved": false
+  },
+  "mazda-cx-5.webp": {
+    "model": "マツダ CX-5",
+    "page": "https://www.mazda.co.jp/cars/passenger/cx-5/",
+    "source": "https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/passenger/cx-5/design/design_2_1.jpg",
+    "sha256": "c22fd46cca9837f4916a1c03a5cdd972de7296db7de5392f7d17d89dab69360e",
+    "redistribution_approved": false
+  },
+  "toyota-camry.webp": {
+    "model": "Toyota Camry",
+    "page": "https://pressroom.toyota.com/vehicle/2025-toyota-camry/",
+    "source": "https://toyota-cms-media.s3.amazonaws.com/wp-content/uploads/2024/04/2025_Camry_XSE_AWD_HeavyMetalBlackRoof_001-1500x990.jpg",
+    "terms": "https://pressroom.toyota.com/terms-agreements/",
+    "sha256": "623e99bc52596096e3d2d22bf11da94a3fc3c1c62bf1bb28c48f9bf091794045",
+    "redistribution_approved": false
+  },
+  "ford-mustang-mach-e.webp": {
+    "model": "Ford Mustang Mach-E",
+    "page": "https://www.ford.com/suvs/mach-e/",
+    "source": "https://www.assets.ford.com/adobe/assets/urn%3Aaaid%3Aaem%3A76f717fb-d359-4b9d-996c-773cdc2b9202/as/FMCX0837000H-26MY-Mach-E-Return-Billboard-backup.webp?crop-names=1_16x9&max-quality=75&width=4096",
+    "sha256": "2170268b8e742b524ea4876d90d70810dcc92699c29e4851adcfa89228f93ccf",
+    "redistribution_approved": false
+  },
+  "cadillac-escalade.webp": {
+    "model": "Cadillac Escalade",
+    "page": "https://www.cadillac.com/suvs/escalade",
+    "source": "https://www.cadillac.com/content/dam/cadillac/na/us/english/index/vehicles/2027/escalade/mov/gallery/2027-cadillac-escalade-mov-gallery-grid-25caesc50058-01.jpg?imwidth=1200",
+    "sha256": "773a67a17f23b34e792ba8c0e96f071d9e72194d2d8762fe255ade3d424625d1",
+    "redistribution_approved": false
+  },
+  "hyundai-avante.webp": {
+    "model": "현대 아반떼",
+    "page": "https://www.hyundai.com/kr/ko/e/vehicles/the-all-new-avante/intro",
+    "source": "https://www.hyundai.com/static/images/model/avante/27fc/avante_gallery_exterior_02.jpg",
+    "sha256": "ce15cc412142d65ec0b03874b54fa8882108b0d9fa1ab575f71ef2468e93b838",
+    "redistribution_approved": false
+  },
+  "kia-ev3.webp": {
+    "model": "기아 EV3",
+    "page": "https://www.kia.com/kr/vehicles/ev3/features",
+    "source": "https://www.kia.com/content/dam/kwp/kr/ko/vehicles/ev3/24my/content/the_kia_ev3_feature_bg_pc.jpg",
+    "sha256": "35d8bcbff6d797161f7d060458677ec7af451074eedd11938f7495af12ca4ff5",
+    "redistribution_approved": false
+  },
+  "hyundai-ioniq-5.webp": {
+    "model": "현대 아이오닉 5",
+    "page": "https://www.hyundai.com/kr/ko/e/vehicles/ioniq5/intro",
+    "source": "https://www.hyundai.com/static/images/model/ioniq5/27my/ioniq5_gallery_exterior_05.jpg",
+    "sha256": "c03b03002538bac046fee0c902b882ad12a68a67f3af491cfe9034718c09e0e6",
+    "redistribution_approved": false
+  },
+  "lada-vesta.webp": {
+    "model": "LADA Vesta",
+    "page": "https://www.lada.ru/cars/vesta/sedan",
+    "source": "https://static.lada.ru/images/v6/cars/about/vesta_new/sedan/main_header.webp",
+    "sha256": "3bed2f809bed78d2a77ee20031f38051d9b16d9a9158aa572a8b0b04f77c655c",
+    "redistribution_approved": false
+  },
+  "moskvich-3.webp": {
+    "model": "Москвич 3",
+    "page": "https://moskvich.ru/models/moskvich-3",
+    "source": "https://storage.yandexcloud.net/s3-moskvich-new/files/1f11/70/bb9d49a1c5941996225aeb7b6d6be79bd95dccba.pdf#page=1",
+    "embedded_image": "X1.jp2",
+    "sha256": "268454e2f069deb42d2f8b771796af6ceba293ae3fd2bd4ef22921da4bcf5cde",
+    "redistribution_approved": false
+  },
+  "haval-jolion.webp": {
+    "model": "HAVAL Jolion",
+    "page": "https://haval.ru/models/haval-jolion/",
+    "source": "https://img.perxis.ru/unsafe/prxs/originals/dcgh1ifvbdlg009u2p50/original",
+    "sha256": "7fe9fd6b715ea2841d4fa2c397cc329562d3745889eb6c5220f2f16ca5a25be2",
+    "redistribution_approved": false
+  },
+  "nio-es6.webp": {
+    "model": "蔚来 ES6",
+    "page": "https://www.nio.com/es6",
+    "source": "https://cdn-udp-public.eu.nio.com/www-nio/admin-file-upload/prod/2026-04-02/44149a/Highlights-carousel-06-desktop.jpg",
+    "price_source": "https://cdn-demo.nio.com/vehicle/configuration/es6",
+    "sha256": "dc0167e4471d942852632ebca4773b8cf0fee8c073478bf3ad931f895d07a3b7",
+    "redistribution_approved": false
+  },
+  "nio-es8.webp": {
+    "model": "蔚来 ES8",
+    "page": "https://www.nio.com/es8",
+    "source": "https://cdn-udp-public.eu.nio.com/www-nio/es8-2025/nd25/highlights/highlights-carousel-01-desktop.jpg",
+    "price_source": "https://us.nio.com/news/20250920001",
+    "sha256": "1e00490ef4fb07d218fb9c85c5245c5eb5892614ac55eb2b90bd23e2d49e5752",
+    "redistribution_approved": false
+  },
+  "nio-et5t.webp": {
+    "model": "蔚来 ET5T",
+    "page": "https://www.nio.com/et5t",
+    "source": "https://cdn-udp-public.eu.nio.com/www-nio/et5-touring-2027/soc/product/highlights/highlights-carousel-01-desktop.jpg",
+    "price_source": "https://www.ithome.com/1/044/602.htm",
+    "sha256": "81edee5c115cd364035d23dfe491cc45c424da58230d4b6e476ed19144351a3c",
+    "redistribution_approved": false
+  },
+  "xpeng-mona-m03.webp": {
+    "model": "小鹏汽车 MONA M03",
+    "page": "https://www.xiaopeng.com/m03.html",
+    "source": "https://xps01.xiaopeng.com/cms/material/pic/2026/08-18/pic_20260818180251_35553.jpg",
+    "price_source": "https://www.xiaopeng.com/m03_2026/configuration.html",
+    "sha256": "efbee54562d49c6b07efd296b163d7088b3811c1532da37750a878dc2bbcb8bc",
+    "redistribution_approved": false
+  },
+  "xpeng-g6.webp": {
+    "model": "小鹏汽车 G6",
+    "page": "https://www.xiaopeng.com/g6_2026.html",
+    "source": "https://xps01.xiaopeng.com/cms/material/pic/2026/03-03/pic_20260303144329_57745.jpg",
+    "price_source": "https://www.xiaopeng.com/g6_2026/configuration.html",
+    "sha256": "44432ffb2358fc6c86850ef20a9e60ebe2a9ffa02d0840adc67579644f35fb0f",
+    "redistribution_approved": false
+  },
+  "xpeng-p7.webp": {
+    "model": "小鹏汽车 P7",
+    "page": "https://www.xiaopeng.com/p7n.html",
+    "source": "https://xps01.xiaopeng.com/cms/material/pic/2026/03-12/pic_20260312093325_69282.jpg",
+    "price_source": "https://www.xiaopeng.com/p7n/configuration.html",
+    "sha256": "3eb7ae0fd0ccce9199f4db2a1876a79c855ca9bfaa82a36f0f2e0fe5b7cb84ca",
+    "redistribution_approved": false
+  },
+  "xpeng-x9.webp": {
+    "model": "小鹏汽车 X9",
+    "page": "https://www.xiaopeng.com/x9_2026.html",
+    "source": "https://xps01.xiaopeng.com/cms/material/pic/2025/11-01/pic_20251101112813_28931.jpg",
+    "price_source": "https://www.xiaopeng.com/x9_2026/configuration.html",
+    "sha256": "ea0302a7a4386b78002029fdd37738c18910d3c1797b9db86a2033c2e4940436",
+    "redistribution_approved": false
+  },
+  "li-i6.webp": {
+    "model": "理想汽车 i6",
+    "page": "https://www.lixiang.com/i6",
+    "source": "https://p.ampmake.com/lilibrary/010632515187534/980b648c-c221-4580-af29-f0502eb25e37.jpg",
+    "terms": "https://www.lixiang.com/agreement/legal.html",
+    "price_source": "https://ir.lixiang.com/news-releases/news-release-details/li-auto-inc-launches-2026-li-i6-pioneering-five-seat-suv",
+    "sha256": "ab747f511f4730a7d7cda40a14b66c81a28b1072f9026b57920650a426091c27",
+    "redistribution_approved": false
+  },
+  "li-i8.webp": {
+    "model": "理想汽车 i8",
+    "page": "https://www.lixiang.com/i8",
+    "source": "https://p.ampmake.com/lilibrary/72043027480647/35fd3ebd-c7ae-4b8f-a798-4f9b87256db4.jpg",
+    "terms": "https://www.lixiang.com/agreement/legal.html",
+    "price_source": "https://ir.lixiang.com/news-releases/news-release-details/li-auto-inc-announces-unaudited-second-quarter-2025-financial",
+    "sha256": "a469913516293f232886de70482088e4c19ff0a0a46769d351b939872f4929c0",
+    "redistribution_approved": false
+  },
+  "li-l9.webp": {
+    "model": "理想汽车 L9",
+    "page": "https://www.lixiang.com/l9",
+    "source": "https://p.ampmake.com/lilibrary/82139410756326/e2421ef0-d907-46b1-8bb6-07e257f699f0.jpg",
+    "terms": "https://www.lixiang.com/agreement/legal.html",
+    "price_source": "https://ir.lixiang.com/news-releases/news-release-details/li-auto-inc-launches-all-new-li-l9-pioneering-embodied-ai/",
+    "sha256": "51a98f3b01bae0c44bcc000f57343745ea11a722d86038b2c136746c4f5cfd04",
+    "redistribution_approved": false
+  },
+  "li-mega.webp": {
+    "model": "理想汽车 MEGA",
+    "page": "https://www.lixiang.com/mega",
+    "source": "https://p.ampmake.com/lilibrary/158769102751770/92277faa-6492-4650-8b97-2bc912e35816.jpg",
+    "terms": "https://www.lixiang.com/agreement/legal.html",
+    "price_source": "https://ir.lixiang.com/news-releases/news-release-details/li-auto-inc-launches-new-li-mega-high-tech-flagship-mpv",
+    "sha256": "6c85052dfb4e9222d12a41dcb0da3a523c3c35b8d4888be60c451d9f07fd4633",
+    "redistribution_approved": false
+  },
+  "zeekr-001.webp": {
+    "model": "极氪 001",
+    "page": "https://www.zeekr.eu/models/001",
+    "source": "https://www.datocms-assets.com/128969/1756813408-2025_08_zeekr001_3730_v002_fa_srgb.jpg?auto=format%2Ccompress%2Cenhance&q=65&w=1440",
+    "price_source": "https://www.autohome.com.cn/news/202510/1309611.html",
+    "sha256": "8d55fb7d81996b14e22ca832f40e26282159ce8b6319951025e123dd292cca11",
+    "redistribution_approved": false
+  },
+  "zeekr-7x.webp": {
+    "model": "极氪 7X",
+    "page": "https://www.zeekr.eu/models/7x",
+    "source": "https://www.datocms-assets.com/128969/1747302891-zeekr_7x_tech-grey_092.jpg?auto=format%2Ccompress%2Cenhance&q=65&w=1440",
+    "price_source": "https://www.xinhuanet.com/auto/20261128/d33ee30f100d4be4955112c875a93138/c.html",
+    "sha256": "3c616a059ffeef3be946cc8565462bfea6f67558f1029506e848d7a65ab79a7f",
+    "redistribution_approved": false
+  },
+  "zeekr-x.webp": {
+    "model": "极氪 X",
+    "page": "https://www.zeekr.eu/models/x",
+    "source": "https://www.datocms-assets.com/128969/1796039129-ai-search-x_rear_3_4_2431.jpg?auto=format%2Ccompress%2Cenhance&q=65&w=1440",
+    "price_source": "https://www.dongchedi.com/article/7569073502146298377",
+    "sha256": "8797121cbb126f5f75f1501ef3f028006dcbbe98e346fe8c8dfe3813ed1160fe",
+    "redistribution_approved": false
+  },
+  "zeekr-9x.webp": {
+    "model": "极氪 9X",
+    "page": "https://www.zeekrlife.com/en-ae/models/9x",
+    "source": "https://www.datocms-assets.com/144541/1765333613-9x-leadform1-min.jpg?auto=format%2Ccompress%2Cenhance&q=65&w=1440",
+    "price_source": "https://www.zeekrgroup.com/news/202509291",
+    "sha256": "59948db1f6f7c724eb4f7d6d23cfd7b1be0fc3ed8ab137f4341ce0ad3b065227",
+    "redistribution_approved": false
+  },
+  "byd-seagull.webp": {
+    "model": "比亚迪 海鸥",
+    "page": "https://www.byd.com/cn/ocean-home/models/haiou/2-haiou",
+    "source": "https://www.byd.com/material/__CN/domestic-official/order-optional/ocean/haiou/2-haiou/1300x620.jpg",
+    "price_source": "https://www.xinhuanet.com.cn/auto/20261021/1edb3d8d394641cca67014d4c4a53e98/c.html",
+    "sha256": "1813c24a0568ef6bf87991663324b24910a444bf906649170c0e663148d0699b",
+    "redistribution_approved": false
+  },
+  "byd-qin-plus-ev.webp": {
+    "model": "比亚迪 秦 PLUS EV",
+    "page": "https://www.byd.com/cn/dynasty-home/models/qin/3-qin-plus-EV",
+    "source": "https://www.byd.com/material/__CN/domestic-official/dynasty/product/qin/3-qin-plus-ev/1300x720-1.jpg",
+    "price_source": "https://www.byd.com/cn/dynasty-home/models/qin/3-qin-plus-EV",
+    "sha256": "1f3d106055f4955a48b3fd6404ed9e495086f687ffabc7002209dae973bbd7ea",
+    "redistribution_approved": false
+  },
+  "xiaomi-yu7.webp": {
+    "model": "小米汽车 YU7",
+    "page": "https://www.xiaomiev.com/yu7",
+    "source": "https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/pc/5-4.jpg?x-fds-process=image/resize,f_webp,q_100",
+    "price_source": "https://www.xiaomiev.com/yu7",
+    "sha256": "89845410a84ceea3d27b33db9d7a7bc0005ad25c252c943066f465c927cfe740",
+    "redistribution_approved": false
+  },
+  "firefly-ev.webp": {
+    "model": "萤火虫 firefly",
+    "page": "https://www.firefly.com.cn/firefly",
+    "source": "https://cdn-up-public.firefly.com.cn/www-firefly-cn/firefly/se/008/product/hero-top-desktop.jpg",
+    "price_source": "https://www.firefly.com.cn/news/20260414001",
+    "sha256": "4421d2820cb36bfd6f1f4206877272c1057fce60f313610a49b5e8670d77cef8",
+    "redistribution_approved": false
+  },
+  "leapmotor-c10.webp": {
+    "model": "零跑汽车 C10",
+    "page": "https://www.leapmotor.net/en-gb/models/c10",
+    "source": "https://www.leapmotor.net/images/default-source/c10/lm_c10_78-1.jpg?sfvrsn=531d9852_39",
+    "price_source": "https://www.cqn.com.cn/auto/content/2026-06/17/content_9161518.htm",
+    "sha256": "a2afd88987f074731371dc0dc1ece8a6a3f2269acd3feb13fb4c807a2811d7cc",
+    "redistribution_approved": false
+  },
+  "leapmotor-b10.webp": {
+    "model": "零跑汽车 B10",
+    "page": "https://www.leapmotor.net/en-gb/models/b10",
+    "source": "https://www.leapmotor.net/images/default-source/b10/showroom-1.jpg?sfvrsn=7bb8bc4_39",
+    "price_source": "https://auto.sina.com.cn/newcar/2026-07-16/detail-inihzmmw1398714.shtml",
+    "sha256": "2fe684b6d8e2d7b3f1ac37b2c819bc68f18c422222967638439cff28cbd4ad72",
+    "redistribution_approved": false
+  },
+  "yangwang-u9.webp": {
+    "model": "仰望 U9",
+    "page": "https://www.byd.com/us/news-list/YANGWANG-Launched-the-U9-Priced-at-1-68-Million-RMB",
+    "source": "https://www.byd.com/material/byd-site/us/newlist/yangwang-launched-the-u9/YANGWANG-U9.jpg",
+    "price_source": "https://www.byd.com/us/news-list/YANGWANG-Launched-the-U9-Priced-at-1-68-Million-RMB",
+    "sha256": "573d0b98a6f4dd3841f14af9e1c380941c1268168096e60484ba5e8b8edd8016",
+    "redistribution_approved": false
+  },
+  "yangwang-u8.webp": {
+    "model": "仰望 U8",
+    "page": "https://www.byd.com/us/news-list/BYD-Launched-the-U8-Premium-Edition-Under-Its-High-End-Sub-Brand-Yangwang",
+    "source": "https://www.byd.com/material/byd-site/us/newlist/byd-launched-the-u8-premium-edition/2-U8-Premium-Edition.jpg",
+    "price_source": "https://www.byd.com/us/news-list/BYD-Launched-the-U8-Premium-Edition-Under-Its-High-End-Sub-Brand-Yangwang",
+    "sha256": "3687b50434ecfc5a6ebca38ee17d2e893c1e2221bb5275153c9669ecc87ebf30",
+    "redistribution_approved": false
+  },
+  "porsche-911-turbo-s.webp": {
+    "model": "保时捷 911 Turbo S",
+    "page": "https://newsroom.porsche.com/en/2025/products/porsche-911-turbo-s-top-of-the-range-model-twin-turbo-performance-hybrid-40446.html",
+    "source": "https://porschepictures.flowcenter.de/pmdb/thumbnail.cgi?id=323144&w=1440&h=812&crop=1&public=1&cs=a4c91b705dd99fa1",
+    "terms": "https://newsroom.porsche.com/en/legal-notice.html",
+    "price_source": "https://www.autohome.com.cn/spec/72320/",
+    "sha256": "06b2c34a3750cf009341a9172512c4ed7f21e3c7b34cb897c0ed3680cc07dd90",
+    "redistribution_approved": false
+  },
+  "ferrari-849-testarossa.webp": {
+    "model": "法拉利 849 Testarossa",
+    "page": "https://www.ferrari.com/en-EN/auto/849-testarossa",
+    "source": "https://cdn.ferrari.com/cms/network/media/img/resize/68bad40ec155f20020568832-ferrari-849-testarossa-dynamics-cover-desk?width=1440",
+    "price_source": "https://www.autohome.com.cn/news/202512/1311129.html",
+    "sha256": "475800e6a66ecebd2b128de6206861bfdccbdb93d3757b1d105d34f835051cb8",
+    "redistribution_approved": false
+  },
+  "lamborghini-revuelto.webp": {
+    "model": "兰博基尼 Revuelto",
+    "page": "https://www.lamborghini.com/en-en/models/revuelto-models/revuelto",
+    "source": "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/facelift_2019/model_detail/revuelto/og.jpg",
+    "price_source": "https://www.autohome.com.cn/price/rs/brandid_48",
+    "sha256": "ebe049567087f744e8f9a13ecfdb334dd011482f99412f6fe014c408a2e74060",
+    "redistribution_approved": false
+  },
+  "rolls-royce-phantom.webp": {
+    "model": "劳斯莱斯 幻影",
+    "page": "https://www.rolls-roycemotorcars.com.cn/zh_CN/showroom/phantom.html",
+    "source": "https://www.rolls-roycemotorcars.com.cn/content/dam/rrmc/marketUK/rollsroycemotorcars_com/phantom-100/page-components/phantom/phantom-discover/D-Regular-image-01-P100.jpg",
+    "price_source": "https://www.autohome.com.cn/265",
+    "sha256": "5967b3cb6bbb1ee822e53d03a3d3d51f4d84fe6785bdc27c687cf759919c4121",
+    "redistribution_approved": false
+  },
+  "bentley-flying-spur.webp": {
+    "model": "宾利 飞驰",
+    "page": "https://www.bentleymedia.com/en/models/new-flying-spur",
+    "source": "https://www.bentleymedia.com/image/157f3522-f4af-44d7-8ff1-b8ca2c637abe?w=1440&format=jpg",
+    "price_source": "https://www.ithome.com/0/966/086.htm",
+    "sha256": "8df09ac7addcfc7aa0693f1882a18aa395f81bce7fdb5efa0fadb8e0538d6393",
+    "redistribution_approved": false
+  },
+  "aston-martin-db12.webp": {
+    "model": "阿斯顿·马丁 DB12",
+    "page": "https://www.astonmartin.com/en/models/db12",
+    "source": "https://www.astonmartin.com/-/media/models---db12/aug-2024-updates/scrollable-image-stills---engineering-desktop/engineering_still_desktop_db12_stills_ext_1201_front_7-8_dyn_rgb.jpg?rev=29cfb07596334c99b2bd3add2467da90",
+    "price_source": "https://db.auto.sohu.com/model_7149/price",
+    "sha256": "9de669e65feb9f2487402edf25c5fd11b44e0a2bfdc339997dfa572f7f5bb082",
+    "redistribution_approved": false
+  },
+  "ferrari-296-gtb.webp": {
+    "model": "法拉利 296 GTB",
+    "page": "https://www.ferrari.com/en-EN/auto/296-gtb",
+    "source": "https://cdn.ferrari.com/cms/network/media/img/resize/61ae1ef3339b9269bc5c3280-ferrari-296-gtb-rule-3-dynamics-thumb-def?",
+    "price_source": "https://www.autohome.com.cn/6276/",
+    "sha256": "417519053526e3aa922518e80dd98cfb8cda8d75f02ee7fb7af040774692c9f9",
+    "redistribution_approved": false
+  },
+  "mercedes-amg-g63.webp": {
+    "model": "梅赛德斯-AMG G 63",
+    "page": "https://media.mercedes-benz.com/en/article/037b6d2e-9ce5-4029-aa98-9f7698bd6de1",
+    "source": "https://api.media.mercedes-benz.com/jsonapi/image/deliver/57bb28a7-865b-40ba-b3d0-7dad924c2ee1/1024",
+    "price_source": "https://www.mercedes-benz.com.cn/vehicles/amg/g-class.html",
+    "sha256": "3c784bd829b20b3d42b6872eb359a30b84a883a18c8816c0d23be682ab188a19",
+    "redistribution_approved": false
+  },
+  "mercedes-maybach-s-class.webp": {
+    "model": "梅赛德斯-迈巴赫 S 级",
+    "page": "https://media.mercedes-benz.com/en/article/d1fda3d5-65e1-4eed-af3e-f9c3b7e9c53d",
+    "source": "https://api.media.mercedes-benz.com/jsonapi/image/deliver/f9a75c19-ab7e-48b3-9f93-3c6e1930ad9f/3_2_1024",
+    "price_source": "https://www.mercedes-benz.com.cn/vehicles/sedan/maybach-s-class",
+    "sha256": "57a0300af928b7e103e1f48b96052275697e4776f324562b3bfd11fada358efd",
+    "redistribution_approved": false
+  },
+  "aston-martin-vantage.webp": {
+    "model": "阿斯顿·马丁 Vantage",
+    "page": "https://www.astonmartin.com/en/models/vantage-coupe",
+    "source": "https://www.astonmartin.com/-/media/models---vantage-coupe/engineering-and-performance/scrollable/desktop/02_ngv-enp-desktop.jpg?rev=56713ddcadb04865afb4824db4e3a0a7",
+    "price_source": "https://www.autohome.com.cn/385/",
+    "sha256": "7a54c6ccc804ed16f94744b173d974c4b2f5c5b85ecc1b1c189dd000336bffe7",
+    "redistribution_approved": false
+  },
+  "ferrari-12cilindri.webp": {
+    "model": "法拉利 12Cilindri",
+    "page": "https://www.ferrari.com/en-EN/auto/ferrari-12cilindri",
+    "source": "https://cdn.ferrari.com/cms/network/media/img/resize/6ac5f5df3d750400206ada43-ferrari-12cilindri-croatia-banner-news-desk?width=1440",
+    "price_source": "https://www.autohome.com.cn/news/202406/1297436.html",
+    "sha256": "8c3839342a071b1fc9d1d1323d1de13c1296f6635ecf33396a7ad8d56546a84a",
+    "redistribution_approved": false
+  },
+  "lamborghini-temerario.webp": {
+    "model": "兰博基尼 Temerario",
+    "page": "https://www.lamborghini.com/en-en/models/temerario-models/temerario",
+    "source": "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/facelift_2019/model_detail/temerario/temerario/temerario_og.jpg",
+    "price_source": "https://www.autohome.com.cn/price/rs/brandid_48",
+    "sha256": "c91b565cb48459e526a01daee568d734c43d7addc6992b1ab1ced89b0da3caa2",
+    "redistribution_approved": false
+  },
+  "bentley-continental-gt.webp": {
+    "model": "宾利 欧陆 GT",
+    "page": "https://www.bentleymedia.com/en/models/new-continental-gt",
+    "source": "https://www.bentleymedia.com/image/55fe2b09-b505-41ea-86f6-3a987317804d?w=1440&format=jpg",
+    "price_source": "https://price.pcauto.com.cn/sg30505/config.html",
+    "sha256": "3c8b796d234f493cf2f7ce541c13a4612bd700f7c55757c29a40f3f5a6d12e5e",
+    "redistribution_approved": false
+  },
+  "rolls-royce-cullinan.webp": {
+    "model": "劳斯莱斯 库里南",
+    "page": "https://newsroom.rolls-roycemotorcars.com/cullinan/",
+    "source": "https://content.presspage.com/uploads/3244/647a9560-6932-4366-a842-da6e6013fa3c/cf1920_P90582095_highRes_rolls-royce-cullinan.jpg?34155",
+    "price_source": "https://www.autohome.com.cn/3778/sale.html",
+    "sha256": "59a440b3b905f0d8fd578b41919033efd1d8ca7e80049f728f6acf2ff3b0cf75",
+    "redistribution_approved": false
+  },
+  "rolls-royce-ghost.webp": {
+    "model": "劳斯莱斯 古思特",
+    "page": "https://www.rolls-roycemotorcars.com.cn/zh_CN/showroom/ghost.html",
+    "source": "https://www.rolls-roycemotorcars.com.cn/content/dam/rrmc/marketUK/rollsroycemotorcars_com/ghost-sII/discover/page-properties/TILE-GSII-DISCOVER-TWIN-16_9.jpg",
+    "price_source": "https://www.autohome.com.cn/836/",
+    "sha256": "1a12d79ec7e440cf1e72084b31c914218872c10cb9f41019f840ee08487f743c",
+    "redistribution_approved": false
+  },
+  "ferrari-amalfi.webp": {
+    "model": "法拉利 Amalfi",
+    "page": "https://www.ferrari.com/en-EN/auto/ferrari-amalfi",
+    "source": "https://cdn.ferrari.com/cms/network/media/img/resize/6ac8af183d750400206ada98-ferrari-amalfi-magazine-cross-banner-desk?width=1440",
+    "price_source": "https://www.autohome.com.cn/8196/",
+    "sha256": "43a3f4516b04d285c3b0becab141b5ef751f05591e08b459e7f4e32fe874a193",
+    "redistribution_approved": false
+  },
+  "ferrari-purosangue.webp": {
+    "model": "法拉利 Purosangue",
+    "page": "https://www.ferrari.com/en-EN/auto/ferrari-purosangue",
+    "source": "https://cdn.ferrari.com/cms/network/media/img/resize/6ad78914570c4a0020269a82-ferrari-purosangue-magazine-cross-nbanner-desk-3?width=1440",
+    "price_source": "https://www.autohome.com.cn/6642/?platform-key=pc",
+    "sha256": "9fcd4ded69cd4f0361ae01f49e0877b3be85c7cd17534fce5b01509808046090",
+    "redistribution_approved": false
+  },
+  "lamborghini-urus-se.webp": {
+    "model": "兰博基尼 Urus SE",
+    "page": "https://www.lamborghini.com/en-en/models/urus/urus-se",
+    "source": "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/0_facelift_2025/model_details/urus_se/gallery/1d.jpg",
+    "price_source": "https://www.autohome.com.cn/price/rs/brandid_48",
+    "sha256": "bc5d6fad61f3ac5d4a18e48adabb15031dc7c6817d534919b05b206a25d7f95a",
+    "redistribution_approved": false
+  },
+  "bentley-bentayga.webp": {
+    "model": "宾利 添越",
+    "page": "https://www.bentleymedia.com/en/models/bentayga",
+    "source": "https://www.bentleymedia.com/image/5bf36607-68de-4e37-809b-1588fb3356e3?w=1440&format=jpg",
+    "price_source": "https://www.autohome.com.cn/article?id=WEws8_efF5Q%3D",
+    "sha256": "923a2c6dd1554033c00daf3e8d48f10cd762dfff82f22dd32c1a3519c7192a6a",
+    "redistribution_approved": false
+  },
+  "bmw-7-series.webp": {
+    "model": "宝马 7 系",
+    "page": "https://www.bmw.com.cn/zh/all-models/7-series/sedan/2022/7er_inspire.html",
+    "source": "https://www.bmw.com.cn/content/dam/bmw/marketCN/common/all-models/7-series/sedan/2026/20260706/1680-756-2.jpg",
+    "terms": "https://www.bmw.com.cn/zh/fastlane/privacy.html",
+    "price_source": "https://www.bmw.com.cn/zh/all-models/7-series/sedan/2022/7er_inspire.html",
+    "sha256": "ba4e63d61a0972ce2b6a393bb09a961d2e2342b2bd3a2ce6c77742ce94bd3324",
+    "redistribution_approved": false
+  },
+  "porsche-panamera.webp": {
+    "model": "保时捷 Panamera",
+    "page": "https://newsroom.porsche.com/en/products/panamera.html",
+    "source": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x1_5/dam/pnr/2023/Products/Panamera/Shanghai/final_front_v5.jpg/jcr:content/final_front_v5.jpg",
+    "terms": "https://newsroom.porsche.com/en/legal-notice.html",
+    "price_source": "https://www.autohome.com.cn/news/202603/1313068.html",
+    "sha256": "7ea33fb5467c2a2d890f6c26a419e097fc6054e03074bf82f17bb930018ab7bc",
+    "redistribution_approved": false
+  },
+  "porsche-cayenne.webp": {
+    "model": "保时捷 Cayenne",
+    "page": "https://newsroom.porsche.com/en/2023/products/porsche-cayenne-world-premiere-auto-shanghai-31953.html",
+    "source": "https://newsroom.porsche.com/.imaging/mte/porsche-templating-theme/teaser_720x406x2/dam/pnr/2023/Products/The-new-Cayenne/Exterieur-Outdoor/Asset-Gallery/1198_saturn_AKOS6293_V02.jpg/jcr:content/1198_saturn_AKOS6293_V02.jpg",
+    "terms": "https://newsroom.porsche.com/en/legal-notice.html",
+    "price_source": "https://www.autohome.com.cn/config/series/172.html",
+    "sha256": "0fddf4724f2dfc59804155dc6bd812fc35a7dfe396ef54e9f081e8110ee57e8c",
+    "redistribution_approved": false
+  }
+}

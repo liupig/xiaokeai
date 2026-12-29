@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import compileall
+import hashlib
 import json
 import os
 import shutil
@@ -975,6 +976,25 @@ def _copy_tools_7z(dist_dir: Path) -> None:
         print("  skip 7z（没找到 7-Zip，rar 解压可能失败）")
 
 
+def copy_vehicle_photos(dist_dir: Path) -> None:
+    """车企官网图片单独核对再发行许可，未收录的车型继续使用内置插画。"""
+    src = COMPANION / "assets" / "vehicle-photos"
+    manifest = src / "sources.json"
+    dest = dist_dir / "assets" / "vehicle-photos"
+    sources = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
+    approved = {name: row for name, row in sources.items() if row.get("redistribution_approved") is True}
+    if dest.is_dir() and any(p.name not in approved for p in dest.glob("*.webp")):
+        raise ValueError(f"Build contains stale vehicle photos: {dest}")
+    for name, entry in approved.items():
+        if Path(name).name != name or not name.endswith(".webp"):
+            raise ValueError(f"Invalid vehicle photo name: {name}")
+        photo = src / name
+        if hashlib.sha256(photo.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError(f"Vehicle photo changed since review: {name}")
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(photo, dest / name)
+
+
 def step_copy_payload(dist_dir: Path) -> None:
     """A 包：前端、塔罗牌面、空数据目录。大资源去 B。"""
     print("\n[5/8] 复制前端与轻量资源（不含模型 / 语音权重）")
@@ -1009,6 +1029,7 @@ def step_copy_payload(dist_dir: Path) -> None:
     if life.is_dir():
         robocopy(life, dist_dir / "assets" / "life")
         print("  ok assets/life")
+    copy_vehicle_photos(dist_dir)
 
     journey = COMPANION / "assets" / "journey"
     if journey.is_dir():

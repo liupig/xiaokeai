@@ -115,7 +115,9 @@ def serve_asset(path: str):
     fp = resolve_asset_file(path)
     if fp is None:
         raise HTTPException(status_code=404, detail="asset not found")
-    return FileResponse(fp, headers={"Cache-Control": "no-cache"})
+    # WebP is absent from the MIME registry on some Windows installations.
+    media_type = "image/webp" if fp.suffix.lower() == ".webp" else None
+    return FileResponse(fp, media_type=media_type, headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/keepsakes", StaticFiles(directory=str(KEEPSAKES_DIR)), name="keepsakes")

@@ -510,8 +510,9 @@ def test_relevant_awareness_bounds_ledger_wait(life, monkeypatch):
 
 def test_expanded_catalog_purchase_delivery_and_replay(life):
     counts = {category: sum(x['category'] == category for x in service.CATALOG) for category in ('home', 'meal', 'vehicle')}
-    assert counts == {'home': 12, 'meal': 24, 'vehicle': 21}
-    for item_id in ('studio', 'city_bike'):
+    assert counts == {'home': 12, 'meal': 24, 'vehicle': 66}
+    for item_id in ('studio', 'city_bike', 'nio_es6', 'xpeng_p7', 'li_i6', 'zeekr_001',
+                    'rolls_royce_phantom', 'ferrari_849_testarossa', 'porsche_911_turbo_s', 'yangwang_u9'):
         order = uuid.uuid4().hex
         service.buy(order, 1, item_id, '')
         service.buy(order, 1, item_id, '')
@@ -530,9 +531,118 @@ def test_expanded_catalog_purchase_delivery_and_replay(life):
         service.place('tomato_noodles', True)
 
 
+def test_mainland_new_energy_vehicles():
+    cars = [x for x in service.CATALOG if x['category'] == 'vehicle']
+    mainland = [x for x in cars if x['market'] == 'zh-CN']
+    domestic = [x for x in cars if x['domestic_nev']]
+    assert len(service.ITEMS) == len(service.CATALOG)
+    assert len(mainland) == 52 and len(domestic) == 27
+    assert {x['brand'] for x in domestic} == {
+        '蔚来', '小鹏汽车', '理想汽车', '极氪', '比亚迪', '小米汽车', '萤火虫', '零跑汽车', '仰望',
+    }
+    assert {x['brand'] for x in mainland if not x['domestic_nev']} == {
+        '宝马', '特斯拉', '保时捷', '法拉利', '兰博基尼', '阿斯顿·马丁', '宾利', '劳斯莱斯', '梅赛德斯-AMG', '梅赛德斯-迈巴赫',
+    }
+    assert all(car['market'] == 'zh-CN' and car['kind'] == 'car' for car in domestic)
+    assert [service.ITEMS[key]['model'] for key in ('city_bike', 'retro_bike', 'touring_bike', 'city_scooter')] == [
+        '海豚', 'SU7', 'L6', 'ET5',
+    ]
+
+
+def test_mainland_luxury_and_sports_cars():
+    cars = [item for item in service.CATALOG if item.get('market') == 'zh-CN']
+    assert len({(item['brand'], item['model']) for item in cars}) == len(cars)
+    tiers = {tier: {item['id'] for item in cars if item['tier'] == tier} for tier in ('豪华', '跑车', '超跑')}
+    assert {'rolls_royce_phantom', 'bentley_flying_spur', 'mercedes_maybach_s_class', 'yangwang_u8'} <= tiers['豪华']
+    assert {'porsche_911_turbo_s', 'aston_martin_db12', 'flagship_van'} <= tiers['跑车']
+    assert {'lamborghini_revuelto', 'ferrari_849_testarossa', 'yangwang_u9'} <= tiers['超跑']
+    for car in cars:
+        assert car['reference_price'] == f"¥{car['price']:,} 起"
+        assert car['name'] in service.dialogue_context({'active': True, 'activity': car['id']})
+
+
 def test_catalog_assets_exist():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2] / 'assets' / 'life'
     for item in service.CATALOG:
         if item['category'] in {'home', 'meal', 'vehicle'}:
             assert (root / (item['art'] + ('.jpg' if item['category'] == 'home' else '.png'))).is_file()
+
+
+def test_vehicle_photos_match_models_and_sources():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2] / 'assets' / 'vehicle-photos'
+    sources = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
+    vehicles = [item for item in service.CATALOG if item['category'] == 'vehicle']
+    assert {v['market'] for v in vehicles} == {'zh-CN', 'ja', 'en', 'ko', 'ru'}
+    by_model = {entry['model']: name for name, entry in sources.items()}
+    assert {v['name'].replace('特斯拉 ', 'Tesla ') for v in vehicles} == set(by_model)
+    assert len(sources) == len(vehicles) - 1  # Model 3 has two market listings.
+    assert len({row['sha256'] for row in sources.values()}) == len(sources)
+    for vehicle in vehicles:
+        name = by_model[vehicle['name'].replace('特斯拉 ', 'Tesla ')]
+        entry = sources[name]
+        assert entry['page'].startswith('https://') and entry['source'].startswith('https://')
+        if not (root / name).is_file():
+            assert not entry['redistribution_approved']
+            assert vehicle['photo'] is None
+            continue
+        assert vehicle['photo'] == f'/assets/vehicle-photos/{name}'
+        image = (root / name).read_bytes()
+        assert image[:4] == b'RIFF' and image[8:12] == b'WEBP'
+        assert hashlib.sha256(image).hexdigest() == entry['sha256']
+
+
+def test_vehicle_photos_served_as_webp(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app import paths
+
+    client = TestClient(app)
+    for url in {item['photo'] for item in service.CATALOG if item.get('photo')}:
+        response = client.get(url)
+        assert response.status_code == 200
+        assert response.headers['content-type'] == 'image/webp'
+        assert response.content[8:12] == b'WEBP'
+
+    # Exercise MIME handling even in a public checkout without any local photos.
+    monkeypatch.setattr(paths, 'asset_roots', lambda: [tmp_path])
+    photo = tmp_path / 'vehicle-photos' / 'example.webp'
+    photo.parent.mkdir()
+    photo.write_bytes(b'RIFF\x04\x00\x00\x00WEBP')
+    response = client.get('/assets/vehicle-photos/example.webp')
+    assert response.status_code == 200
+    assert response.headers['content-type'] == 'image/webp'
+    assert response.content == photo.read_bytes()
+
+
+def test_vehicle_photo_packaging_requires_approval_for_the_exact_file(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location('build_exe', Path(__file__).resolve().parents[2] / 'build_exe.py')
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    monkeypatch.setattr(build, 'COMPANION', tmp_path)
+    photos = tmp_path / 'assets' / 'vehicle-photos'
+    photos.mkdir(parents=True)
+    digest = hashlib.sha256(b'approved version').hexdigest()
+    (photos / 'sources.json').write_text(json.dumps({
+        'local.webp': {'redistribution_approved': False},
+        'approved.webp': {'redistribution_approved': True, 'sha256': digest},
+    }))
+    (photos / 'local.webp').write_bytes(b'preview')
+    (photos / 'approved.webp').write_bytes(b'approved version')
+    output = tmp_path / 'dist'
+    build.copy_vehicle_photos(output)
+    assert [p.name for p in (output / 'assets' / 'vehicle-photos').iterdir()] == ['approved.webp']
+    (output / 'assets' / 'vehicle-photos' / 'old.webp').write_bytes(b'old')
+    with pytest.raises(ValueError, match='stale vehicle photos'):
+        build.copy_vehicle_photos(output)
+    (photos / 'approved.webp').write_bytes(b'replacement')
+    with pytest.raises(ValueError, match='changed since review'):
+        build.copy_vehicle_photos(tmp_path / 'another-build')

@@ -40,13 +40,18 @@ export function lifeChatContext(characterId: number, consumeInteraction = false)
   return { active: stageLife.active, home: stageLife.previewHome || stageLife.home, destination: stageLife.destination, activity: stageLife.activity, placed: stageLife.placed.slice(), preview: stageLife.preview, gift: recentGift, event: recentEvent, interaction };
 }
 const HOMES = new Set(['room', 'rental', 'apartment', 'garden', 'villa', 'castle']);
-const lifeItems = new Map<string, { category: string; art: string; kind: string; destination: string }>();
-export function configureLifeItems(items: { id: string; category: string; art?: string; kind?: string; destination?: string }[]) {
+export type LifeItem = { id: string; category: string; name?: string; art?: string; photo?: string | null; kind?: string; destination?: string };
+const lifeItems = new Map<string, LifeItem & { art: string; kind: string }>();
+export function configureLifeItems(items: LifeItem[]) {
   lifeItems.clear();
   for (const item of items) {
-    lifeItems.set(item.id, { category: item.category, art: item.art || item.id, kind: item.kind || item.art || item.id, destination: item.destination || '' });
+    lifeItems.set(item.id, { ...item, art: item.art || item.id, kind: item.kind || item.art || item.id });
     if (item.category === 'home') HOMES.add(item.id);
   }
+}
+export function currentRide(): LifeItem | undefined {
+  if (stageLife.activityCategory !== 'vehicle') return;
+  return lifeItems.get(stageLife.activity) || { id: stageLife.activityArt, category: 'vehicle' };
 }
 function homeUrl(home: string) { const art = lifeItems.get(home)?.art || home; return `/assets/life/${HOMES.has(home) ? art : 'room'}.jpg`; }
 function currentUrl() { return stageLife.destination ? `/assets/life/${stageLife.destination}.jpg` : homeUrl(stageLife.previewHome || stageLife.home); }

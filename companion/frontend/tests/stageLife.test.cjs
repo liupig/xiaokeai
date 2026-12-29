@@ -88,6 +88,24 @@ test('life interaction is one-shot and only consumed by a life reply', () => {
   assert.equal(life.lifeChatContext(1, true).interaction, null);
 });
 
+test('rides use the selected model photo even when fallback art is shared', async () => {
+  const { life } = fixture();
+  life.configureLifeItems([
+    { id: 'city_bike', category: 'vehicle', art: 'mini_ev', kind: 'car', photo: '/assets/vehicle-photos/byd-dolphin.webp' },
+    { id: 'mini_ev', category: 'vehicle', art: 'mini_ev', kind: 'car', photo: '/assets/vehicle-photos/nissan-sakura.webp' },
+    { id: 'legacy', category: 'vehicle', art: 'compact_car', kind: 'car', photo: null },
+  ]);
+  await life.beginRide('city_bike');
+  assert.equal(life.currentRide().photo, '/assets/vehicle-photos/byd-dolphin.webp');
+  await life.beginRide('mini_ev');
+  assert.equal(life.currentRide().photo, '/assets/vehicle-photos/nissan-sakura.webp');
+  await life.beginRide('legacy');
+  assert.equal(life.currentRide().art, 'compact_car');
+  assert.equal(life.currentRide().photo, null);
+  life.endLifeActivity();
+  assert.equal(life.currentRide(), undefined);
+});
+
 test('reapplying the life stage keeps the original background and character context isolated', () => {
   const { life, stage, character } = fixture();
   life.enterLifeStage();
